@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Reasoning - Interactive structure | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_l4e6eh77q" onclick="const el=document.getElementById('id_l4e6eh77q'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">RL Basics</a><a href="#id_vufkwckcr" onclick="const el=document.getElementById('id_vufkwckcr'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">State-value function vs. Action-value function</a><a href="#id_5dod2n2nn" onclick="const el=document.getElementById('id_5dod2n2nn'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Tabular Q-learning &amp; Deep Q-learning</a><a href="#id_wl8ygnzs0" onclick="const el=document.getElementById('id_wl8ygnzs0'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Policy Gradient &amp; REINFORCE and  Actor-Critic</a><a href="#id_i9mxoyosg" onclick="const el=document.getElementById('id_i9mxoyosg'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Examples of Language-conditional RL</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Reasoning - Interactive structure</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/Z-JCiZiHZlY?si=6BpNCSQ4yTC_QprU" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_xik7ozs1j">
+<p>The third multimodal challenge is <strong>Reasoning</strong>, which is defined as follows:
+</p>
+</div>
+<div id="id_in65t82vi">
+<div class="callout"><p>"Combining knowledge, usually through multiple inferential steps, exploiting multimodal alignment and the problem structure."</p></div>
+</div>
+<div id="id_7qullinof">
+<p>The reasoning challenge can be further broken down into 4 sub-challenges:</p>
+</div>
+<div id="id_xc343k81b">
+<ul>
+<li><strong>Structure Modeling:</strong> Defining or learning the relationships over which reasoning occurs. </li>
+<li><strong> Intermediate Concepts:</strong> The parameterization of individual multimodal concepts in the reasoning process.</li>
+<li><strong>Inference Paradigm:</strong>  How increasingly abstract concepts are inferred from individual multimodal evidences.</li>
+<li><strong>External Knowledge:</strong>  Leveraging external knowledge in the study of structure, concepts, and inference.</li>
+</ul>
+</div>
+<div id="id_aquyyzq0h">
+<p>The first sub-challenge, <mark>Structure Modeling</mark>,  sits on a spectrum from single-step reasoning to multi-step reasoning, which itself ranges from <strong>temporal structure</strong>, <strong>hierarchical structure</strong>, <strong>interactive structure</strong> and <strong>structure discovery</strong>.<br>
+<strong> Temporal Structure</strong> is discussed in  <a href="post9-multimodal_transformers_part1.html" target="_blank">Multimodal Transformer - Part 1</a> & <a href="post10-multimodal_transformers_part2.html" target="_blank">Multimodal Transformer - Part 2</a> by exploring how multimodal Transformer process  data containing temporal information.<br>
+<strong>Hierarchical Structures</strong> is discussed in  <a href="post11-structured_representations_and_reasoning.html" target="_blank">Structured Representations & Reasoning</a>, where 3 different types of  structures are explored: graph structure, tree structure, and modular structure.<br>
+This post focuses on the <mark>interactive structure</mark> part for <strong>Structure Modeling</strong>.</p>
+</div>
+<div id="id_ex65stsc4">
+<p>The <mark>interactive structure is  defined through an interactive environment where actions taken at previous time steps affect future states</mark>. This is precisely the formalism <strong>Reinforcement Learning</strong> was built for. The post gives <mark>a  full tour of Reinforcement Learning fundamentals and methods</mark>, covering policy learning through value-based and policy-based methods, Bellman's principle of optimality, Tabular Q-learning, Deep Q-learning, Policy Gradients, the REINFORCE algorithm, and Actor-Critic algorithm, before returning to show some examples of how RL is applied in multimodal environments.</p>
+</div>
+<div id="id_okt3xao28">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-multimodal_reasoning_subchallenges.jpg')"><img src="images/post12-multimodal_reasoning_subchallenges.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_l4e6eh77q">
+<h2>Reinforcement Learning (RL) Basics</h2>
+<div id="id_qjo6ujuqs">
+<p>Reinforcement learning (RL) is the branch of machine learning where  an agent interacts with an environment step by step. At every step of interaction, the agent observes the current state of the environment and then decides which action to take. The environment then changes in response to the action, and the agent receives a reward from the environment, a number that tells it how good or bad the action worked. The goal of the agent is to <strong>maximize its cumulative reward</strong>.
+</p>
+</div>
+<div id="id_ad49mjppt">
+<h3>Markov Decision Process (MDP)</h3>
+</div>
+<div id="id_pnt3ws3r4">
+<p>Formally, the process of an agent  refining their decision-making strategy based on  feedback from the environment can be modeled by a <strong>Markov Decision Process (MDP)</strong>, defined by:</p>
+</div>
+<div id="id_h5hhefzkh">
+<ul>
+<li>$S$: A set of states </li>
+<li>$A$: A set of actions .</li>
+<li>$P(s' \mid s,a)$: A <strong>transition function</strong> describing the probability of reaching a next state $s'$given a state $s$ and an action $a$.</li>
+<li>$r(s, a, s')$: A <strong>reward function</strong> based on the next state $s'$ reached by taking an action $a$ on the  state $s$ .</li>
+<li>$s_0$: Start state.</li>
+<li>$\gamma$: <strong>Discount factor</strong> that controls how much future reward is worth relative to immediate reward, where $0 \leq \gamma \leq 1 $.</li>
+<li>$H$: <strong>Horizon</strong> refers to how far into the future the agent cares about cumulative rewards it can receive; A “<em>Finite horizon</em>” means  the agent cares about cumulative rewards that it can achieve over only a finite number of future steps from its current state, whereas an "<em>Infinite horizon</em>" means the agent cares about cumulative rewards over all possible future steps.</li>
+</ul>
+</div>
+<div id="id_tbqn3ag3e">
+<p>Two important quantities in RL are defined as follows:</p>
+</div>
+<div id="id_cayaw5f2w">
+<ul>
+<li><strong>Return:</strong> The discounted sum of future rewards from a given time step.</li>
+<li><strong>Policy: </strong> A probability distribution over actions conditioned on the current state.</li>
+</ul>
+</div>
+<div id="id_b4ie1peq7">
+<p><mark>The goal of an RL agent is to find the policy that maximizes the <strong>expected</strong> return.</mark></p>
+</div>
+<div id="id_5u3ib3aqx">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-return_policy_goal.jpg')"><img src="images/post12-return_policy_goal.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_ime9277iq">
+<h3>Reinforcement Learning vs. Supervised Learning</h3>
+</div>
+<div id="id_ifzekb9if">
+<p><strong>Reinforcement learning</strong> differs from supervised learning along several dimensions. <br>
+RL problems involve <strong>sequential</strong> decision making,  where decisions build on one another and their consequences might not appear until many steps later, whereas supervised learning problems are typically one-step, with a label attached to each individual input. <br>
+Besides, <strong>RL rewards</strong> are often <strong>sparse</strong>, and the environment is <strong>dynamic</strong> and  may be <strong>unknown</strong>. In contrast,  supervised learning provides every training example with explicit, immediate feedback, and the environment (data distribution) is typically assumed to be fixed during training.</p>
+</div>
+<div id="id_fmfx1hfvk">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-RL_vs_supervised_learning.jpg')"><img src="images/post12-RL_vs_supervised_learning.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_v1n2e23ia">
+<h3>Intersection Between RL and Supervised Learning</h3>
+</div>
+<div id="id_rxmwsqaj7">
+<p>One way to bridge the two paradigms is <mark>imitation learning</mark>. Instead of learning purely from rewards, the agent is given <strong>expert trajectories</strong>, such as recordings of a skilled human driver,  and<strong> trained using supervised learning to predict the expert's action at each state</strong>.<br>
+This can work well when expert data is abundant, but it has a <strong>real limitation</strong>: <mark>distribution mismatch between training and testing</mark>. The states the agent visits at test time can drift away from the states it saw during training, and the agent  has no way to recover once it wanders into a state the expert never demonstrated. In some settings, it may not even be safe or practical to collect expert trajectories in the first place.</p>
+</div>
+</section>
+<section id="id_vufkwckcr">
+<h2>State-value function vs. Action-value function</h2>
+<div id="id_u6v7afxe8">
+<ul>
+<li><strong>State-value function $V_\pi(s)$:</strong>  The expected total reward received  when starting from the state $s$, following actions from a given policy $\pi$ .</li>
+<li><strong>Action-value function $Q_\pi(s,a)$: </strong>  The expected total reward received  when starting from the state $s$, <mark>first taking action $a$</mark>, then following actions from a given policy $\pi$.</li>
+</ul>
+</div>
+<div id="id_fh103fsni">
+<p>The value of a state  $s$ following a given policy $\pi$ ( i.e., $V_\pi(s)$) is the expectation of the<br> "action-value", $Q_\pi(s,a)$, weighted by how likely the policy $\pi$  is to take each action <strong>at the state $s$</strong>.</p>
+</div>
+<div id="id_d2wc2qn77">
+<p>The optimal versions of these two functions, $V^*(s)$ and $Q^*(s,a)$, assume the best possible action is taken at every step, and the two are related to one another: The <strong>optimal "value" of a state</strong>,  $V^*(s)$,  equals the <strong>optimal  "action-value"  of the state</strong>,  $Q^*(s,a)$,  when first taking the best action $a$, before following the optimal policy.</p>
+</div>
+<div id="id_whoec5dna">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-state_value_function-action_value_function.jpg')"><img src="images/post12-state_value_function-action_value_function.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post12-state_value_function_to_action_value_function.jpg')"><img src="images/post12-state_value_function_to_action_value_function.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_a2aak4jxf">
+<h3>Value-Based vs. Policy-Based Solutions</h3>
+</div>
+<div id="id_0dgz4338w">
+<ul>
+<li><strong>Value-based methods:</strong> derive an optimal policy  ${\pi}^*(a\mid s)$  implicitly by maximizing over $Q^*(s,a)$   or  $V^*(s')$, where $s'$ denotes the next state after state $s$. For example, acting $\epsilon$-greedily with respect to $Q^*(s,a)$, or  with respect to $V^*(s')$ with <mark>one-step look ahead</mark>. The latter requires one-step look-ahead because $V^*(s)$ does not explicitly depend on the action $a$, whereas the policy ${\pi}(a\mid s)$ does.<br><strong>Pros:</strong> It is more sample-efficient and structured around the MDP, easier to inject human knowledge about specific states and actions. <br><strong>Cons:</strong> The algorithms are more complex, struggle with argmax over continuous  action space, and harder to understand. Besides, value functions (i.e., $Q^*(s,a)$ or $V^*(s')$ )  are sometimes more complex than policies.</li>
+<li><strong>Policy-based methods:</strong>  learn a policy directly without learning value functions (i.e., $Q(s,a)$ and $V(s)$ )<br><strong>Pros:</strong> The algorithm is simpler, learns the policy directly, and can be more interpretable.<br><strong>Cons:</strong>  Less sample-efficient and closer to trial-and-error. It's also harder to inject human knowledge.</li>
+</ul>
+</div>
+<div id="id_hgb5vt0in">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-value_based_methods.jpg')"><img src="images/post12-value_based_methods.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post12-policy_based_methods.jpg')"><img src="images/post12-policy_based_methods.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_fe3vx3ttt">
+<h3>Bellman's principle of optimality</h3>
+</div>
+<div id="id_28u18cndt">
+<p><mark>Bellman's principle of optimality</mark> is a key idea in <strong>dynamic programming</strong> that breaks an optimization problem into a sequence of simpler subproblems that can be solved recursively. The <mark>Bellman optimality equation</mark> or  <mark>Bellman Equation</mark> formalizes this principle and can be used to find  not only <mark>the optimal total reward for any initial state</mark>, but also the <mark>associated optimal actions</mark>.<br>
+The principle states that if a path from an <strong>initial state $x_0$</strong> to a <strong>terminal state $x_T$</strong> is <strong>optimal</strong>, then <strong>any remaining portion of that path</strong>, starting from an intermediate state $x_{t′}$ (where<br> $0\leq t' \leq T$)  and ending at $x_T$</code>, must also be <strong>optimal</strong>. Therefore, the optimal path from any initial state $x_0$ can be found <strong>recursively by working backward from the terminal state </strong>$x_T$.<br>
+Source: <a href="https://www.mimuw.edu.pl/~ados/Bellman/Bellman.pdf" target="_blank">Osękowski, A. (n.d.). Chapter 1: Dynamic Programming.</a></p>
+</div>
+<div id="id_tf6liwgwi">
+<p>Given a system $S$ whose initial state is at $x_0$,  the goal is to <mark>maximize total reward</mark> obtained by following a path composed of exactly  $N$ steps, where  $N$ is a <strong>fixed</strong> positive integer. Formally, Let $y_m$  represents the action chosen at $m$-th step. The state at each step is then given by:  $$x_m = f_m(x_{m-1}, y_m)$$ where  $f_m$  is the <strong>transition function</strong> associated with the $m$-th step.<br>
+In addition, the <mark>objective function</mark> can be formulated as <mark> $\sum_{m=1}^{N} g_m(x_{m-1}, y_m) $</mark>, and <strong> $g_m$   represents the reward obtained by taking action $y_m$ at the $m$-th   step in state $x_{m-1}$ </strong>.
+</p>
+</div>
+<div id="id_dj9g2nsfa">
+<p>Now, for any state $x$, define $B_m(x)$ as the <strong>maximal total</strong> <mark>future</mark> <strong>reward</strong> after  the system has taken $m$ actions/steps and landed at state $x$. That is,
+$$B_m(x)  = \max_{y_{m+1}, \dots, y_N} \sum_{n=m+1}^{N} g_n (x_{n-1}, y_n)$$
+
+Then, $B_N(x)=0$ because there are no more steps left to take and thus no future rewards remain. Bellman's principle of optimality leads to the following <mark>Bellman equation</mark> <em>(Zoom in on the image for a clearer view.)</em>:</p>
+</div>
+<div id="id_ixo3h0xp4">
+<p>Both value functions,  $Q(s,a)$  and   $V(s)$,  satisfy the <strong>recursive relationship</strong> defined by the <strong>Bellman Equation</strong>. Therefore, using the Bellman Equation can converge to the optimal values and policies  when discount factor satisfies $\gamma < 1$. However, this approach has several limitations: the state and action spaces need to be <strong>small and discrete</strong>, and the <mark>transition function must be fully known</mark>. Such conditions rarely hold in real environments.</p>
+</div>
+<div id="id_j8rwznarj">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-bellman_equation.jpg')"><img src="images/post12-bellman_equation.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_5dod2n2nn">
+<h2>Tabular Q-learning & Deep Q-learning</h2>
+<div id="id_8hsm9s15m">
+<p>Since real environments rarely come with fully-known transition functions,  two methods can be used: <strong>Tabular Q-learning</strong> & <strong>Deep Q-learning</strong></p>
+</div>
+<div id="id_kgk9ap0o8">
+<h3>Tabular Q-learning</h3>
+</div>
+<div id="id_fvzmio69d">
+<p><strong>Tabular Q-learning</strong> learns the action-value function $Q(s, a)$ directly from <mark>sampled interactions with the environment</mark>, without requiring the transition function to be known in advance. The inputs to the algorithm include the <mark>number of episodes $N\in\mathbb{N}_1$</mark>, a fixed positive integer specifying the number of training rounds, and  $\alpha\in(0,1]$ representing the learning rate.<br>
+
+Before training begins, the action-value function $Q(s, a)$  is represented as a <mark>Q-table</mark>, where each cell stores the estimated action-value of a state-action pair $Q(s, a)$. <strong>The table is commonly initialized to $0$ for all cells.</strong><br>
+
+During each episode, starting from an initial state $s$, the agent selects an action according to an <mark>$\epsilon$-greedy</mark> policy. With probability $\epsilon$, the agent <strong>randomly</strong> selects an action for <mark>exploration</mark>. With probability  $1 - \epsilon$, it selects the action with the <strong>highest action-value</strong>, $a = \argmax_{a'} Q(s, a')$, in the current Q-table for <mark>exploitation</mark>.<br>
+
+After taking the action $a$, the agent receives a reward $r(s,a,s')$ and transitions to the next state $s'$, and then it updates the $Q(s,a)$ cell with learning rate $ \alpha$ as follows:
+
+$$Q(s, a) \leftarrow Q(s, a) + \alpha[ r(s,a,s') + \gamma \max_{a'} Q(s', a') − Q(s, a)]$$ where $\gamma$ is the discount factor.
+
+
+When the agent reaches a terminal state or takes the maximum allowed number of steps, the episode ends. The next episode then begins from another initial state.<br>
+At the beginning of training, the Q-table may all be initialized to $0$, meaning that the agent initially has little or no information about which actions are better. Therefore, <strong>a relatively high $\epsilon$ is often used to encourage exploration</strong>. As training progresses and the <strong>Q-table</strong> contains increasingly accurate estimates of action-values, $\epsilon$ is typically gradually reduced, allowing the agent to rely less on exploration and more on exploitation.
+</p>
+</div>
+<div id="id_92535coa4">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-tabular_Q_learning_steps.jpg')"><img src="images/post12-tabular_Q_learning_steps.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_ty7fp91ew">
+<h3>Deep Q-learning</h3>
+</div>
+<div id="id_1i65luier">
+<p>Tabular Q-learning maintains a table of size $\lvert S \rvert  \times \lvert A \rvert$, where $\lvert S\rvert$ is the total number of states and $\lvert A\rvert$ is the total number of actions. Each entry in the table stores an estimate of <br> $Q^*(s,a)$ for a state-action pair. Therefore, <mark>Tabular Q-learning  still requires  the state and action spaces to be small and discrete</mark>. <br><strong>Deep Q-learning</strong> replaces the table with a neural network parameterized by weights $w$  to approximate $Q^*(s,a)$. The network takes a state-action pair $(s,a)$ as input and outputs an estimated action value $Q(s,a;w)$.<br>
+
+ It is  trained by treating the <strong>Bellman target</strong>,  $r(s,a,s') + \gamma \max_{a'} Q(s', a'; w)$ as a regression target and minimizing the <mark>mean-squared error</mark> between the network's prediction and this target via <strong>stochastic gradient descent</strong>: 
+$$\text{Loss} = \left(r(s,a,s') + \gamma \max_{a'}</sub> Q(s', a'; w) - Q(s, a; w)\right)^2$$</p>
+</div>
+<div id="id_lyivhswpm">
+<p>However, the neural network used in <mark>Deep Q-learning tends to diverge</mark>. Like Tabular Q-learning, Deep Q-learning learns by updating its estimates of $Q(s,a)$ using transitions collected through multiple series of interactions with the environment across different episodes. However, consecutive transitions collected along the same trajectory tend to be <strong>highly correlated</strong>. Another reason is that the training <strong>target keeps changing</strong> as the network's own weights are updated.</p>
+</div>
+<div id="id_4juqhbkyb">
+<h3>Stabilizing Deep Q-Learning</h3>
+</div>
+<div id="id_cee5uf413">
+<p>Two techniques address this instability:</p>
+</div>
+<div id="id_vvg1fuz40">
+<ul>
+<li><strong>Experience Replay:</strong> stores past transitions $(s,a,r,s')$ collected through the agent's own <strong>exploration interactions</strong> with the environment <strong>in a dataset</strong>.  The neural network is then trained on <strong>randomly sampled mini-batches of transitions</strong> from the dataset,  breaking the correlation between consecutive samples.</li>
+<li><strong>Fixed Q-targets:</strong> First, following <strong>Experience Replay</strong>, the model randomly samples a mini-batch of transitions $(s,a,r,s')$ from the dataset.  It then uses an <strong>older, frozen copy of the network's weights</strong>, $w^-$, to compute the <strong>Bellman target</strong>$$r(s,a,s') + \gamma  \max_{a'}</sub> Q(s', a'; w^{-})$$The active network, parameterized by  $w$, is then optimized by minimizing the mean-squared error between its prediction and the Bellman target: $$Loss = \left(r(s,a,s') + \gamma \max_{a'} Q(s', a'; w^-) - Q(s, a; w)\right)^2$$ $w^- $  are periodically updated with the actively trained weights $w$, such as every $1,000$ iterations, <strong>keeping the Bellman target stable during training</strong>.</li>
+</ul>
+</div>
+</section>
+<section id="id_wl8ygnzs0">
+<h2>Policy Gradient & REINFORCE and  Actor-Critic</h2>
+<div id="id_kjinq42kr">
+<h3>Policy Gradient & REINFORCE Algorithm</h3>
+</div>
+<div id="id_wz6nmpcbs">
+<p>Let's define a class of <strong>parameterized policies   $\pi_\theta$</strong> and an  <strong>objective  function  $J(\theta)$</strong>, defined as the  <strong>expected return </strong> under that policy  $\pi_\theta$. The goal  of <mark>Policy Gradient</mark> is to find the parameters  $\theta$  that maximize  $J(\theta)$ using <strong>gradient ascent</strong>. <br>
+A trajectory $\tau$  can be written as:  $$\tau = (s_0, a_0, r_1, s_1, a_1, r_2, ...)$$. <br>
+
+
+The probability of a trajectory  $\tau$  under policy $\pi_\theta$  can be written as:
+
+ $$\begin{align*}p(\tau; \theta) = \pi_\theta (a_0\mid s_0) p(s_1 \mid s_0,  a_0)  \times  \pi_\theta (a_1 \mid s_1) p(s_2\mid s_1,  a_1) \times \dots = \prod_{t\geq 0}\pi_\theta (a_t\mid s_t) p(s_{t+1} \mid s_t,  a_t)\end{align*}$$
+
+where  $p(s'\mid s,a)$ is the transition function.<br>
+
+
+By defining  $r(\tau)$  as the return of a trajectory  $ \tau$ ,the objective can be written as:<br>
+
+$$J(\theta) = \mathbb{E}_{\tau \sim p(\tau; \theta)}[ r(\tau) ]$$
+
+
+Therefore, differentiating $J(\theta)$ directly involves  differentiating  $p(\tau; \theta)$ :
+$$\nabla_{\theta}  J(\theta) = \nabla_\theta \mathbb{E}_{\tau\sim p(\tau; \theta)}[r(\tau)]$$
+which requires knowledge of the environment's transition functions, which  are  generally unknown. </p>
+</div>
+<div id="id_k8c5pkcks">
+<p><mark>REINFORCE  algorithm</mark> sidesteps this problem by employing the <mark>log-derivative trick</mark> to <strong>rewrite the policy gradient as an expectation</strong>. More specifically,  it rewrites <mark>the gradient of an expectation as an expectation over trajectories</mark>,  which enables <strong>sample-based approximation</strong>  that can be done <strong>purely by sampling trajectories</strong>.<br>
+Intuitively, this is the <mark>REINFORCE</mark> trick: run an episode, and then observe the result. If the episode produces a <strong>desirable result</strong>,  <strong>increase the probability</strong> of each action taken during that episode, pretending that those are the correct labels. Similarly, if the episode produces an <strong>undesirable result</strong>, <strong>decrease the probability</strong> of each action taken during that episode, pretending that those are the wrong labels.<br>
+In practice, each action  $a_t$ is <strong>weighted by the return  $G_t$</strong> received from time step $t$  onwards. 
+
+Therefore, after running an episode with trajectory $$\tau = (s_0,   a_0,  r_1, ..., s_{T-1}, a_{T-1}, r_{T})$$the policy parameters  $\theta$  are then updated as follows:
+
+$$\theta  \leftarrow  \theta + \alpha \sum_{t=0}^{T-1} G_t \nabla_{\theta}\log\pi_{\theta}(a_t \mid s_t)$$ 
+
+where $\alpha$ is the learning rate.<br>
+
+Source: <a href="https://rail.eecs.berkeley.edu/deeprlcourse/static/sections/section-3.pdf" target="_blank">Levine, S. (2026). Section 3: Policy Gradients and Actor-Critic. Deep Reinforcement Learning. </a></p>
+</div>
+<div id="id_b8tmyuzkz">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-policy_gradient_and_REINFORCE.jpg')"><img src="images/post12-policy_gradient_and_REINFORCE.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post12-REINFORCE.jpg')"><img src="images/post12-REINFORCE.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_lryp4g9zc">
+<h3>Actor-Critic Algorithm</h3>
+</div>
+<div id="id_0f0wjqpwd">
+<p>The return of a trajectory, $G_t$, isn't very informative on its own. For example, if a task provides only positive rewards, plain REINFORCE will increase the probability of every action ever taken. What matters is <mark>whether an action performed better or worse than expected</mark>. <br>
+To account for this,   $G_t$ can be replaced with the <mark>advantage</mark>, defined as:
+
+$$Q^{\pi_{\theta}}(s,a) - V^{π_{\theta}}(s)$$
+
+where $$ V^{\pi_{\theta}}(s) = \mathbb{E}[G_t \mid S_t=s]$$ acts as a <strong>baseline</strong> representing the expected return from state $s$ while following policy  $\pi_{\theta}$ and $$Q^{\pi_{\theta}}(s,a) = \mathbb{E}[G_t \mid S_t=s, A_t=a]$$is the expected return obtained by first taking action $a$ in state $s$ and then following policy $\pi_{\theta}$<br>
+
+The difference between them indicates <strong>how much better taking action $a$  in state $s$ is compared with selecting an action according to the current policy</strong>.The resulting policy gradient estimator for <strong>one sampled trajectory</strong> can then be written as:<br>
+$$\nabla_{\theta} J(\theta)  \approx \sum_{t=0}^{T-1} \nabla_{\theta}\log {\pi}_{\theta} (a_t \mid s_t)(Q^{\pi_{\theta}}(s_t, a_t) - V^{\pi_{\theta}}(s_t))$$
+
+However, $ Q^{\pi_{\theta}}(s,a)$ and $V^{\pi_{\theta}}(s)$   are generally unknown, <mark>Actor-Critic</mark> algorithms address this by training an <strong>actor  to learn the policy ($\pi_\theta$) </strong> and a <strong>critic to approximate  a value function ($V$  or $Q$)</strong>. 
+</p>
+</div>
+<div id="id_t9l14ahr3">
+<p><a href="https://arxiv.org/pdf/1602.01783" target="_blank">Asynchronous Methods for Deep Reinforcement Learning</a> introduces <mark>Asynchronous Advantage Actor-Critic (A3C)</mark>,  which maintains  an <strong>actor network</strong> for learning the policy $\pi(a_t \mid s_t; \theta)$  and  a <strong>critic network</strong> for approximating the state-value function $V(s_t; \theta_v)$.    In practice, they use a <strong>shared convolutional neural network (CNN)  as a base</strong>, with the actor and the critic network sharing all parameters up to the final output layer: One <strong>softmax output layer</strong> produces the policy $\pi(a_t \mid s_t; \theta)$, while one <strong>linear output layer</strong> estimates the state-value function  $V(s_t; \theta_v)$.<br>
+
+The paper <mark>trains the actor-critic network across multiple threads</mark>. Each worker thread  is given a <strong>different $\epsilon$-greedy exploration policy</strong>,  interacts with its own copy of the environment, then computes and <strong>accumulates the gradients</strong> at each time step based on its own collected experience. After reaching either a terminal state or a predefined maximum number of steps, each worker thread uses its own accumulated gradients to <strong>asynchronously update the shared parameters $\theta$ and  $\theta_v$</strong>. The whole training process is repeated until a predefined maximum number of global steps is reached.</p>
+</div>
+<div id="id_vthzmlfgo">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post12-A3C.jpg')"><img src="images/post12-A3C.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_i9mxoyosg">
+<h2>Examples of Language-conditional RL</h2>
+<div id="id_kckoi88vf">
+<p>Beyond reward signals alone, natural language offers a second source of information for steering an RL agent, and it can enter the picture in more than one place: it can be task-dependent, literally telling the agent what to do during this episode, or task-independent, supplying background knowledge about the environment that applies across many episodes.</p>
+</div>
+<div id="id_wiordp78y">
+<h3>Instruction Following</h3>
+</div>
+<div id="id_vbv0qluie">
+<p>An instruction such as "<em>go to the green torch</em>" specifies the task for the agent directly. Given the current scene of the environment, the agent has to <strong>fuse a visual representation of the scene with a representation of the natural-language instruction</strong>. For example, it can multiply an image feature map with an attention vector derived from the instruction to decide where to navigate. This kind of <strong>visual text grounding</strong>, correctly associating words like "blue" or "torch" with the right visual features, turns out to be essential for <strong>generalizing to objects that were never seen during training</strong>.</p>
+</div>
+<div id="id_d7f51xqze">
+<h3>Embodied Question Answering (Navigation + QA)</h3>
+</div>
+<div id="id_c75kkznko">
+<p>For Embodied Question Answering, the agent must explore an environment it hasn't already surveyed in order to answer a question such as "What color is the car?" It has to decide where to look before it can produce an answer, coupling perception, navigation, and language understanding within a single task.</p>
+</div>
+<div id="id_9ipqjxdn7">
+<h3>Language to Rewards</h3>
+</div>
+<div id="id_76yodaeq4">
+<p>In addition to specifying the task itself, language can also <strong>specify the rewards rather than actions</strong>, such as "<em>build an L-like shape using red blocks only</em>", and <strong>preferences</strong>, such as <br>"<em>I prefer JetBlue, even if the ticket price is more expensive</em>". These specifications can be incorporated directly into the reward the agent optimizes.</p>
+</div>
+<div id="id_x277pg3aw">
+<h3>Domain Knowledge</h3>
+</div>
+<div id="id_e7eu3y0tt">
+<p>Language can also serve as <strong>task-independent domain knowledge</strong>, supplied to the agent through instruction manuals. For example, sentences from a game's user manual can be filtered down to those relevant to the task, with their words labeled as describing actions, states, or irrelevant background. This information provides the agent with structured hints about game mechanics, such as which types of terrain are suitable for founding a city, before it ever starts playing.</p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Interactive Structure  for Structure Modeling in Reasoning Challenge</div><p style="margin-bottom:0;"><strong>Structure Modeling</strong> involves defining or learning the relationships over which <strong>Reasoning</strong> occurs. <strong>Interactive Structure</strong> extends this challenge to interactive settings, where actions taken at previous time steps affect future states.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Interactive Structure and Reinforcement Learning</div><p style="margin-bottom:0;">The nature of <strong>Interactive Structure</strong> is exactly what <strong>Reinforcement Learning</strong> was designed to formalize. Therefore, to address the challenges of interactive reasoning, <strong>multimodal reinforcement learning</strong> has emerged as a growing research field that combines reinforcement learning with multimodal representations of the environment.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Language-assisted RL</div><p style="margin-bottom:0;">Beyond reward alone, natural language gives a second way to communicate with an RL agent. For example, it can be used to <strong>specify the task itself</strong> or <strong>supply domain knowledge</strong>. Research has shown that language grounding can be essential for generalizing to situations that the agent has not encountered during training.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post11-structured_representations_and_reasoning.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Structured Representations &amp; Reasoning</span>
+                    </div>
+                </a>
+<a href="post13-multimodal_reasoning_part2.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Reasoning - Part 2</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Reasoning - Interactive structure","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video","url":"https://youtu.be/Z-JCiZiHZlY?si=6BpNCSQ4yTC_QprU","icon":"paper"},{"id":"id_5u1o9qw84","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_rjopthup5","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_xik7ozs1j","type":"paragraph","content":"The third multimodal challenge is \u003cstrong>Reasoning\u003c/strong>, which is defined as follows:\n"},{"id":"id_in65t82vi","type":"callout","content":"\"Combining knowledge, usually through multiple inferential steps, exploiting multimodal alignment and the problem structure.\""},{"id":"id_7qullinof","type":"paragraph","content":"The reasoning challenge can be further broken down into 4 sub-challenges:"},{"id":"id_xc343k81b","type":"list","items":["\u003cstrong>Structure Modeling:\u003c/strong> Defining or learning the relationships over which reasoning occurs. ","\u003cstrong> Intermediate Concepts:\u003c/strong> The parameterization of individual multimodal concepts in the reasoning process.","\u003cstrong>Inference Paradigm:\u003c/strong>  How increasingly abstract concepts are inferred from individual multimodal evidences.","\u003cstrong>External Knowledge:\u003c/strong>  Leveraging external knowledge in the study of structure, concepts, and inference."]},{"id":"id_aquyyzq0h","type":"paragraph","content":"The first sub-challenge, \u003cmark>Structure Modeling\u003c/mark>,  sits on a spectrum from single-step reasoning to multi-step reasoning, which itself ranges from \u003cstrong>temporal structure\u003c/strong>, \u003cstrong>hierarchical structure\u003c/strong>, \u003cstrong>interactive structure\u003c/strong> and \u003cstrong>structure discovery\u003c/strong>.\u003cbr>\n\u003cstrong> Temporal Structure\u003c/strong> is discussed in  \u003ca href=\"post9-multimodal_transformers_part1.html\" target=\"_blank\">Multimodal Transformer - Part 1\u003c/a> & \u003ca href=\"post10-multimodal_transformers_part2.html\" target=\"_blank\">Multimodal Transformer - Part 2\u003c/a> by exploring how multimodal Transformer process  data containing temporal information.\u003cbr>\n\u003cstrong>Hierarchical Structures\u003c/strong> is discussed in  \u003ca href=\"post11-structured_representations_and_reasoning.html\" target=\"_blank\">Structured Representations & Reasoning\u003c/a>, where 3 different types of  structures are explored: graph structure, tree structure, and modular structure.\u003cbr>\nThis post focuses on the \u003cmark>interactive structure\u003c/mark> part for \u003cstrong>Structure Modeling\u003c/strong>."},{"id":"id_ex65stsc4","type":"paragraph","content":"The \u003cmark>interactive structure is  defined through an interactive environment where actions taken at previous time steps affect future states\u003c/mark>. This is precisely the formalism \u003cstrong>Reinforcement Learning\u003c/strong> was built for. The post gives \u003cmark>a  full tour of Reinforcement Learning fundamentals and methods\u003c/mark>, covering policy learning through value-based and policy-based methods, Bellman's principle of optimality, Tabular Q-learning, Deep Q-learning, Policy Gradients, the REINFORCE algorithm, and Actor-Critic algorithm, before returning to show some examples of how RL is applied in multimodal environments."},{"id":"id_okt3xao28","type":"data-grid","cards":[{"id":"id_yclip47na","type":"image","url":"images/post12-multimodal_reasoning_subchallenges.jpg"}]}]},{"id":"id_l4e6eh77q","navTitle":"RL Basics","title":"Reinforcement Learning (RL) Basics","blocks":[{"id":"id_qjo6ujuqs","type":"paragraph","content":"Reinforcement learning (RL) is the branch of machine learning where  an agent interacts with an environment step by step. At every step of interaction, the agent observes the current state of the environment and then decides which action to take. The environment then changes in response to the action, and the agent receives a reward from the environment, a number that tells it how good or bad the action worked. The goal of the agent is to \u003cstrong>maximize its cumulative reward\u003c/strong>.\n"},{"id":"id_ad49mjppt","type":"subsection","content":"Markov Decision Process (MDP)"},{"id":"id_pnt3ws3r4","type":"paragraph","content":"Formally, the process of an agent  refining their decision-making strategy based on  feedback from the environment can be modeled by a \u003cstrong>Markov Decision Process (MDP)\u003c/strong>, defined by:"},{"id":"id_h5hhefzkh","type":"list","items":["$S$: A set of states ","$A$: A set of actions .","$P(s' \\mid s,a)$: A \u003cstrong>transition function\u003c/strong> describing the probability of reaching a next state $s'$given a state $s$ and an action $a$.","$r(s, a, s')$: A \u003cstrong>reward function\u003c/strong> based on the next state $s'$ reached by taking an action $a$ on the  state $s$ .","$s_0$: Start state.","$\\gamma$: \u003cstrong>Discount factor\u003c/strong> that controls how much future reward is worth relative to immediate reward, where $0 \\leq \\gamma \\leq 1 $.","$H$: \u003cstrong>Horizon\u003c/strong> refers to how far into the future the agent cares about cumulative rewards it can receive; A “\u003cem>Finite horizon\u003c/em>” means  the agent cares about cumulative rewards that it can achieve over only a finite number of future steps from its current state, whereas an \"\u003cem>Infinite horizon\u003c/em>\" means the agent cares about cumulative rewards over all possible future steps."]},{"id":"id_tbqn3ag3e","type":"paragraph","content":"Two important quantities in RL are defined as follows:"},{"id":"id_cayaw5f2w","type":"list","items":["\u003cstrong>Return:\u003c/strong> The discounted sum of future rewards from a given time step.","\u003cstrong>Policy: \u003c/strong> A probability distribution over actions conditioned on the current state."]},{"id":"id_b4ie1peq7","type":"paragraph","content":"\u003cmark>The goal of an RL agent is to find the policy that maximizes the \u003cstrong>expected\u003c/strong> return.\u003c/mark>"},{"id":"id_5u3ib3aqx","type":"data-grid","cards":[{"id":"id_uy97dgd6q","type":"image","url":"images/post12-return_policy_goal.jpg"}]},{"id":"id_ime9277iq","type":"subsection","content":"Reinforcement Learning vs. Supervised Learning"},{"id":"id_ifzekb9if","type":"paragraph","content":"\u003cstrong>Reinforcement learning\u003c/strong> differs from supervised learning along several dimensions. \u003cbr>\nRL problems involve \u003cstrong>sequential\u003c/strong> decision making,  where decisions build on one another and their consequences might not appear until many steps later, whereas supervised learning problems are typically one-step, with a label attached to each individual input. \u003cbr>\nBesides, \u003cstrong>RL rewards\u003c/strong> are often \u003cstrong>sparse\u003c/strong>, and the environment is \u003cstrong>dynamic\u003c/strong> and  may be \u003cstrong>unknown\u003c/strong>. In contrast,  supervised learning provides every training example with explicit, immediate feedback, and the environment (data distribution) is typically assumed to be fixed during training."},{"id":"id_fmfx1hfvk","type":"data-grid","cards":[{"id":"id_uxtkden8c","type":"image","url":"images/post12-RL_vs_supervised_learning.jpg"}]},{"id":"id_v1n2e23ia","type":"subsection","content":"Intersection Between RL and Supervised Learning"},{"id":"id_rxmwsqaj7","type":"paragraph","content":"One way to bridge the two paradigms is \u003cmark>imitation learning\u003c/mark>. Instead of learning purely from rewards, the agent is given \u003cstrong>expert trajectories\u003c/strong>, such as recordings of a skilled human driver,  and\u003cstrong> trained using supervised learning to predict the expert's action at each state\u003c/strong>.\u003cbr>\nThis can work well when expert data is abundant, but it has a \u003cstrong>real limitation\u003c/strong>: \u003cmark>distribution mismatch between training and testing\u003c/mark>. The states the agent visits at test time can drift away from the states it saw during training, and the agent  has no way to recover once it wanders into a state the expert never demonstrated. In some settings, it may not even be safe or practical to collect expert trajectories in the first place."}]},{"id":"id_vufkwckcr","navTitle":"State-value function vs. Action-value function","title":"State-value function vs. Action-value function","blocks":[{"id":"id_u6v7afxe8","type":"list","items":["\u003cstrong>State-value function $V_\\pi(s)$:\u003c/strong>  The expected total reward received  when starting from the state $s$, following actions from a given policy $\\pi$ .","\u003cstrong>Action-value function $Q_\\pi(s,a)$: \u003c/strong>  The expected total reward received  when starting from the state $s$, \u003cmark>first taking action $a$\u003c/mark>, then following actions from a given policy $\\pi$."]},{"id":"id_fh103fsni","type":"paragraph","content":"The value of a state  $s$ following a given policy $\\pi$ ( i.e., $V_\\pi(s)$) is the expectation of the\u003cbr> \"action-value\", $Q_\\pi(s,a)$, weighted by how likely the policy $\\pi$  is to take each action \u003cstrong>at the state $s$\u003c/strong>."},{"id":"id_d2wc2qn77","type":"paragraph","content":"The optimal versions of these two functions, $V^*(s)$ and $Q^*(s,a)$, assume the best possible action is taken at every step, and the two are related to one another: The \u003cstrong>optimal \"value\" of a state\u003c/strong>,  $V^*(s)$,  equals the \u003cstrong>optimal  \"action-value\"  of the state\u003c/strong>,  $Q^*(s,a)$,  when first taking the best action $a$, before following the optimal policy."},{"id":"id_whoec5dna","type":"data-grid","cards":[{"id":"id_4bfq4oykx","type":"image","url":"images/post12-state_value_function-action_value_function.jpg"},{"id":"id_cs3puz14e","type":"image","url":"images/post12-state_value_function_to_action_value_function.jpg"}]},{"id":"id_a2aak4jxf","type":"subsection","content":"Value-Based vs. Policy-Based Solutions"},{"id":"id_0dgz4338w","type":"list","items":["\u003cstrong>Value-based methods:\u003c/strong> derive an optimal policy  ${\\pi}^*(a\\mid s)$  implicitly by maximizing over $Q^*(s,a)$   or  $V^*(s')$, where $s'$ denotes the next state after state $s$. For example, acting $\\epsilon$-greedily with respect to $Q^*(s,a)$, or  with respect to $V^*(s')$ with \u003cmark>one-step look ahead\u003c/mark>. The latter requires one-step look-ahead because $V^*(s)$ does not explicitly depend on the action $a$, whereas the policy ${\\pi}(a\\mid s)$ does.\u003cbr>\u003cstrong>Pros:\u003c/strong> It is more sample-efficient and structured around the MDP, easier to inject human knowledge about specific states and actions. \u003cbr>\u003cstrong>Cons:\u003c/strong> The algorithms are more complex, struggle with argmax over continuous  action space, and harder to understand. Besides, value functions (i.e., $Q^*(s,a)$ or $V^*(s')$ )  are sometimes more complex than policies.","\u003cstrong>Policy-based methods:\u003c/strong>  learn a policy directly without learning value functions (i.e., $Q(s,a)$ and $V(s)$ )\n\u003cstrong>Pros:\u003c/strong> The algorithm is simpler, learns the policy directly, and can be more interpretable.\n\u003cstrong>Cons:\u003c/strong>  Less sample-efficient and closer to trial-and-error. It's also harder to inject human knowledge."]},{"id":"id_hgb5vt0in","type":"data-grid","cards":[{"id":"id_gxcg18et6","type":"image","url":"images/post12-value_based_methods.jpg"},{"id":"id_owfbchpeb","type":"image","url":"images/post12-policy_based_methods.jpg"}]},{"id":"id_fe3vx3ttt","type":"subsection","content":"Bellman's principle of optimality"},{"id":"id_28u18cndt","type":"paragraph","content":"\u003cmark>Bellman's principle of optimality\u003c/mark> is a key idea in \u003cstrong>dynamic programming\u003c/strong> that breaks an optimization problem into a sequence of simpler subproblems that can be solved recursively. The \u003cmark>Bellman optimality equation\u003c/mark> or  \u003cmark>Bellman Equation\u003c/mark> formalizes this principle and can be used to find  not only \u003cmark>the optimal total reward for any initial state\u003c/mark>, but also the \u003cmark>associated optimal actions\u003c/mark>.\u003cbr>\nThe principle states that if a path from an \u003cstrong>initial state $x_0$\u003c/strong> to a \u003cstrong>terminal state $x_T$\u003c/strong> is \u003cstrong>optimal\u003c/strong>, then \u003cstrong>any remaining portion of that path\u003c/strong>, starting from an intermediate state $x_{t′}$ (where\u003cbr> $0\\leq t' \\leq T$)  and ending at $x_T$\u003c/code>, must also be \u003cstrong>optimal\u003c/strong>. Therefore, the optimal path from any initial state $x_0$ can be found \u003cstrong>recursively by working backward from the terminal state \u003c/strong>$x_T$.\u003cbr>\nSource: \u003ca href=\"https://www.mimuw.edu.pl/~ados/Bellman/Bellman.pdf\" target=\"_blank\">Osękowski, A. (n.d.). Chapter 1: Dynamic Programming.\u003c/a>"},{"id":"id_tf6liwgwi","type":"paragraph","content":"Given a system $S$ whose initial state is at $x_0$,  the goal is to \u003cmark>maximize total reward\u003c/mark> obtained by following a path composed of exactly  $N$ steps, where  $N$ is a \u003cstrong>fixed\u003c/strong> positive integer. Formally, Let $y_m$  represents the action chosen at $m$-th step. The state at each step is then given by:  $$x_m = f_m(x_{m-1}, y_m)$$ where  $f_m$  is the \u003cstrong>transition function\u003c/strong> associated with the $m$-th step.\u003cbr>\nIn addition, the \u003cmark>objective function\u003c/mark> can be formulated as \u003cmark> $\\sum_{m=1}^{N} g_m(x_{m-1}, y_m) $\u003c/mark>, and \u003cstrong> $g_m$   represents the reward obtained by taking action $y_m$ at the $m$-th   step in state $x_{m-1}$ \u003c/strong>.\n"},{"id":"id_dj9g2nsfa","type":"paragraph","content":"Now, for any state $x$, define $B_m(x)$ as the \u003cstrong>maximal total\u003c/strong> \u003cmark>future\u003c/mark> \u003cstrong>reward\u003c/strong> after  the system has taken $m$ actions/steps and landed at state $x$. That is,\n$$B_m(x)  = \\max_{y_{m+1}, \\dots, y_N} \\sum_{n=m+1}^{N} g_n (x_{n-1}, y_n)$$\n\nThen, $B_N(x)=0$ because there are no more steps left to take and thus no future rewards remain. Bellman's principle of optimality leads to the following \u003cmark>Bellman equation\u003c/mark> \u003cem>(Zoom in on the image for a clearer view.)\u003c/em>:"},{"id":"id_ixo3h0xp4","type":"paragraph","content":"Both value functions,  $Q(s,a)$  and   $V(s)$,  satisfy the \u003cstrong>recursive relationship\u003c/strong> defined by the \u003cstrong>Bellman Equation\u003c/strong>. Therefore, using the Bellman Equation can converge to the optimal values and policies  when discount factor satisfies $\\gamma \u003c 1$. However, this approach has several limitations: the state and action spaces need to be \u003cstrong>small and discrete\u003c/strong>, and the \u003cmark>transition function must be fully known\u003c/mark>. Such conditions rarely hold in real environments."},{"id":"id_j8rwznarj","type":"data-grid","cards":[{"id":"id_akyhg6v0b","type":"image","url":"images/post12-bellman_equation.jpg"}]}]},{"id":"id_5dod2n2nn","navTitle":"Tabular Q-learning & Deep Q-learning","title":"Tabular Q-learning & Deep Q-learning","blocks":[{"id":"id_8hsm9s15m","type":"paragraph","content":"Since real environments rarely come with fully-known transition functions,  two methods can be used: \u003cstrong>Tabular Q-learning\u003c/strong> & \u003cstrong>Deep Q-learning\u003c/strong>"},{"id":"id_kgk9ap0o8","type":"subsection","content":"Tabular Q-learning"},{"id":"id_fvzmio69d","type":"paragraph","content":"\u003cstrong>Tabular Q-learning\u003c/strong> learns the action-value function $Q(s, a)$ directly from \u003cmark>sampled interactions with the environment\u003c/mark>, without requiring the transition function to be known in advance. The inputs to the algorithm include the \u003cmark>number of episodes $N\\in\\mathbb{N}_1$\u003c/mark>, a fixed positive integer specifying the number of training rounds, and  $\\alpha\\in(0,1]$ representing the learning rate.\u003cbr>\n\nBefore training begins, the action-value function $Q(s, a)$  is represented as a \u003cmark>Q-table\u003c/mark>, where each cell stores the estimated action-value of a state-action pair $Q(s, a)$. \u003cstrong>The table is commonly initialized to $0$ for all cells.\u003c/strong>\u003cbr>\n\nDuring each episode, starting from an initial state $s$, the agent selects an action according to an \u003cmark>$\\epsilon$-greedy\u003c/mark> policy. With probability $\\epsilon$, the agent \u003cstrong>randomly\u003c/strong> selects an action for \u003cmark>exploration\u003c/mark>. With probability  $1 - \\epsilon$, it selects the action with the \u003cstrong>highest action-value\u003c/strong>, $a = \\argmax_{a'} Q(s, a')$, in the current Q-table for \u003cmark>exploitation\u003c/mark>.\u003cbr>\n\nAfter taking the action $a$, the agent receives a reward $r(s,a,s')$ and transitions to the next state $s'$, and then it updates the $Q(s,a)$ cell with learning rate $ \\alpha$ as follows:\n\n$$Q(s, a) \\leftarrow Q(s, a) + \\alpha[ r(s,a,s') + \\gamma \\max_{a'} Q(s', a') − Q(s, a)]$$ where $\\gamma$ is the discount factor.\n\n\nWhen the agent reaches a terminal state or takes the maximum allowed number of steps, the episode ends. The next episode then begins from another initial state.\u003cbr>\nAt the beginning of training, the Q-table may all be initialized to $0$, meaning that the agent initially has little or no information about which actions are better. Therefore, \u003cstrong>a relatively high $\\epsilon$ is often used to encourage exploration\u003c/strong>. As training progresses and the \u003cstrong>Q-table\u003c/strong> contains increasingly accurate estimates of action-values, $\\epsilon$ is typically gradually reduced, allowing the agent to rely less on exploration and more on exploitation.\n"},{"id":"id_92535coa4","type":"data-grid","cards":[{"id":"id_83m9u0b6u","type":"image","url":"images/post12-tabular_Q_learning_steps.jpg"}]},{"id":"id_ty7fp91ew","type":"subsection","content":"Deep Q-learning"},{"id":"id_1i65luier","type":"paragraph","content":"Tabular Q-learning maintains a table of size $\\lvert S \\rvert  \\times \\lvert A \\rvert$, where $\\lvert S\\rvert$ is the total number of states and $\\lvert A\\rvert$ is the total number of actions. Each entry in the table stores an estimate of \u003cbr> $Q^*(s,a)$ for a state-action pair. Therefore, \u003cmark>Tabular Q-learning  still requires  the state and action spaces to be small and discrete\u003c/mark>. \u003cbr>\u003cstrong>Deep Q-learning\u003c/strong> replaces the table with a neural network parameterized by weights $w$  to approximate $Q^*(s,a)$. The network takes a state-action pair $(s,a)$ as input and outputs an estimated action value $Q(s,a;w)$.\u003cbr>\n\n It is  trained by treating the \u003cstrong>Bellman target\u003c/strong>,  $r(s,a,s') + \\gamma \\max_{a'} Q(s', a'; w)$ as a regression target and minimizing the \u003cmark>mean-squared error\u003c/mark> between the network's prediction and this target via \u003cstrong>stochastic gradient descent\u003c/strong>: \n$$\\text{Loss} = \\left(r(s,a,s') + \\gamma \\max_{a'}\u003c/sub> Q(s', a'; w) - Q(s, a; w)\\right)^2$$"},{"id":"id_lyivhswpm","type":"paragraph","content":"However, the neural network used in \u003cmark>Deep Q-learning tends to diverge\u003c/mark>. Like Tabular Q-learning, Deep Q-learning learns by updating its estimates of $Q(s,a)$ using transitions collected through multiple series of interactions with the environment across different episodes. However, consecutive transitions collected along the same trajectory tend to be \u003cstrong>highly correlated\u003c/strong>. Another reason is that the training \u003cstrong>target keeps changing\u003c/strong> as the network's own weights are updated."},{"id":"id_4juqhbkyb","type":"subsection","content":"Stabilizing Deep Q-Learning"},{"id":"id_cee5uf413","type":"paragraph","content":"Two techniques address this instability:"},{"id":"id_vvg1fuz40","type":"list","items":["\u003cstrong>Experience Replay:\u003c/strong> stores past transitions $(s,a,r,s')$ collected through the agent's own \u003cstrong>exploration interactions\u003c/strong> with the environment \u003cstrong>in a dataset\u003c/strong>.  The neural network is then trained on \u003cstrong>randomly sampled mini-batches of transitions\u003c/strong> from the dataset,  breaking the correlation between consecutive samples.","\u003cstrong>Fixed Q-targets:\u003c/strong> First, following \u003cstrong>Experience Replay\u003c/strong>, the model randomly samples a mini-batch of transitions $(s,a,r,s')$ from the dataset.  It then uses an \u003cstrong>older, frozen copy of the network's weights\u003c/strong>, $w^-$, to compute the \u003cstrong>Bellman target\u003c/strong>$$r(s,a,s') + \\gamma  \\max_{a'}\u003c/sub> Q(s', a'; w^{-})$$The active network, parameterized by  $w$, is then optimized by minimizing the mean-squared error between its prediction and the Bellman target: $$Loss = \\left(r(s,a,s') + \\gamma \\max_{a'} Q(s', a'; w^-) - Q(s, a; w)\\right)^2$$ $w^- $  are periodically updated with the actively trained weights $w$, such as every $1,000$ iterations, \u003cstrong>keeping the Bellman target stable during training\u003c/strong>."]}]},{"id":"id_wl8ygnzs0","navTitle":"Policy Gradient & REINFORCE and  Actor-Critic","title":"Policy Gradient & REINFORCE and  Actor-Critic","blocks":[{"id":"id_kjinq42kr","type":"subsection","content":"Policy Gradient & REINFORCE Algorithm"},{"id":"id_wz6nmpcbs","type":"paragraph","content":"Let's define a class of \u003cstrong>parameterized policies   $\\pi_\\theta$\u003c/strong> and an  \u003cstrong>objective  function  $J(\\theta)$\u003c/strong>, defined as the  \u003cstrong>expected return \u003c/strong> under that policy  $\\pi_\\theta$. The goal  of \u003cmark>Policy Gradient\u003c/mark> is to find the parameters  $\\theta$  that maximize  $J(\\theta)$ using \u003cstrong>gradient ascent\u003c/strong>. \u003cbr>\nA trajectory $\\tau$  can be written as:  $$\\tau = (s_0, a_0, r_1, s_1, a_1, r_2, ...)$$. \u003cbr>\n\n\nThe probability of a trajectory  $\\tau$  under policy $\\pi_\\theta$  can be written as:\n\n $$\\begin{align*}p(\\tau; \\theta) = \\pi_\\theta (a_0\\mid s_0) p(s_1 \\mid s_0,  a_0)  \\times  \\pi_\\theta (a_1 \\mid s_1) p(s_2\\mid s_1,  a_1) \\times \\dots = \\prod_{t\\geq 0}\\pi_\\theta (a_t\\mid s_t) p(s_{t+1} \\mid s_t,  a_t)\\end{align*}$$\n\nwhere  $p(s'\\mid s,a)$ is the transition function.\u003cbr>\n\n\nBy defining  $r(\\tau)$  as the return of a trajectory  $ \\tau$ ,the objective can be written as:\u003cbr>\n\n$$J(\\theta) = \\mathbb{E}_{\\tau \\sim p(\\tau; \\theta)}[ r(\\tau) ]$$\n\n\nTherefore, differentiating $J(\\theta)$ directly involves  differentiating  $p(\\tau; \\theta)$ :\n$$\\nabla_{\\theta}  J(\\theta) = \\nabla_\\theta \\mathbb{E}_{\\tau\\sim p(\\tau; \\theta)}[r(\\tau)]$$\nwhich requires knowledge of the environment's transition functions, which  are  generally unknown. "},{"id":"id_k8c5pkcks","type":"paragraph","content":"\u003cmark>REINFORCE  algorithm\u003c/mark> sidesteps this problem by employing the \u003cmark>log-derivative trick\u003c/mark> to \u003cstrong>rewrite the policy gradient as an expectation\u003c/strong>. More specifically,  it rewrites \u003cmark>the gradient of an expectation as an expectation over trajectories\u003c/mark>,  which enables \u003cstrong>sample-based approximation\u003c/strong>  that can be done \u003cstrong>purely by sampling trajectories\u003c/strong>.\u003cbr>\nIntuitively, this is the \u003cmark>REINFORCE\u003c/mark> trick: run an episode, and then observe the result. If the episode produces a \u003cstrong>desirable result\u003c/strong>,  \u003cstrong>increase the probability\u003c/strong> of each action taken during that episode, pretending that those are the correct labels. Similarly, if the episode produces an \u003cstrong>undesirable result\u003c/strong>, \u003cstrong>decrease the probability\u003c/strong> of each action taken during that episode, pretending that those are the wrong labels.\u003cbr>\nIn practice, each action  $a_t$ is \u003cstrong>weighted by the return  $G_t$\u003c/strong> received from time step $t$  onwards. \n\nTherefore, after running an episode with trajectory $$\\tau = (s_0,   a_0,  r_1, ..., s_{T-1}, a_{T-1}, r_{T})$$the policy parameters  $\\theta$  are then updated as follows:\n\n$$\\theta  \\leftarrow  \\theta + \\alpha \\sum_{t=0}^{T-1} G_t \\nabla_{\\theta}\\log\\pi_{\\theta}(a_t \\mid s_t)$$ \n\nwhere $\\alpha$ is the learning rate.\u003cbr>\n\nSource: \u003ca href=\"https://rail.eecs.berkeley.edu/deeprlcourse/static/sections/section-3.pdf\" target=\"_blank\">Levine, S. (2026). Section 3: Policy Gradients and Actor-Critic. Deep Reinforcement Learning. \u003c/a>"},{"id":"id_b8tmyuzkz","type":"data-grid","cards":[{"id":"id_ylkfo26k0","type":"image","url":"images/post12-policy_gradient_and_REINFORCE.jpg"},{"id":"id_kp1j7ydew","type":"image","url":"images/post12-REINFORCE.jpg"}]},{"id":"id_lryp4g9zc","type":"subsection","content":"Actor-Critic Algorithm"},{"id":"id_0f0wjqpwd","type":"paragraph","content":"The return of a trajectory, $G_t$, isn't very informative on its own. For example, if a task provides only positive rewards, plain REINFORCE will increase the probability of every action ever taken. What matters is \u003cmark>whether an action performed better or worse than expected\u003c/mark>. \u003cbr>\nTo account for this,   $G_t$ can be replaced with the \u003cmark>advantage\u003c/mark>, defined as:\n\n$$Q^{\\pi_{\\theta}}(s,a) - V^{π_{\\theta}}(s)$$\n\nwhere $$ V^{\\pi_{\\theta}}(s) = \\mathbb{E}[G_t \\mid S_t=s]$$ acts as a \u003cstrong>baseline\u003c/strong> representing the expected return from state $s$ while following policy  $\\pi_{\\theta}$ and $$Q^{\\pi_{\\theta}}(s,a) = \\mathbb{E}[G_t \\mid S_t=s, A_t=a]$$is the expected return obtained by first taking action $a$ in state $s$ and then following policy $\\pi_{\\theta}$\u003cbr>\n\nThe difference between them indicates \u003cstrong>how much better taking action $a$  in state $s$ is compared with selecting an action according to the current policy\u003c/strong>.The resulting policy gradient estimator for \u003cstrong>one sampled trajectory\u003c/strong> can then be written as:\u003cbr>\n$$\\nabla_{\\theta} J(\\theta)  \\approx \\sum_{t=0}^{T-1} \\nabla_{\\theta}\\log {\\pi}_{\\theta} (a_t \\mid s_t)(Q^{\\pi_{\\theta}}(s_t, a_t) - V^{\\pi_{\\theta}}(s_t))$$\n\nHowever, $ Q^{\\pi_{\\theta}}(s,a)$ and $V^{\\pi_{\\theta}}(s)$   are generally unknown, \u003cmark>Actor-Critic\u003c/mark> algorithms address this by training an \u003cstrong>actor  to learn the policy ($\\pi_\\theta$) \u003c/strong> and a \u003cstrong>critic to approximate  a value function ($V$  or $Q$)\u003c/strong>. \n"},{"id":"id_t9l14ahr3","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1602.01783\" target=\"_blank\">Asynchronous Methods for Deep Reinforcement Learning\u003c/a> introduces \u003cmark>Asynchronous Advantage Actor-Critic (A3C)\u003c/mark>,  which maintains  an \u003cstrong>actor network\u003c/strong> for learning the policy $\\pi(a_t \\mid s_t; \\theta)$  and  a \u003cstrong>critic network\u003c/strong> for approximating the state-value function $V(s_t; \\theta_v)$.    In practice, they use a \u003cstrong>shared convolutional neural network (CNN)  as a base\u003c/strong>, with the actor and the critic network sharing all parameters up to the final output layer: One \u003cstrong>softmax output layer\u003c/strong> produces the policy $\\pi(a_t \\mid s_t; \\theta)$, while one \u003cstrong>linear output layer\u003c/strong> estimates the state-value function  $V(s_t; \\theta_v)$.\u003cbr>\n\nThe paper \u003cmark>trains the actor-critic network across multiple threads\u003c/mark>. Each worker thread  is given a \u003cstrong>different $\\epsilon$-greedy exploration policy\u003c/strong>,  interacts with its own copy of the environment, then computes and \u003cstrong>accumulates the gradients\u003c/strong> at each time step based on its own collected experience. After reaching either a terminal state or a predefined maximum number of steps, each worker thread uses its own accumulated gradients to \u003cstrong>asynchronously update the shared parameters $\\theta$ and  $\\theta_v$\u003c/strong>. The whole training process is repeated until a predefined maximum number of global steps is reached."},{"id":"id_vthzmlfgo","type":"data-grid","cards":[{"id":"id_2rbrbwsl5","type":"image","url":"images/post12-A3C.jpg"}]}]},{"id":"id_i9mxoyosg","navTitle":"Examples of Language-conditional RL","title":"Examples of Language-conditional RL","blocks":[{"id":"id_kckoi88vf","type":"paragraph","content":"Beyond reward signals alone, natural language offers a second source of information for steering an RL agent, and it can enter the picture in more than one place: it can be task-dependent, literally telling the agent what to do during this episode, or task-independent, supplying background knowledge about the environment that applies across many episodes."},{"id":"id_wiordp78y","type":"subsection","content":"Instruction Following"},{"id":"id_vbv0qluie","type":"paragraph","content":"An instruction such as \"\u003cem>go to the green torch\u003c/em>\" specifies the task for the agent directly. Given the current scene of the environment, the agent has to \u003cstrong>fuse a visual representation of the scene with a representation of the natural-language instruction\u003c/strong>. For example, it can multiply an image feature map with an attention vector derived from the instruction to decide where to navigate. This kind of \u003cstrong>visual text grounding\u003c/strong>, correctly associating words like \"blue\" or \"torch\" with the right visual features, turns out to be essential for \u003cstrong>generalizing to objects that were never seen during training\u003c/strong>."},{"id":"id_d7f51xqze","type":"subsection","content":"Embodied Question Answering (Navigation + QA)"},{"id":"id_c75kkznko","type":"paragraph","content":"For Embodied Question Answering, the agent must explore an environment it hasn't already surveyed in order to answer a question such as \"What color is the car?\" It has to decide where to look before it can produce an answer, coupling perception, navigation, and language understanding within a single task."},{"id":"id_9ipqjxdn7","type":"subsection","content":"Language to Rewards"},{"id":"id_76yodaeq4","type":"paragraph","content":"In addition to specifying the task itself, language can also \u003cstrong>specify the rewards rather than actions\u003c/strong>, such as \"\u003cem>build an L-like shape using red blocks only\u003c/em>\", and \u003cstrong>preferences\u003c/strong>, such as \u003cbr>\"\u003cem>I prefer JetBlue, even if the ticket price is more expensive\u003c/em>\". These specifications can be incorporated directly into the reward the agent optimizes."},{"id":"id_x277pg3aw","type":"subsection","content":"Domain Knowledge"},{"id":"id_e7eu3y0tt","type":"paragraph","content":"Language can also serve as \u003cstrong>task-independent domain knowledge\u003c/strong>, supplied to the agent through instruction manuals. For example, sentences from a game's user manual can be filtered down to those relevant to the task, with their words labeled as describing actions, states, or irrelevant background. This information provides the agent with structured hints about game mechanics, such as which types of terrain are suitable for founding a city, before it ever starts playing."}]}],"takeaways":[{"id":"id_k6svx19jz","title":"Interactive Structure  for Structure Modeling in Reasoning Challenge","content":"\u003cstrong>Structure Modeling\u003c/strong> involves defining or learning the relationships over which \u003cstrong>Reasoning\u003c/strong> occurs. \u003cstrong>Interactive Structure\u003c/strong> extends this challenge to interactive settings, where actions taken at previous time steps affect future states."},{"id":"id_15k37vg9n","title":"Interactive Structure and Reinforcement Learning","content":"The nature of \u003cstrong>Interactive Structure\u003c/strong> is exactly what \u003cstrong>Reinforcement Learning\u003c/strong> was designed to formalize. Therefore, to address the challenges of interactive reasoning, \u003cstrong>multimodal reinforcement learning\u003c/strong> has emerged as a growing research field that combines reinforcement learning with multimodal representations of the environment."},{"id":"id_vwbdf2v6j","title":"Language-assisted RL","content":"Beyond reward alone, natural language gives a second way to communicate with an RL agent. For example, it can be used to \u003cstrong>specify the task itself\u003c/strong> or \u003cstrong>supply domain knowledge\u003c/strong>. Research has shown that language grounding can be essential for generalizing to situations that the agent has not encountered during training."}],"links":{"prev":{"title":"Structured Representations & Reasoning","url":"post11-structured_representations_and_reasoning.html"},"next":{"title":"Multimodal Reasoning - Part 2","url":"post13-multimodal_reasoning_part2.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

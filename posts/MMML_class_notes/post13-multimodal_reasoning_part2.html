@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Reasoning - Part 2 | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_64d7fbiwr" onclick="const el=document.getElementById('id_64d7fbiwr'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Structure Discovery</a><a href="#id_i68nlq3hq" onclick="const el=document.getElementById('id_i68nlq3hq'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Intermediate Concepts</a><a href="#id_qeqf6ko1z" onclick="const el=document.getElementById('id_qeqf6ko1z'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Inference Paradigms</a><a href="#id_5sjb1fn3i" onclick="const el=document.getElementById('id_5sjb1fn3i'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">External Knowledge</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Reasoning - Part 2</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/23FuD8J8mqU?si=cFoWNsLbCMcoqRZw" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_brlydbf9r">
+<p>This post continues the discussion of the third Multimodal Challenge, <mark>Reasoning</mark>, defined as <strong><em>"Combining knowledge, usually through multiple inferential steps, exploiting multimodal alignment and problem structure."</em></strong> As discussed in the previous post, this challenge can be broken down into 4 sub-challenges:</p>
+</div>
+<div id="id_a2fn6hat8">
+<ul>
+<li><strong>Structure Modeling:</strong> Defining or learning the relationships over which reasoning occurs.</li>
+<li><strong>Intermediate Concepts:</strong> The parameterization of individual multimodal concepts in the reasoning process.</li>
+<li><strong>Inference Paradigm:</strong> How increasingly abstract concepts are inferred from individual multimodal evidences.</li>
+<li><strong>External Knowledge:</strong> Leveraging external knowledge in the study of structure, concepts, and inference.</li>
+</ul>
+</div>
+<div id="id_bpohczqli">
+<p>The previous post,  <a href="post12-multimodal_reasoning_interactive_structure.html" target="_blank">Multimodal Reasoning: Interactive Structure</a>,  explored <strong>Interactive Structure</strong>, one of the <strong>multi-step reasoning structures</strong> in the first sub-challenge, through a full review of Reinforcement Learning fundamentals and methods. This post picks up where it left off by examining <mark>Structure Discovery</mark>, the remaining approach to <strong>Structure Modeling</strong>. It then moves beyond Structure Modeling to explore the other three sub-challenges: <mark>Intermediate Concepts, Inference Paradigm, and External Knowledge</mark>.
+</p>
+</div>
+</section>
+<section id="id_64d7fbiwr">
+<h2>Structure Discovery</h2>
+<div id="id_3tf4gx6lq">
+<h3>RL in structure Discovery</h3>
+</div>
+<div id="id_tzjnhmlh8">
+<p>In one of the previous posts,  <a href="post11-structured_representations_and_reasoning.html" target="_blank">Structured Representations & Reasoning</a>,  several methods for <strong>Modular Structure </strong> are explored that dynamically build a <strong>hierarchical structure</strong> by  leveraging  the <strong>semantic or syntactic structure of natural language</strong>: a question is first parsed, and the resulting structure is then used to dynamically construct a deep network composed of reusable modules, such as <code>attend[,]</code>, <code>classify[.]</code>, and <code>combine[.]</code>.<br>
+</p>
+</div>
+<div id="id_jiqsg1ud0">
+<p>The natural next question is whether a system can learn that module layout on its own without relying on a parser. To answer this, <mark>the choice of modules and their composition can be framed as a policy</mark> that a network learns, with the reward signal determined by whether the resulting composition produces the correct answer. Because module selection involves <strong>discrete</strong> decisions, the model can't be trained with ordinary backpropagation. Instead, it relies on <strong>REINFORCE</strong> algorithm for <mark>discrete optimization</mark>:$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim p(\tau;\theta)} \left[ \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t) G_t \right] \approx \frac{1}{N} \sum_{i=1}^{N} \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t^{(i)} \mid s_t^{(i)}) G_t^{(i)}$$ where trajectories $\tau_i$ are sampled and the gradient  $\nabla_\theta J(\theta)$ is estimated from the return along each trajectory, treating the environment and the reward function as a black box.</p>
+</div>
+<div id="id_qbgpfh728">
+<h3>Continuous Optimization</h3>
+</div>
+<div id="id_gq8gno3z4">
+<p>The reinforcement-learning approach to structure discovery generalizes well but is <mark>slow because every candidate composition has to be sampled and evaluated</mark>.Several later approaches trade some of this flexibility in discrete optimization for speed  through <strong>continuous relaxations</strong>:</p>
+</div>
+<div id="id_0cmql4f80">
+<p><a href="https://arxiv.org/pdf/1806.09055" target="_blank">DARTS: Differentiable ARchiTecture Search</a> <strong>approximates the discrete choices operations (e.g., convolution, max pooling) using a  softmax distribution</strong>, turning the original discrete structure search problem into a <strong>continuous bi-level optimization</strong>, composed  of an inner loop that trains the network weights and an outer loop that adjusts the operation weights.  Once training converges, the softmax distribution is converted back into a discrete choice.<mark>Faster, though the bi-level optimization itself is still nontrivial.</mark></p>
+</div>
+<div id="id_7xjupuls5">
+<p><a href="https://arxiv.org/pdf/1803.01422" target="_blank">DAGs with NO TEARS: Continuous Optimization for Structure Learning</a> addresses the problem of <strong>structure learning</strong> in <strong>graphical models</strong>, where the goal is to learn the relationships among variables from data. A common setting is to represent these relationships as a <mark>directed acyclic graph (DAG)</mark>, where nodes represent variables and directed edges represent their relationships. However, <strong>learning a DAG from data is an NP-hard problem</strong>, mainly due to the <strong>combinatorial acyclicity constraint</strong>: <em>The learned graph must contain no directed cycles.</em><br>
+
+The paper converts the combinatorial optimization problem into a <mark>continuous program</mark> by replacing the combinatorial acyclicity constraint with a <mark>smooth equality constraint</mark>  that encodes the acyclicity constraint over the adjacency matrix. This allows graph-structure learning to be formulated as a continuous optimization problem to which standard numerical algorithms for constrained problems can be applied, though the resulting program is <mark>nonconvex</mark>.</p>
+</div>
+</section>
+<section id="id_i68nlq3hq">
+<h2>Intermediate Concepts</h2>
+<div id="id_3vldrhspx">
+<p>The second sub-challenge in reasoning is <strong>Intermediate Concepts</strong>, which is defined as:</p>
+</div>
+<div id="id_nkt3adssz">
+<div class="callout"><p>"The parameterization of individual multimodal concepts in the reasoning process."</p></div>
+</div>
+<div id="id_0egkwzmz7">
+<h3>Discrete Concepts via Hard Attention</h3>
+</div>
+<div id="id_cicn04i0g">
+<p>One way to introduce discreteness is <mark>hard attention</mark> gates. Instead of assigning a softmax-weighted distribution over inputs, the model makes a <mark>binary 0/1 selection</mark>, effectively inserting a <mark>discrete decision layer</mark> in between differentiable neural layers. This shows up in multimodal sentiment and emotion recognition, where <strong>word-level gates decide which modality signals to keep at each time step</strong>. Because each gate makes a discrete decision by outputting either 0 or 1 based on its input, it cannot be trained directly through ordinary backpropagation. Instead, it is trained using <strong>REINFORCE-style optimization</strong>, with downstream task performance used as the reward signal.</p>
+</div>
+<div id="id_r5mrkg4nw">
+<h3>Discrete Concepts via Language</h3>
+</div>
+<div id="id_ue6d5ff0g">
+<p>A different way to get <strong>discrete, interpretable intermediate concepts</strong> is to bypass learned embeddings altogether and let <mark>separate large pretrained  models</mark>, such as Language Models (LMs), Vision Language Models (VLMs), and Audio Language Models (ALMs), <mark> communicate directly in natural language</mark>.<br> <a href="https://arxiv.org/pdf/2204.00598" target="_blank">Socratic Models: Composing Zero-Shot Multimodal Reasoning with Language</a> allows each large pretrained  model to keep its own domain-specific knowledge, and the interactions between them are <strong>scripted  using prompt templates</strong> rather than trained. The result is a modular framework that composes multiple pretrained large  models for <strong>zero-shot</strong> multimodal reasoning, <mark>without requiring any additional training or fine-tuning</mark>.<br>
+Treating language as the shared interface means each model's internal knowledge becomes a common, human-readable form that other models can consume directly <mark>without requiring joint training</mark>.This pattern has been used for zero-shot image captioning, for robot perception and planning, where visual scenes are translated into language that an agent can act upon, and video reasoning.<br>
+For instance, to generate a caption for an image, the target image is first fed to a VLM model which detects the place category, object categories, image type, and the number of people for it and returns top-k predictions in natural language. These predictions can then be substituted into an LM prompt template, for example:<br>
+<code>"I am an intelligent image captioning bot. This image is a {img_type}. There are {num_people}. I think this photo was taken at a {place1}, {place2}, or {place3}. I think there might be a {object1}, {object2}, {object3},... in this {img_type}. A creative short caption I can generate to describe this image is:"</code><br>
+Given the <strong>VLM-informed prompt</strong>, a causal LM, meaning a language model that generates text through next-token prediction, generates several candidate captions. Finally, these captions are ranked by another VLM together with the target image, and the highest scoring caption is returned. Therefore, we have: $\text{caption} = f^3_{VLM}(f^2_{LM}(f^1_{VLM}(\text{image})))$.</p>
+</div>
+</section>
+<section id="id_qeqf6ko1z">
+<h2>Inference Paradigms</h2>
+<div id="id_kxg3l1x6i">
+<p>The third sub-challenge is <strong>Inference Paradigm</strong>, which  is defined as:</p>
+</div>
+<div id="id_xhbi5nqhp">
+<div class="callout"><p>"How increasingly abstract concepts are inferred from individual multimodal evidences."</p></div>
+</div>
+<div id="id_5f00o9kzk">
+<p> It's useful to think of this as a spectrum: a purely learned representation sits at one end, explicit <strong>logical</strong> inference sits further along, and explicit <strong>causal</strong> inference sits furthest along.</p>
+</div>
+<div id="id_287gq9qzu">
+<h3>Logical Inference</h3>
+</div>
+<div id="id_qdg6i8crp">
+<p>In visual question answering (VQA) tasks, when  models are given an image and tested with questions built from basic premises connected by <mark>logical operators, such as  AND, OR, and NOT,</mark> a consistent pattern emerges: models handle the basic premises fine, such  as "<em>Are they in a restaurant?</em>" or "<em>Are they all girls?</em>", but <mark>accuracy drops once questions involve logical connectives</mark>, such as  "<em>Are they in a restaurant <strong>AND</strong> are they all girls?</em>".  Performance drops even further under <strong>adversarial antonym swaps</strong>, such as  "Are they in a restaurant <strong>AND</strong> are they all <strong>boys</strong>?". <br>
+
+<a href="https://arxiv.org/pdf/2002.08325" target="_blank">VQA-LOL: Visual Question Answering under the Lens of Logic</a> uses <a href="https://aclanthology.org/D19-1514.pdf" target="_blank">LXMERT</a>, introduced in the post  <a href="post9-multimodal_transformers_part1.html" target="_blank">Multimodal Transformers - Part 1</a> , as the encoder for an image-question pair  input. The model then takes its <strong>cross-modal output</strong> from LXMERT and feeds it into a <strong>Question Attention module</strong> and a <strong>Logic Attention module</strong> in parallel. The outputs of these two attention modules are concatenated and passed to an <strong>Answering Module</strong> to predict the answer.<br>
+The <strong>Question Attention module</strong> predicts the question type, such as Yes-No, Number, or Other, while the <strong>Logic Attention module</strong> predicts the probability of each logical operator, such as AND, OR, and NOT, present in the question.<br>
+</p>
+</div>
+<div id="id_gcixp3xoi">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post13-VQA_LOL.jpg')"><img src="images/post13-VQA_LOL.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_40ogpibvb">
+<h3>Causal Inference</h3>
+</div>
+<div id="id_q2djw8r8w">
+<p>Causal inference rests on the idea of an <strong>intervention</strong>: what would happen to an outcome if a variable were deliberately set to a value?  <mark>Causation differs from association</mark> in that the former describes how outcomes would change under different circumstances, whereas the latter only describes how variables happen to co-occur in observational data.<br>
+A  <mark>causal diagram</mark> is a graph that describes the causal relationships between observed variables where the <strong>nodes represent the  variables</strong>, and the <strong>directed edges represent their causal relationships</strong>, with the <strong>arrows pointing from cause to effect</strong>. For example, suppose we have:
+$$\begin{aligned}& x= \text{rand()}\\& y=x+1+rand()\end{aligned}$$Then, the corresponding causal diagram contains a directed edge $x \to y$.<br>
+When an <strong>intervention</strong> is applied to a variable, it can be represented as <strong>removing all graph edges that point into that variable</strong>, since those causal pathways no longer determine its value once it is fixed externally. Using the equations above as an example, applying the intervention <strong>$\text{do}(y=c)$</strong>, which sets $y$ to a fixed value $c$, removes the edge from $x$ to $y$.<br>
+However, in practice, real-world interventions, such as asking <em>"Does a treatment actually affect a patient's outcome?"</em>, are often difficult to carry out. This is why formal tools for estimating <strong>interventional effects</strong> from observational data are important.</p>
+</div>
+<div id="id_p1qlo9rir">
+<h3>Causal VQA </h3>
+</div>
+<div id="id_1es1703bt">
+<p>Existing models can struggle to adapt to targeted causal interventions. <a href="https://arxiv.org/pdf/1912.07538" target="_blank">Towards Causal VQA: Revealing and Reducing Spurious Correlations by Invariant and Covariant Semantic Editing</a> proposes a framework to analyze and measure the robustness of state-of-the-art (SOTA) Visual Question Answering (VQA) models against <mark>spurious correlations</mark>, where models predict answers based on irrelevant objects in the image that merely co-occur with the visual evidence relevant to the question.  To test the models, the authors <strong>semantically edit the image</strong> and check whether the model's prediction changes or remains unchanged as expected. They propose two types of semantic image edits:
+
+
+</p>
+</div>
+<div id="id_hjo7prdq1">
+<ul>
+<li> <mark>Covariant  Edit:</mark> changes the number of objects  relevant to  a counting question by removing one instance of the object. For example, when the question asks how many zebras are in the image, removing one zebra should cause the predicted count to decrease by one.</li>
+<li><mark>Invariant Edit:</mark> removes all the instances of an object that is irrelevant to answering the question but merely co-occurs with the visual evidence relevant to the question. For example, after removing all giraffes in the image when the question asks about the presence of zebras, the model's answer should remain unchanged.<br></li>
+</ul>
+</div>
+<div id="id_6bb7p4z4y">
+<p>The paper finds that <mark>existing VQA models exploit spurious correlations</mark>, relying on irrelevant objects in the image to predict the answer rather than on the visual evidence relevant to the question. For example, removing giraffes can cause models to stop detecting zebras, suggesting that they may have been using the presence of giraffes as a contextual cue. In addition, the evaluation also shows that <strong>existing VQA models already  struggle with counting problems</strong> even without any edits, and all of the SOTA VQA models evaluated by the paper fail to consistently count the correct number of objects for $>75\%$ of the covariant-edited images. In other words,  if models can correctly count the objects in the original image, they often fails to produce the corresponding count after one instance of the relevant object is removed.
+</p>
+</div>
+<div id="id_5ib37zo6q">
+<p>Finally, the paper proposes a <mark>data augmentation-based technique</mark> to improve models' performance by <strong>fine-tuning these models on their invariant-edited and covariant -edited data</strong>. This encourages the models to remain consistent under irrelevant changes while responding appropriately to relevant ones.</p>
+</div>
+</section>
+<section id="id_5sjb1fn3i">
+<h2>External Knowledge</h2>
+<div id="id_yg1oxxiz5">
+<p>The fourth sub-challenge is <strong>External Knowledge</strong>, which is defined as:</p>
+</div>
+<div id="id_k5dtlhk47">
+<div class="callout"><p>"The derivation of knowledge in the study of inference, structure, and reasoning."</p></div>
+</div>
+<div id="id_cesfrfmk4">
+<p>This sub-challenge examines how a reasoning system pulls in information that isn't directly present in the multimodal input itself, such as information from structured knowledge graphs or unstructured sources, and leverage it for reasoning.</p>
+</div>
+<div id="id_aewj53vro">
+<h3>Multimodal Knowledge</h3>
+</div>
+<div id="id_gfjlelw5h">
+<p><a href="https://arxiv.org/pdf/1906.00067" target="_blank">OK-VQA: A Visual Question Answering Benchmark Requiring External Knowledge</a>  builds a <strong>benchmark  for visual question answering (VQA) task</strong> specifically around <strong>questions that require outside knowledge</strong>. For example, correctly naming an object as a "<em>wakeboard</em>" versus a generic "<em>board</em>" requires knowing about water sports and equipment. The paper also shows that  the performance of existing state-of-the-art (SOTA) VQA models degrades drastically on this new dataset.</p>
+</div>
+<div id="id_krxn1ytpe">
+<p><a href="https://arxiv.org/pdf/2112.08614" target="_blank">KAT: A Knowledge Augmented Transformer for Vision-and-Language</a> is a <strong>sequence-to-sequence model</strong> for Visual Question Answering (VQA) tasks that leverages knowledge during reasoning  and answer generation.<br>
+There are two types of knowledge that are integrated  during knowledge reasoning: One is <strong>explicit knowledge</strong>, retrieved from external knowledge bases such as  English Wikidata. The other is <strong>implicit knowledge</strong>, which is commonsense knowledge captured in the parameters of a large-scale language model. Each type of knowledge is retrieved using a different method:
+</p>
+</div>
+<div id="id_7b1jnbz1i">
+<ul>
+<li><strong>Explicit Knowledge:</strong> Each entry in the explicit knowledge base, English Wikidata, consists of an <strong>entity</strong> and its corresponding <strong>description</strong>. For example, <br><code>(Coca-Cola, carbonated brown-colored soft drink)</code>.<br>Given an image, a  <mark><a href="https://arxiv.org/pdf/2103.00020" target="_blank">CLIP (Contrastive Language-Image Pre-training)</a></mark> model is used to  encode both  visual representations and knowledge entries into a shared embedding space. The <strong>top-$m$</strong> knowledge entries are then retrieved based on the <strong>cosine similarity </strong>scores between the visual representations and the knowledge entries, and those retrieved  $m$ knowledge  entries are used for reasoning.</li>
+<li><strong>Implicit Knowledge:</strong> is retrieved from a large-scale language model where the authors chose a<mark> frozen GPT-3</mark>  as the knowledge source.  The input to GPT-3  consists of the <strong>detected object categories</strong> from a state-of-the-art  (SOTA)  object detection model,  a <strong>textual caption</strong> generated by a SOTA image captioning model, the <strong>question</strong> itself, and a  <strong>general instruction sentence</strong>.  GPT-3 then generates a tentative answer to the current image-question pair. In addition, the authors use this tentative answer, together with the question, to query GPT-3  further and obtain supporting evidence.  Finally,  the <mark>implcit knowledge is  composed of the  tentative answer  and its supporting evidence</mark> that will be used for reasoning .</li>
+</ul>
+</div>
+<div id="id_s1aq2m15e">
+<p>After  retrieveing top-$m$ explicit  knowledge entries and the implicit knowledge,  the question is concatenated with each of the knowledge, resulting in <strong>$m+1$  question-knowledge pairs</strong>. <mark>Each of the question-knowledge pairs  is then encoded by a separate Transformer encoder</mark>.  For each Transformer encoder, its output representations  are <strong>averaged</strong> to obtain <strong>a single vector representating the corresponding question-knowledge pair, $x\in\mathbb{R}^d$</strong></strong>.<br>
+To jointly reason over all the question-knowledge pairs, their representations are concatenated to form a <strong>global knowledge representation $X\in\mathbb{R}^{(m+1)\times d}$</strong>, which is  used to generate  <code>Keys</code> and <code>Values</code> and fed into the <strong>cross-attention modules</strong> in a Transformer decoder, while the <code>Queries</code> are derived from previously generated tokens. The Transformer decoder then  generates the answer autoregressively. The paper refers to these cross-attention modules inside the Transformer decoder as the <strong>Reasoning Module</strong> that allow KAT to jointly reason over explicit and implicit knowledge during answer generation .
+</p>
+</div>
+<div id="id_d6i0e24jf">
+<p><a href="https://arxiv.org/pdf/1507.05670" target="_blank">Building a Large-scale Multimodal Knowledge Base System
+for Answering Visual Queries</a> designs a system that can efficiently  learn a <mark>Large-scale Multimodal Knowledge Base  (KB) </mark> from multiple data sources for <mark>visual querying tasks</mark>, where the goal is to retrieve all the images that satisfy a given query.<br>
+A KB can be thought  of as <strong>a graph of nodes connected by edges</strong>,  where the <strong>nodes</strong> are <strong>entities</strong> and the <strong>edges</strong> are <strong>relations</strong>.  The <strong>entities describe the images</strong> and include  scene categories, visual attributes (e.g., clouds, sunny, or  warm), and functional affordances (i.e., actions that can be performed in the given scene, such as  cooking). The relations link entities to one another, and the learned weights associated with the edges indicate the strength of the relations.<br>
+One advantage of employing a KB system to answer  visual queries is  its ability to handle rich and diverse types of queries without new classifiers to be trained. For example, users can ask the KB a question in natural language, such as  "<em>find me a list of sunny beaches</em>", then the question will be reformulated into a logical form: $$\text{sceneCategory}(i, \text{beach}) \land \text{sceneAttribute}(i, \text{sunny}) $$
+The KB then returns all the  images $i$ for which both predicates are true.</p>
+</div>
+<div id="id_juajndul9">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post13-visual_query_KB.jpg')"><img src="images/post13-visual_query_KB.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_iu0y98c96">
+<h3>Commonsense, Social, and Moral Knowledge</h3>
+</div>
+<div id="id_2nghsbbv1">
+<p>Beyond factual knowledge graphs, several resources try to encode softer, more subjective kinds of knowledge, including  <strong>if-then commonsense</strong> about the causes and effects of everyday events, and <strong>moral or social judgments</strong> about what counts as rude, expected, or acceptable in a given situation. However, these remain  <strong>open and unresolved challenges</strong> for grounding reasoning systems in the kinds of knowledge that people apply automatically but rarely write down clearly as defined facts.</p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Reasoning challenge breaks down into 4 sub-challenges</div><p style="margin-bottom:0;">The 4 sub-challenges in Reasoning are: <strong>Structure Modeling</strong>, defining or learning the relationships over which reasoning occurs; <strong>Intermediate Concepts</strong>, the parameterization of individual multimodal concepts in the reasoning process; <strong>Inference Paradigm</strong>,  how increasingly abstract concepts are inferred from individual multimodal evidences; and <strong>External Knowledge</strong>, leveraging external knowledge in the study of structure, concepts, and inference.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Continuous relaxation for structure discovery</div><p style="margin-bottom:0;">The choice and composition of modules for structure discovery can be framed as a <strong>policy learning problem</strong> and  tackled via <strong>REINFORCE-style discrete optimization</strong>. However, <mark>discrete optimization is slow</mark>, and a common solution is to introduce some form of <strong>continuous relaxation</strong>, such as approximating discrete choices with a softmax distribution or replacing discrete constraints with smooth equality constraints.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Discrete and interpretable intermediate concepts</div><p style="margin-bottom:0;">Intermediate concepts can be made more discrete and interpretable through <strong>replacing softmax-weighted distribution with hard attention </strong>, which acts as a discrete decision layer  within the model, or by using <strong>natural language as an interface between pretrained large-scale multimodal models</strong>, allowing intermediate reasoning steps to be expressed as human-readable concepts rather than hidden embeddings.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Correlation is not causation, and many models learn spurious correlations</div><p style="margin-bottom:0;">The performance of existing SOTA VQA models has been shown to <strong>degrade drastically</strong> when evaluated for <strong>robustness against spurious correlations</strong>, indicating that when predicting answers based on the image content for a given question,  the models shift their answers even when an unrelated, merely co-occurring object is removed.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post12-multimodal_reasoning_interactive_structure.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Reasoning - Interactive structure</span>
+                    </div>
+                </a>
+<a href="post14-multimodal_generation_part1.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Generation - Part 1</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Reasoning - Part 2","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video","url":"https://youtu.be/23FuD8J8mqU?si=cFoWNsLbCMcoqRZw","icon":"paper"},{"id":"id_5u1o9qw84","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_rjopthup5","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_brlydbf9r","type":"paragraph","content":"This post continues the discussion of the third Multimodal Challenge, \u003cmark>Reasoning\u003c/mark>, defined as \u003cstrong>\u003cem>\"Combining knowledge, usually through multiple inferential steps, exploiting multimodal alignment and problem structure.\"\u003c/em>\u003c/strong> As discussed in the previous post, this challenge can be broken down into 4 sub-challenges:"},{"id":"id_a2fn6hat8","type":"list","items":["\u003cstrong>Structure Modeling:\u003c/strong> Defining or learning the relationships over which reasoning occurs.","\u003cstrong>Intermediate Concepts:\u003c/strong> The parameterization of individual multimodal concepts in the reasoning process.","\u003cstrong>Inference Paradigm:\u003c/strong> How increasingly abstract concepts are inferred from individual multimodal evidences.","\u003cstrong>External Knowledge:\u003c/strong> Leveraging external knowledge in the study of structure, concepts, and inference."]},{"id":"id_bpohczqli","type":"paragraph","content":"The previous post,  \u003ca href=\"post12-multimodal_reasoning_interactive_structure.html\" target=\"_blank\">Multimodal Reasoning: Interactive Structure\u003c/a>,  explored \u003cstrong>Interactive Structure\u003c/strong>, one of the \u003cstrong>multi-step reasoning structures\u003c/strong> in the first sub-challenge, through a full review of Reinforcement Learning fundamentals and methods. This post picks up where it left off by examining \u003cmark>Structure Discovery\u003c/mark>, the remaining approach to \u003cstrong>Structure Modeling\u003c/strong>. It then moves beyond Structure Modeling to explore the other three sub-challenges: \u003cmark>Intermediate Concepts, Inference Paradigm, and External Knowledge\u003c/mark>.\n"}]},{"id":"id_64d7fbiwr","navTitle":"Structure Discovery","title":"Structure Discovery","blocks":[{"id":"id_3tf4gx6lq","type":"subsection","content":"RL in structure Discovery"},{"id":"id_tzjnhmlh8","type":"paragraph","content":"In one of the previous posts,  \u003ca href=\"post11-structured_representations_and_reasoning.html\" target=\"_blank\">Structured Representations & Reasoning\u003c/a>,  several methods for \u003cstrong>Modular Structure \u003c/strong> are explored that dynamically build a \u003cstrong>hierarchical structure\u003c/strong> by  leveraging  the \u003cstrong>semantic or syntactic structure of natural language\u003c/strong>: a question is first parsed, and the resulting structure is then used to dynamically construct a deep network composed of reusable modules, such as \u003ccode>attend[,]\u003c/code>, \u003ccode>classify[.]\u003c/code>, and \u003ccode>combine[.]\u003c/code>.\u003cbr>\n"},{"id":"id_jiqsg1ud0","type":"paragraph","content":"The natural next question is whether a system can learn that module layout on its own without relying on a parser. To answer this, \u003cmark>the choice of modules and their composition can be framed as a policy\u003c/mark> that a network learns, with the reward signal determined by whether the resulting composition produces the correct answer. Because module selection involves \u003cstrong>discrete\u003c/strong> decisions, the model can't be trained with ordinary backpropagation. Instead, it relies on \u003cstrong>REINFORCE\u003c/strong> algorithm for \u003cmark>discrete optimization\u003c/mark>:$$\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim p(\\tau;\\theta)} \\left[ \\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) G_t \\right] \\approx \\frac{1}{N} \\sum_{i=1}^{N} \\sum_{t=0}^{T-1} \\nabla_\\theta \\log \\pi_\\theta(a_t^{(i)} \\mid s_t^{(i)}) G_t^{(i)}$$ where trajectories $\\tau_i$ are sampled and the gradient  $\\nabla_\\theta J(\\theta)$ is estimated from the return along each trajectory, treating the environment and the reward function as a black box."},{"id":"id_qbgpfh728","type":"subsection","content":"Continuous Optimization"},{"id":"id_gq8gno3z4","type":"paragraph","content":"The reinforcement-learning approach to structure discovery generalizes well but is \u003cmark>slow because every candidate composition has to be sampled and evaluated\u003c/mark>.Several later approaches trade some of this flexibility in discrete optimization for speed  through \u003cstrong>continuous relaxations\u003c/strong>:"},{"id":"id_0cmql4f80","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1806.09055\" target=\"_blank\">DARTS: Differentiable ARchiTecture Search\u003c/a> \u003cstrong>approximates the discrete choices operations (e.g., convolution, max pooling) using a  softmax distribution\u003c/strong>, turning the original discrete structure search problem into a \u003cstrong>continuous bi-level optimization\u003c/strong>, composed  of an inner loop that trains the network weights and an outer loop that adjusts the operation weights.  Once training converges, the softmax distribution is converted back into a discrete choice.\u003cmark>Faster, though the bi-level optimization itself is still nontrivial.\u003c/mark>"},{"id":"id_7xjupuls5","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1803.01422\" target=\"_blank\">DAGs with NO TEARS: Continuous Optimization for Structure Learning\u003c/a> addresses the problem of \u003cstrong>structure learning\u003c/strong> in \u003cstrong>graphical models\u003c/strong>, where the goal is to learn the relationships among variables from data. A common setting is to represent these relationships as a \u003cmark>directed acyclic graph (DAG)\u003c/mark>, where nodes represent variables and directed edges represent their relationships. However, \u003cstrong>learning a DAG from data is an NP-hard problem\u003c/strong>, mainly due to the \u003cstrong>combinatorial acyclicity constraint\u003c/strong>: \u003cem>The learned graph must contain no directed cycles.\u003c/em>\u003cbr>\n\nThe paper converts the combinatorial optimization problem into a \u003cmark>continuous program\u003c/mark> by replacing the combinatorial acyclicity constraint with a \u003cmark>smooth equality constraint\u003c/mark>  that encodes the acyclicity constraint over the adjacency matrix. This allows graph-structure learning to be formulated as a continuous optimization problem to which standard numerical algorithms for constrained problems can be applied, though the resulting program is \u003cmark>nonconvex\u003c/mark>."}]},{"id":"id_i68nlq3hq","navTitle":"Intermediate Concepts","title":"Intermediate Concepts","blocks":[{"id":"id_3vldrhspx","type":"paragraph","content":"The second sub-challenge in reasoning is \u003cstrong>Intermediate Concepts\u003c/strong>, which is defined as:"},{"id":"id_nkt3adssz","type":"callout","content":"\"The parameterization of individual multimodal concepts in the reasoning process.\""},{"id":"id_0egkwzmz7","type":"subsection","content":"Discrete Concepts via Hard Attention"},{"id":"id_cicn04i0g","type":"paragraph","content":"One way to introduce discreteness is \u003cmark>hard attention\u003c/mark> gates. Instead of assigning a softmax-weighted distribution over inputs, the model makes a \u003cmark>binary 0/1 selection\u003c/mark>, effectively inserting a \u003cmark>discrete decision layer\u003c/mark> in between differentiable neural layers. This shows up in multimodal sentiment and emotion recognition, where \u003cstrong>word-level gates decide which modality signals to keep at each time step\u003c/strong>. Because each gate makes a discrete decision by outputting either 0 or 1 based on its input, it cannot be trained directly through ordinary backpropagation. Instead, it is trained using \u003cstrong>REINFORCE-style optimization\u003c/strong>, with downstream task performance used as the reward signal."},{"id":"id_r5mrkg4nw","type":"subsection","content":"Discrete Concepts via Language"},{"id":"id_ue6d5ff0g","type":"paragraph","content":"A different way to get \u003cstrong>discrete, interpretable intermediate concepts\u003c/strong> is to bypass learned embeddings altogether and let \u003cmark>separate large pretrained  models\u003c/mark>, such as Language Models (LMs), Vision Language Models (VLMs), and Audio Language Models (ALMs), \u003cmark> communicate directly in natural language\u003c/mark>.\u003cbr> \u003ca href=\"https://arxiv.org/pdf/2204.00598\" target=\"_blank\">Socratic Models: Composing Zero-Shot Multimodal Reasoning with Language\u003c/a> allows each large pretrained  model to keep its own domain-specific knowledge, and the interactions between them are \u003cstrong>scripted  using prompt templates\u003c/strong> rather than trained. The result is a modular framework that composes multiple pretrained large  models for \u003cstrong>zero-shot\u003c/strong> multimodal reasoning, \u003cmark>without requiring any additional training or fine-tuning\u003c/mark>.\u003cbr>\nTreating language as the shared interface means each model's internal knowledge becomes a common, human-readable form that other models can consume directly \u003cmark>without requiring joint training\u003c/mark>.This pattern has been used for zero-shot image captioning, for robot perception and planning, where visual scenes are translated into language that an agent can act upon, and video reasoning.\u003cbr>\nFor instance, to generate a caption for an image, the target image is first fed to a VLM model which detects the place category, object categories, image type, and the number of people for it and returns top-k predictions in natural language. These predictions can then be substituted into an LM prompt template, for example:\u003cbr>\n\u003ccode>\"I am an intelligent image captioning bot. This image is a {img_type}. There are {num_people}. I think this photo was taken at a {place1}, {place2}, or {place3}. I think there might be a {object1}, {object2}, {object3},... in this {img_type}. A creative short caption I can generate to describe this image is:\"\u003c/code>\u003cbr>\nGiven the \u003cstrong>VLM-informed prompt\u003c/strong>, a causal LM, meaning a language model that generates text through next-token prediction, generates several candidate captions. Finally, these captions are ranked by another VLM together with the target image, and the highest scoring caption is returned. Therefore, we have: $\\text{caption} = f^3_{VLM}(f^2_{LM}(f^1_{VLM}(\\text{image})))$."}]},{"id":"id_qeqf6ko1z","navTitle":"Inference Paradigms","title":"Inference Paradigms","blocks":[{"id":"id_kxg3l1x6i","type":"paragraph","content":"The third sub-challenge is \u003cstrong>Inference Paradigm\u003c/strong>, which  is defined as:"},{"id":"id_xhbi5nqhp","type":"callout","content":"\"How increasingly abstract concepts are inferred from individual multimodal evidences.\""},{"id":"id_5f00o9kzk","type":"paragraph","content":" It's useful to think of this as a spectrum: a purely learned representation sits at one end, explicit \u003cstrong>logical\u003c/strong> inference sits further along, and explicit \u003cstrong>causal\u003c/strong> inference sits furthest along."},{"id":"id_287gq9qzu","type":"subsection","content":"Logical Inference"},{"id":"id_qdg6i8crp","type":"paragraph","content":"In visual question answering (VQA) tasks, when  models are given an image and tested with questions built from basic premises connected by \u003cmark>logical operators, such as  AND, OR, and NOT,\u003c/mark> a consistent pattern emerges: models handle the basic premises fine, such  as \"\u003cem>Are they in a restaurant?\u003c/em>\" or \"\u003cem>Are they all girls?\u003c/em>\", but \u003cmark>accuracy drops once questions involve logical connectives\u003c/mark>, such as  \"\u003cem>Are they in a restaurant \u003cstrong>AND\u003c/strong> are they all girls?\u003c/em>\".  Performance drops even further under \u003cstrong>adversarial antonym swaps\u003c/strong>, such as  \"Are they in a restaurant \u003cstrong>AND\u003c/strong> are they all \u003cstrong>boys\u003c/strong>?\". \u003cbr>\n\n\u003ca href=\"https://arxiv.org/pdf/2002.08325\" target=\"_blank\">VQA-LOL: Visual Question Answering under the Lens of Logic\u003c/a> uses \u003ca href=\"https://aclanthology.org/D19-1514.pdf\" target=\"_blank\">LXMERT\u003c/a>, introduced in the post  \u003ca href=\"post9-multimodal_transformers_part1.html\" target=\"_blank\">Multimodal Transformers - Part 1\u003c/a> , as the encoder for an image-question pair  input. The model then takes its \u003cstrong>cross-modal output\u003c/strong> from LXMERT and feeds it into a \u003cstrong>Question Attention module\u003c/strong> and a \u003cstrong>Logic Attention module\u003c/strong> in parallel. The outputs of these two attention modules are concatenated and passed to an \u003cstrong>Answering Module\u003c/strong> to predict the answer.\u003cbr>\nThe \u003cstrong>Question Attention module\u003c/strong> predicts the question type, such as Yes-No, Number, or Other, while the \u003cstrong>Logic Attention module\u003c/strong> predicts the probability of each logical operator, such as AND, OR, and NOT, present in the question.\u003cbr>\n"},{"id":"id_gcixp3xoi","type":"data-grid","cards":[{"id":"id_91p27dppw","type":"image","url":"images/post13-VQA_LOL.jpg"}]},{"id":"id_40ogpibvb","type":"subsection","content":"Causal Inference"},{"id":"id_q2djw8r8w","type":"paragraph","content":"Causal inference rests on the idea of an \u003cstrong>intervention\u003c/strong>: what would happen to an outcome if a variable were deliberately set to a value?  \u003cmark>Causation differs from association\u003c/mark> in that the former describes how outcomes would change under different circumstances, whereas the latter only describes how variables happen to co-occur in observational data.\u003cbr>\nA  \u003cmark>causal diagram\u003c/mark> is a graph that describes the causal relationships between observed variables where the \u003cstrong>nodes represent the  variables\u003c/strong>, and the \u003cstrong>directed edges represent their causal relationships\u003c/strong>, with the \u003cstrong>arrows pointing from cause to effect\u003c/strong>. For example, suppose we have:\n$$\\begin{aligned}& x= \\text{rand()}\\\\& y=x+1+rand()\\end{aligned}$$Then, the corresponding causal diagram contains a directed edge $x \\to y$.\u003cbr>\nWhen an \u003cstrong>intervention\u003c/strong> is applied to a variable, it can be represented as \u003cstrong>removing all graph edges that point into that variable\u003c/strong>, since those causal pathways no longer determine its value once it is fixed externally. Using the equations above as an example, applying the intervention \u003cstrong>$\\text{do}(y=c)$\u003c/strong>, which sets $y$ to a fixed value $c$, removes the edge from $x$ to $y$.\u003cbr>\nHowever, in practice, real-world interventions, such as asking \u003cem>\"Does a treatment actually affect a patient's outcome?\"\u003c/em>, are often difficult to carry out. This is why formal tools for estimating \u003cstrong>interventional effects\u003c/strong> from observational data are important."},{"id":"id_p1qlo9rir","type":"subsection","content":"Causal VQA "},{"id":"id_1es1703bt","type":"paragraph","content":"Existing models can struggle to adapt to targeted causal interventions. \u003ca href=\"https://arxiv.org/pdf/1912.07538\" target=\"_blank\">Towards Causal VQA: Revealing and Reducing Spurious Correlations by Invariant and Covariant Semantic Editing\u003c/a> proposes a framework to analyze and measure the robustness of state-of-the-art (SOTA) Visual Question Answering (VQA) models against \u003cmark>spurious correlations\u003c/mark>, where models predict answers based on irrelevant objects in the image that merely co-occur with the visual evidence relevant to the question.  To test the models, the authors \u003cstrong>semantically edit the image\u003c/strong> and check whether the model's prediction changes or remains unchanged as expected. They propose two types of semantic image edits:\n\n\n"},{"id":"id_hjo7prdq1","type":"list","items":[" \u003cmark>Covariant  Edit:\u003c/mark> changes the number of objects  relevant to  a counting question by removing one instance of the object. For example, when the question asks how many zebras are in the image, removing one zebra should cause the predicted count to decrease by one.","\u003cmark>Invariant Edit:\u003c/mark> removes all the instances of an object that is irrelevant to answering the question but merely co-occurs with the visual evidence relevant to the question. For example, after removing all giraffes in the image when the question asks about the presence of zebras, the model's answer should remain unchanged.\u003cbr>"]},{"id":"id_6bb7p4z4y","type":"paragraph","content":"The paper finds that \u003cmark>existing VQA models exploit spurious correlations\u003c/mark>, relying on irrelevant objects in the image to predict the answer rather than on the visual evidence relevant to the question. For example, removing giraffes can cause models to stop detecting zebras, suggesting that they may have been using the presence of giraffes as a contextual cue. In addition, the evaluation also shows that \u003cstrong>existing VQA models already  struggle with counting problems\u003c/strong> even without any edits, and all of the SOTA VQA models evaluated by the paper fail to consistently count the correct number of objects for $>75\\%$ of the covariant-edited images. In other words,  if models can correctly count the objects in the original image, they often fails to produce the corresponding count after one instance of the relevant object is removed.\n"},{"id":"id_5ib37zo6q","type":"paragraph","content":"Finally, the paper proposes a \u003cmark>data augmentation-based technique\u003c/mark> to improve models' performance by \u003cstrong>fine-tuning these models on their invariant-edited and covariant -edited data\u003c/strong>. This encourages the models to remain consistent under irrelevant changes while responding appropriately to relevant ones."}]},{"id":"id_5sjb1fn3i","navTitle":"External Knowledge","title":"External Knowledge","blocks":[{"id":"id_yg1oxxiz5","type":"paragraph","content":"The fourth sub-challenge is \u003cstrong>External Knowledge\u003c/strong>, which is defined as:"},{"id":"id_k5dtlhk47","type":"callout","content":"\"The derivation of knowledge in the study of inference, structure, and reasoning.\""},{"id":"id_cesfrfmk4","type":"paragraph","content":"This sub-challenge examines how a reasoning system pulls in information that isn't directly present in the multimodal input itself, such as information from structured knowledge graphs or unstructured sources, and leverage it for reasoning."},{"id":"id_aewj53vro","type":"subsection","content":"Multimodal Knowledge"},{"id":"id_gfjlelw5h","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1906.00067\" target=\"_blank\">OK-VQA: A Visual Question Answering Benchmark Requiring External Knowledge\u003c/a>  builds a \u003cstrong>benchmark  for visual question answering (VQA) task\u003c/strong> specifically around \u003cstrong>questions that require outside knowledge\u003c/strong>. For example, correctly naming an object as a \"\u003cem>wakeboard\u003c/em>\" versus a generic \"\u003cem>board\u003c/em>\" requires knowing about water sports and equipment. The paper also shows that  the performance of existing state-of-the-art (SOTA) VQA models degrades drastically on this new dataset."},{"id":"id_krxn1ytpe","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2112.08614\" target=\"_blank\">KAT: A Knowledge Augmented Transformer for Vision-and-Language\u003c/a> is a \u003cstrong>sequence-to-sequence model\u003c/strong> for Visual Question Answering (VQA) tasks that leverages knowledge during reasoning  and answer generation.\u003cbr>\nThere are two types of knowledge that are integrated  during knowledge reasoning: One is \u003cstrong>explicit knowledge\u003c/strong>, retrieved from external knowledge bases such as  English Wikidata. The other is \u003cstrong>implicit knowledge\u003c/strong>, which is commonsense knowledge captured in the parameters of a large-scale language model. Each type of knowledge is retrieved using a different method:\n"},{"id":"id_7b1jnbz1i","type":"list","items":["\u003cstrong>Explicit Knowledge:\u003c/strong> Each entry in the explicit knowledge base, English Wikidata, consists of an \u003cstrong>entity\u003c/strong> and its corresponding \u003cstrong>description\u003c/strong>. For example, \u003cbr>\u003ccode>(Coca-Cola, carbonated brown-colored soft drink)\u003c/code>.\u003cbr>Given an image, a  \u003cmark>\u003ca href=\"https://arxiv.org/pdf/2103.00020\" target=\"_blank\">CLIP (Contrastive Language-Image Pre-training)\u003c/a>\u003c/mark> model is used to  encode both  visual representations and knowledge entries into a shared embedding space. The \u003cstrong>top-$m$\u003c/strong> knowledge entries are then retrieved based on the \u003cstrong>cosine similarity \u003c/strong>scores between the visual representations and the knowledge entries, and those retrieved  $m$ knowledge  entries are used for reasoning.","\u003cstrong>Implicit Knowledge:\u003c/strong> is retrieved from a large-scale language model where the authors chose a\u003cmark> frozen GPT-3\u003c/mark>  as the knowledge source.  The input to GPT-3  consists of the \u003cstrong>detected object categories\u003c/strong> from a state-of-the-art  (SOTA)  object detection model,  a \u003cstrong>textual caption\u003c/strong> generated by a SOTA image captioning model, the \u003cstrong>question\u003c/strong> itself, and a  \u003cstrong>general instruction sentence\u003c/strong>.  GPT-3 then generates a tentative answer to the current image-question pair. In addition, the authors use this tentative answer, together with the question, to query GPT-3  further and obtain supporting evidence.  Finally,  the \u003cmark>implcit knowledge is  composed of the  tentative answer  and its supporting evidence\u003c/mark> that will be used for reasoning ."]},{"id":"id_s1aq2m15e","type":"paragraph","content":"After  retrieveing top-$m$ explicit  knowledge entries and the implicit knowledge,  the question is concatenated with each of the knowledge, resulting in \u003cstrong>$m+1$  question-knowledge pairs\u003c/strong>. \u003cmark>Each of the question-knowledge pairs  is then encoded by a separate Transformer encoder\u003c/mark>.  For each Transformer encoder, its output representations  are \u003cstrong>averaged\u003c/strong> to obtain \u003cstrong>a single vector representating the corresponding question-knowledge pair, $x\\in\\mathbb{R}^d$\u003c/strong>\u003c/strong>.\u003cbr>\nTo jointly reason over all the question-knowledge pairs, their representations are concatenated to form a \u003cstrong>global knowledge representation $X\\in\\mathbb{R}^{(m+1)\\times d}$\u003c/strong>, which is  used to generate  \u003ccode>Keys\u003c/code> and \u003ccode>Values\u003c/code> and fed into the \u003cstrong>cross-attention modules\u003c/strong> in a Transformer decoder, while the \u003ccode>Queries\u003c/code> are derived from previously generated tokens. The Transformer decoder then  generates the answer autoregressively. The paper refers to these cross-attention modules inside the Transformer decoder as the \u003cstrong>Reasoning Module\u003c/strong> that allow KAT to jointly reason over explicit and implicit knowledge during answer generation .\n"},{"id":"id_d6i0e24jf","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1507.05670\" target=\"_blank\">Building a Large-scale Multimodal Knowledge Base System\nfor Answering Visual Queries\u003c/a> designs a system that can efficiently  learn a \u003cmark>Large-scale Multimodal Knowledge Base  (KB) \u003c/mark> from multiple data sources for \u003cmark>visual querying tasks\u003c/mark>, where the goal is to retrieve all the images that satisfy a given query.\u003cbr>\nA KB can be thought  of as \u003cstrong>a graph of nodes connected by edges\u003c/strong>,  where the \u003cstrong>nodes\u003c/strong> are \u003cstrong>entities\u003c/strong> and the \u003cstrong>edges\u003c/strong> are \u003cstrong>relations\u003c/strong>.  The \u003cstrong>entities describe the images\u003c/strong> and include  scene categories, visual attributes (e.g., clouds, sunny, or  warm), and functional affordances (i.e., actions that can be performed in the given scene, such as  cooking). The relations link entities to one another, and the learned weights associated with the edges indicate the strength of the relations.\u003cbr>\nOne advantage of employing a KB system to answer  visual queries is  its ability to handle rich and diverse types of queries without new classifiers to be trained. For example, users can ask the KB a question in natural language, such as  \"\u003cem>find me a list of sunny beaches\u003c/em>\", then the question will be reformulated into a logical form: $$\\text{sceneCategory}(i, \\text{beach}) \\land \\text{sceneAttribute}(i, \\text{sunny}) $$\nThe KB then returns all the  images $i$ for which both predicates are true."},{"id":"id_juajndul9","type":"data-grid","cards":[{"id":"id_whq3boqot","type":"image","url":"images/post13-visual_query_KB.jpg"}]},{"id":"id_iu0y98c96","type":"subsection","content":"Commonsense, Social, and Moral Knowledge"},{"id":"id_2nghsbbv1","type":"paragraph","content":"Beyond factual knowledge graphs, several resources try to encode softer, more subjective kinds of knowledge, including  \u003cstrong>if-then commonsense\u003c/strong> about the causes and effects of everyday events, and \u003cstrong>moral or social judgments\u003c/strong> about what counts as rude, expected, or acceptable in a given situation. However, these remain  \u003cstrong>open and unresolved challenges\u003c/strong> for grounding reasoning systems in the kinds of knowledge that people apply automatically but rarely write down clearly as defined facts."}]}],"takeaways":[{"id":"id_baeivv8qt","title":"Reasoning challenge breaks down into 4 sub-challenges","content":"The 4 sub-challenges in Reasoning are: \u003cstrong>Structure Modeling\u003c/strong>, defining or learning the relationships over which reasoning occurs; \u003cstrong>Intermediate Concepts\u003c/strong>, the parameterization of individual multimodal concepts in the reasoning process; \u003cstrong>Inference Paradigm\u003c/strong>,  how increasingly abstract concepts are inferred from individual multimodal evidences; and \u003cstrong>External Knowledge\u003c/strong>, leveraging external knowledge in the study of structure, concepts, and inference."},{"id":"id_m97rwlmba","title":"Continuous relaxation for structure discovery","content":"The choice and composition of modules for structure discovery can be framed as a \u003cstrong>policy learning problem\u003c/strong> and  tackled via \u003cstrong>REINFORCE-style discrete optimization\u003c/strong>. However, \u003cmark>discrete optimization is slow\u003c/mark>, and a common solution is to introduce some form of \u003cstrong>continuous relaxation\u003c/strong>, such as approximating discrete choices with a softmax distribution or replacing discrete constraints with smooth equality constraints."},{"id":"id_ab9j9k5zt","title":"Discrete and interpretable intermediate concepts","content":"Intermediate concepts can be made more discrete and interpretable through \u003cstrong>replacing softmax-weighted distribution with hard attention \u003c/strong>, which acts as a discrete decision layer  within the model, or by using \u003cstrong>natural language as an interface between pretrained large-scale multimodal models\u003c/strong>, allowing intermediate reasoning steps to be expressed as human-readable concepts rather than hidden embeddings."},{"id":"id_eiymbpxtv","title":"Correlation is not causation, and many models learn spurious correlations","content":"The performance of existing SOTA VQA models has been shown to \u003cstrong>degrade drastically\u003c/strong> when evaluated for \u003cstrong>robustness against spurious correlations\u003c/strong>, indicating that when predicting answers based on the image content for a given question,  the models shift their answers even when an unrelated, merely co-occurring object is removed."}],"links":{"prev":{"title":"Multimodal Reasoning - Interactive structure","url":"post12-multimodal_reasoning_interactive_structure.html"},"next":{"title":"Multimodal Generation - Part 1","url":"post14-multimodal_generation_part1.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

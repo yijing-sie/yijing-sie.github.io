@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Generation - Part 1 | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_0vz7eky4k" onclick="const el=document.getElementById('id_0vz7eky4k'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Summarization</a><a href="#id_cqb9h3x4t" onclick="const el=document.getElementById('id_cqb9h3x4t'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Translation</a><a href="#id_3ktq4f5sd" onclick="const el=document.getElementById('id_3ktq4f5sd'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Creation</a><a href="#id_wvztu12m8" onclick="const el=document.getElementById('id_wvztu12m8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Generation &amp; Autoregressive Models</a><a href="#id_wf4i1l1x4" onclick="const el=document.getElementById('id_wf4i1l1x4'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Open Challenges</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Generation - Part 1</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/rJq0ifAD7Ro?si=5I6KsxW7KejTjo3w" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_hnbb6xiyy">
+<p>This post is about the fourth challenge in  multimodal machine learning: <mark>Generation</mark>, which is defined as:</p>
+</div>
+<div id="id_ay01gu334">
+<div class="callout"><p>"Learning a generative process to produce raw modalities that reflects cross-modal interactions, structure, and coherence."</p></div>
+</div>
+<div id="id_ujtrp9nj0">
+<p>Generation can be viewed as lying on a spectrum, with its challenges breaking down into 3 sub-challenges:</p>
+</div>
+<div id="id_q1qze6nso">
+<ul>
+<li><strong>Summarization (information reduction):</strong> condenses the input into  other modalities with less information (<em> input information content > output information content</em> )</li>
+<li><strong>Translation (information  maintenance)</strong>  re-expresses the same content in different modalities ( <em>input information content = output information content</em> )</li>
+<li><strong>Creation (information   expansion):</strong>  produces something genuinely new in different modalities, expanding content beyond the input (<em> input information content < output information content </em>)</li>
+</ul>
+</div>
+<div id="id_smflbazc8">
+<p>A useful way to categorize different types of work in generation is to consider two dimensions:  <mark>Information Content</mark>, how much the <strong>information content</strong> changes between the input and output; <mark>Generative Process</mark>, how the system produces the <strong>output</strong>, by retrieving something close to an example or by truly generating something new.</p>
+</div>
+<div id="id_w2p76j3s7">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-generation_information_content.jpg')"><img src="images/post14-generation_information_content.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-generation_generative_process.jpg')"><img src="images/post14-generation_generative_process.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_0vz7eky4k">
+<h2>Summarization</h2>
+<div id="id_5eab4h4pu">
+<p>The first sub-challenge is summarization, which is defined as:</p>
+</div>
+<div id="id_fawft10u3">
+<div class="callout"><p>"Summarizing multimodal data to reduce information contentwhile highlighting the most salient parts of the input."</p></div>
+</div>
+<div id="id_yjxi54aor">
+<p>Summarization takes multimodal input and produces a concise output that keeps only what matters most. </p>
+</div>
+<div id="id_8ktxo1j7h">
+<h3>Video Summarization</h3>
+</div>
+<div id="id_ieoj63o5i">
+<p>The design of a summarization system splits naturally into two questions:
+</p>
+</div>
+<div id="id_h1dv6yxg4">
+<ul>
+<li><strong>Content:</strong> is about how to <mark>fuse modalities into one joint representation</mark> that captures complementary rather than purely redundant information.</li>
+<li><strong>Generation:</strong> is  about whether a summary is obtained by extracting fragments from the inputs, where summarization lies towards the exemplar end of the generative-process axis (<strong>extractive summarization</strong>), or by producing novel text token by token through a decoder conditioned on the fused representation, where summarization lies towards the generative end (<strong>abstractive summarization</strong>)</li>
+</ul>
+</div>
+<div id="id_aj9rz6oha">
+<p><a href="https://arxiv.org/pdf/1906.07901" target="_blank">Multimodal Abstractive Summarization for How2 Videos</a>   uses a  <mark>Recurrent Neural Network (RNN) Sequence-to-Sequence (S2S)</mark> model with the <mark>hierarchical attention combination</mark>  mechanism to <mark>fuse information across different modalities</mark> for multimodal summarization task.<br>
+The model is evaluated on the <a href="https://arxiv.org/pdf/1811.00347" target="_blank">How2</a> dataset,  a large-scale collection of instructional videos that contain spoken utterances, subtitles, and two-to-three-sentence summary. The dataset covers a wide variety of topics.<br>
+The paper uses a <mark>pretrained <a href="https://arxiv.org/pdf/1711.09577" target="_blank">ResNeXt-101 3D Convolutional Neural Network  (CNN)</a></mark> to <strong>encode a video into a sequence of feature vectors</strong>, and uses a <mark>pretrained state-of-the-art (SOTA) speech recognizer</mark> to<strong> convert the accompanying audio into a text transcript</strong>.<br> 
+To generate a summary of the video, the paper uses an RNN S2S model.  It consists of <strong>two RNN encoders</strong>, each  responsible for <strong>encoding the video features and audio transcript, respectively</strong>,  and an <mark>RNN decoder that generates the summary</mark>. At each decoding step, the two  RNN encoders independently compute the <strong>context vectors</strong>, the weighted average of the encoder hidden states,  from the audio transcript and video feature vectors respectively, then the <a href="https://arxiv.org/pdf/1704.06567" target="_blank">hierarchical attention combination </a> mechanism is employed to <strong>combine these context vectors into a single  vector</strong>, which is used by the RNN decoder to generate the output text.</p>
+</div>
+</section>
+<section id="id_cqb9h3x4t">
+<h2>Translation</h2>
+<div id="id_t7qfd1nzp">
+<p>The second sub-challenge is <strong>Translation</strong>, which is defined as:</p>
+</div>
+<div id="id_gts8inbh6">
+<div class="callout"><p>"Translating from one modality to another and keeping information content while being consistent with cross-modal interactions."</p></div>
+</div>
+<div id="id_8qdkxnrqc">
+<h3>From Discrete Codebooks to Diffusion</h3>
+</div>
+<div id="id_citufqh91">
+<p>The canonical case study here is <a href="https://arxiv.org/pdf/2102.12092" target="_blank">DALL·E</a>, a model  for <mark>text-to-image generation</mark> tasks that turns a text prompt, such as a request for "<em>an armchair shaped like an avocado</em>", into a matching image. <br>
+During training, a text-image pair is  given and converted into  text and image tokens. To encode an image, the model uses a <strong>discrete visual codebook</strong> with a vocabulary size of 8,192, learned by a <mark>discrete variational autoencoder (dVAE)</mark> (which will be discussed in detail in the next post). The dVAE encoder converts each $256\times256$ image into a $32\times32$ grid of <strong>image tokens</strong>. For  the paired text, the model employs the <a href="https://aclanthology.org/P16-1162.pdf" target="_blank">Byte Pair Encoding (BPE) </a>algorithm to convert it into tokens. The resulting text and image tokens are then concatenated into a single sequence and fed into an <mark>autoregressive Transformer decoder</mark>,  which <strong> predicts the next text or image token at each time step based on the preceding tokens</strong>. During text-to-image generation, the Transformer passes the predicted image tokens to  a <mark>dVAE decoder</mark>, which <strong>decodes them back into an RGB image</strong>.</p>
+</div>
+<div id="id_6hyuygxgz">
+<p>Its successor, <a href="https://arxiv.org/pdf/2204.06125" target="_blank">DALL·E 2</a>,<strong> replaces the discrete visual codebook</strong> and the <strong>autoregressive Transformer</strong> in DALL·E with a <mark>two-stage architecture consisting of a diffusion  prior  and a diffusion decoder</mark> (both are diffusion models, which will be discussed in detail in the next post).  The training dataset for  DALL·E 2 consists of image-caption pairs. During the entire training procedure, a frozen <a href="https://arxiv.org/pdf/2103.00020" target="_blank">CLIP</a> model is used to compute the CLIP image embedding and CLIP text embedding, given a pair of image and its corresponding caption.<br>
+Given  a caption, the <strong>diffusion prior</strong> is responsible for <strong>predicting its CLIP image embedding</strong>. Given a CLIP image embedding and
+optionally the corresponding text caption,  the <strong>diffusion decoder</strong> is trained to <strong>generate a matching image</strong>. The full  stack (diffusion prior and diffusion decoder) is referred to as <mark>unCLIP</mark> in the paper because it uses the diffusion decoder to generate an image from the predicted CLIP image embedding that the diffusion prior generates from the caption, effectively reversing the process of the CLIP image encoder.</p>
+</div>
+<div id="id_uadfrwkut">
+<p>The same translation pattern shows up well beyond text-to-image work: <a href="https://www.ccs.neu.edu/home/marsella/publications/pdf/marsellasca13.pdf" target="_blank">Virtual Character Performance From Speech</a> builds a <mark>virtual-human system</mark> that uses an <strong>audio signal</strong> and its <strong>corresponding text transcription</strong> to generate a <mark>3D  virtual character performance</mark>. The system analyzes the <strong>acoustic properties</strong> of the audio, including stress, pitch, and the speaker's agitation state (a measure of a speaker's overall emotional arousal such as sad, neutral, agitated/excited), while performing <strong>syntactic, semantic, pragmatic, and rhetorical analyses</strong> of the text transcription. These analyses are then mapped to nonverbal behaviors, such as <strong>facial expressions, head movements, eye movements, gestures, blinks, and gazes</strong>, which are combined by an animation system to produce the final virtual character performance.</p>
+</div>
+<div id="id_lemdf850t">
+<p><a href="https://arxiv.org/pdf/1907.01108" target="_blank">Language2Pose: Natural Language Grounded Pose Forecasting</a> builds a <mark>Joint  Languageto-to-Pose (or JL2P)</mark> model  composed of a pose encoder, language encoder, and  pose decoder  to generate a <mark>pose animation (a sequence of poses)  conditioned on the input sentence</mark>. Given a sentence and its corresponding pose sequence, a <strong>joint embeding space for language and pose </strong> is learned by mapping them into this shared space using their respective encoders. The resulting embeddings are then passed to the shared <strong>pose decoder, which learns to reconstruct the pose sequence</strong>. At inference time, only the language encoder and pose decoder are used: the input sentence is mapped into the joint embedding space by the language encoder, and the pose decoder generates the pose sequence from this embedding.</p>
+</div>
+<div id="id_8x1ynurbu">
+<p><a href="https://arxiv.org/pdf/2205.12870" target="_blank">Open-Domain Sign Language Translation Learned from Online Video</a> introduced a <mark>large-scale American Sign Language video dataset (OpenASL)</mark> collected from video websites  and proposed a <mark>sequence-to-sequence model</mark> that <strong>translates sign-language videos into written-language sentences</strong>. The model uses an <a href="https://arxiv.org/pdf/1705.07750" target="_blank">inflated 3D convolutional network (I3D)</a>  to extract a sequence of <strong>global visual features </strong>, a  <a href="https://arxiv.org/pdf/2104.01291" target="_blank">Conv-LSTM</a> network for <strong>hand features</strong>, and <a href="https://arxiv.org/pdf/2201.02184" target="_blank">AV-HuBERT</a> (a state-of-the-art lip reading model for English)  for  <strong>mouthing features</strong> from the input video.<br>
+These individual  feature sequences are fed into their respective <mark>Transformer encoders</mark>  before <mark>fused together in the cross-attention layers of a Transformer decoder</mark> that  generates the translated written-language sentence.</p>
+</div>
+<div id="id_ihy7k40a5">
+<p><a href="https://arxiv.org/pdf/1806.02724" target="_blank">Speaker-Follower Models for Vision-and-Language Navigation</a> builds a <mark>visually grounded speaker-follower system</mark> for visual-and-language navigation tasks, where the goal is for an agent to follow natural-language instructions to navigate between different locations. The system consists of an <mark>instruction-follower </mark>model and a <mark>speaker</mark> model.<br>
+The <strong> instruction-follower</strong> encodes a natural language instruction and generates<strong> possible routes </strong>(each route consists of a sequence of visual observation states and actions). In contrast, the <strong>speaker</strong> model encodes a route  and  generates the corresponding <strong>navigation instruction</strong> word by word.<br>
+At inference time, the natural language instruction is fed into the <strong>instruction-follower</strong> model to obtain top-$K$ candidate routes.  The <strong>speaker</strong> model then evaluate these candidate routes based on how well each route explains the instruction.  <strong>The score of each route is computed by combining the probabilities assigned by the follower and speaker models</strong>, and  the route with the highest score is selected:$$ \argmax_{r \in R(d)} P_{S}(d\mid r)^{\lambda}\cdot  P_{F}(r\mid d)^{1-\lambda}$$
+where $P_{S}$ is the probability assigned by the speaker model, $P_{F}$ is the probability assigned by the instruction-follower model, $r$ is a route, $d$ is an instruction,  $R(d)$ denotes the set of candidate routes generated by the instruction-follower, and $\lambda$  is a hyper-parameter in the range $[0, 1]$.  This inference process is referred to as <mark>pragmatic inference</mark> in the paper.</p>
+</div>
+</section>
+<section id="id_3ktq4f5sd">
+<h2>Creation</h2>
+<div id="id_gll2d7erf">
+<p>The third sub-challenge is <strong>Creation</strong>, which is defined as:</p>
+</div>
+<div id="id_wei08mezq">
+<div class="callout"><p>Simultaneously generating multiple modalities to increase information  content while maintaining coherence within and across modalities.</p></div>
+</div>
+<div id="id_hcnjlxdqr">
+<p>Creation is the hardest of the 3 sub-challenges, which is still an <strong>open challenge</strong>. </p>
+</div>
+<div id="id_fk20f65hy">
+<p>Some initial attempts include  <mark>factorized generation</mark>. <a href="https://arxiv.org/pdf/1806.06176" target="_blank">Learning Factorized Multimodal Representations</a> introduces the <mark>Multimodal Factorization Model (MFM) </mark>, which can be viewed as an autoencoding structure containing a collection of encoders and decoders, depending on the number of input modalities. MFM uses a <mark>Bayesian network, or Directed Acyclic Graph (DAG),</mark> to model the underlying joint distribution over multimodal data. The model <strong>factorizes the multimodal representations</strong> into a <mark>multimodal discriminative factor</mark> and <mark>modality-specific generative factors</mark>. The <strong>multimodal discriminative factor is shared across all modalities</strong>  and captures joint multimodal features required for <strong>discriminative tasks</strong>, while  the <strong>modality-specific generative factors are unique for each modality</strong> and capture the information required for <strong>generating</strong> that modality. <br>
+
+Let $X_{1:M}$ denote the multimodal data from $M$ modalities and $Y$ denote the corresponding labels. The model  factorizes the <mark>latent multimodal representation $Z = [Z_y, Z_{a\{1:M\}}]$</mark> into a <strong>multimodal discriminative factor $F_y$</strong> and <strong>modality-specific generative factors $F_{a\{1:M\}}$</strong>. In particular, <mark>$Z_y$ generates $F_y$, which is then used to generate $Y$. Meanwhile, $Z_{a\{1:M\}}$ generates $F_{a\{1:M\}}$, and then both {$F_y, F_{ai}$} are used to generate $X_i$</mark>.<br>
+
+
+To study the model, the paper combines two image datasets, <a href="https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/37648.pdf" target="_blank">SVHN</a> and <a href="https://ieeexplore.ieee.org/document/726791" target="_blank">MNIST</a>, into a synthetic <strong>two-modality</strong> dataset. Both datasets contain images representing  digits from 0 to 9 but have very different visual styles. By pairing images from these two datasets with the same digit label, each pair forms a two-modality sample  that can be fed into the model for training.<br>
+
+To process a two-modality dataset, the model needs 3 encoders and 6 decoders. One encoder generates $Z_y$ given a pair of images ($X_1$, $X_2$) as input, while the other 2 encoders generate $Z_1$ and $Z_2$ given $X_1$ and  $X_2$, respectively . Among the decoders, one  generates $F_y$ given $Z_y$, and another generates $\hat{Y}$ from $F_y$. Similarly, two decoders generate $F_1$ and $F_2$ given  $Z_1$ and $Z_2$, respectively. The remaining two decoders generate $\hat{X}_1$ and $\hat{X}_2$ from $(F_1,F_y)$ and $(F_2,F_y)$, respectively.<br>
+
+After training is completed, <strong>the model can be used for both image classification and image generation tasks</strong>.</p>
+</div>
+<div id="id_zr3ffn0mc">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-MFM.jpg')"><img src="images/post14-MFM.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_vjvf5vapx">
+<h3>Generation is Data-dependent</h3>
+</div>
+<div id="id_q3o0iph1h">
+<p>A generative model  is guided by the information available in the input data. In multimodal generation, the model learns the interactions and connections between these modalities and uses the representations extracted from the available data to generate the target modalities. As a result, the quality and content of the generated output depend heavily on the information provided by the input and how effectively the model captures the interconnections between the different modalities. Below are some of the image captioning datasets for different generation goals:</p>
+</div>
+<div id="id_eag1p5xc9">
+<p><a href="https://aclanthology.org/Q14-1006.pdf" target="_blank">Flickr30k</a>: <strong>short and to-the-point captions</strong>. This dataset works well for images where the main objects are clearly visible in the foreground, particularly when the goal is to generate concise captions.</p>
+</div>
+<div id="id_nlsswzhe2">
+<p><a href="https://arxiv.org/pdf/1912.03098" target="_blank">Localized Narratives</a>: provides <strong>much richer and more detailed image descriptions</strong>. Annotators describe images while moving their mouse pointers over the regions they are describing, creating <strong>mouse traces that connect the narrative to specific image regions</strong>. This dataset is useful when the goal is to generate <strong>more detailed and descriptive narratives about an image</strong>.</p>
+</div>
+<div id="id_ylsrsc0r0">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-image_captioning_datasets.jpg')"><img src="images/post14-image_captioning_datasets.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_wvztu12m8">
+<h2>Generation & Autoregressive Models</h2>
+<div id="id_imn0mz2by">
+<p>Most modern generation systems are built upon <mark>autoregressive</mark> models, which <strong>factorize the probability</strong> of a full output as a product of <strong>next-step predictions conditioned on everything generated so far</strong>. They are trained to predict the output distribution at each time step, typically using softmax layers to convert the model's output logits into probabilities. Some examples of autoregressive models include:
+</p>
+</div>
+<div id="id_gpnminh61">
+<ul>
+<li><a href="https://arxiv.org/pdf/1601.06759" target="_blank">Pixel Recurrent Neural Networks (PixelRNN)</a> generates an image <mark>pixel by pixel</mark> using an  <strong>autoregressive model</strong> composed of different types of LSTM layers to predict each pixel based on the pixels generated before it.</li>
+<li><a href="https://arxiv.org/pdf/2005.14165" target="_blank">GPT-3</a> is a large <strong>autoregressive language model</strong> that generates  text <mark>token by token</mark> using a multi-layer Transformer decoder to <strong>predict the next token</strong> in a sequence based on the previously generated tokens. <br></li>
+<li><a href="https://arxiv.org/pdf/1609.03499" target="_blank">WaveNet</a> generates <mark>raw audio waveforms sample by sample</mark> using an <strong>autoregressive model</strong> composed of different types of convolutional  layers to predict each audio sample based on the previously generated samples. </li>
+</ul>
+</div>
+<div id="id_tbz6ie68h">
+<h3>Conditioning Autoregressive Models</h3>
+</div>
+<div id="id_32wst6n57">
+<p>In multimodal settings, we can make use of <strong>conditional generation</strong> $p(x\mid c)$, where $c$ can be data from another modality different from $x$. For example, $c$ can be an image that an autoregressive language model is conditioned on to generate an image caption. There are different ways to perform conditioning:</p>
+</div>
+<div id="id_yj885dko9">
+<h3>Conditioning via Prefix Tuning</h3>
+</div>
+<div id="id_6e8vhbqw2">
+<p><a href="https://aclanthology.org/2021.acl-long.353.pdf" target="_blank">Prefix tuning</a> is  an <strong>efficient alternative to fine-tuning  large language model</strong> for different natural language generation tasks. It  <mark>keeps the language model frozen</mark> and optimizes a sequence of <mark>task-specific vectors, called a prefix</mark>,  which are <mark>prepended to the key and value vectors generated from  the actual input prompt</mark> to adapt the  model to different language generation tasks. Unlike prompting, the prefix consists of <strong>learned continuous parameters</strong> that are trained entirely on the downstream task and do not correspond to any  real tokens. This allows the model to attend to the prefix as if it were a sequence of <strong> virtual tokens represented by learned key and value vectors</strong>.</p>
+</div>
+<div id="id_lbi9e7p0h">
+<p><a href="https://arxiv.org/pdf/2106.13884" target="_blank">Multimodal Few-Shot Learning with Frozen Language Models</a> introduced <mark>Frozen</mark>, which extends the <strong>prefix-tuning</strong> idea to multimodal settings by <mark>providing  visual information to a pre-trained large language model</mark>  through an image encoder. During training, the <mark>language model is also kept frozen</mark>. An image-text pair is provided, with the image fed into the image encoder and the text fed into the  frozen language model. <strong>The image encoder is trained to convert the image into a sequence of continuous embeddings</strong>, which are fed along with the text embeddings  to the language model. The <mark>image embeddings are treated as a visual prefix</mark>, representing a sequence of <strong>prefix image tokens</strong>. However, <mark>unlike the original prefix tuning, the visual prefix is concatenated with the text embeddings along the token dimension</mark>. The paper shows that the model exhibits strong <strong>zero-shot performance</strong> on multimodal tasks that it was not explicitly trained for when provided with a visual prefix.</p>
+</div>
+<div id="id_1pi3bijp8">
+<p><a href="https://arxiv.org/pdf/2204.14198" target="_blank">Flamingo: a Visual Language Model for Few-Shot Learning</a> is  a <strong>visual language model</strong> that <mark>bridges a <strong>frozen</strong> vision encoder and a <strong>frozen</strong> language model</mark> for <strong>few-shot learning</strong>. The model introduces two main components to connect the frozen models: the <mark>Perceiver Resampler</mark> and  <mark>gated cross-attention dense layers</mark>.  The <strong>Perceiver Resampler</strong> is a Transformer architecture that <strong>converts a <mark>variable-length</mark> sequence of  visual feature vectors  into a <mark>fixed</mark> number of visual tokens</strong>. To do this, the Perceiver Resampler learns a predefined number of latent vectors as queries and cross-attends to the keys and values obtained from the output visual feature vectors generated by the frozen vision encoder.  The <strong>gated cross-attention dense layers</strong> are interleaved between the existing layers inside the frozen language model to enable <strong>cross-attention between the language tokens and the visual tokens</strong>. During training, the vision encoder and the language model remain frozen, while the newly added components are trained on large-scale interleaved vision-text data.</p>
+</div>
+<div id="id_zzz6jnswg">
+<p><a href="https://arxiv.org/pdf/2209.15162" target="_blank">Linearly Mapping From Image To Text Space</a> introduced  <mark>LiMBeR</mark> (Linearly Mapping Between Representation Spaces) an approach that <mark>bridges a <strong>frozen</strong> image encoder and a <strong>frozen</strong> language model using a single linear projection layer</mark>. Unlike <strong>Flamingo</strong>, which uses the <strong>Transformer-based Perceiver Resampler</strong> to bridge the frozen models, <strong>LiMBeR adopts an extremely simple linear projection</strong> to connect them. The paper explores whether the representation spaces separately learned by vision and language models are similar enough that a simple linear transformation can transfer visual information into the language model. <mark>The single linear projection layer is trained to map the visual feature vectors generated by the frozen image encoder into the input space of the frozen language model.</mark>  The projected visual features are treated as <mark>soft prompts</mark>, vectors in the embedding space that do not correspond to any actual language tokens, and are fed into the language model to generate text. For example, if the token embedding dimension of the frozen language model is $e_{L}$, then the $(h,w,c)$ feature maps generated by a frozen image encoder are  flattened into $(h\times w, c)$ visual feature vectors before linearly projected into $(h\times w, e_{L})$ soft prompts. The LiMBeR models demonstrate <strong>competitive and sometimes even better performance</strong> than models that fine-tune either or both the image encoder and language model on <strong>image captioning and Visual Question Answering (VQA)</strong> tasks, suggesting that <mark>fine-tuning the parameters of the image encoder and language model often provides little additional benefit</mark>.
+</p>
+</div>
+<div id="id_dzzzbnt6w">
+<p><a href="https://arxiv.org/pdf/2304.10592" target="_blank">MINIGPT-4</a>  is a <strong>vision-language model</strong> that aligns a <strong>frozen vision encoder </strong>  and a <strong>frozen large  language model  (LLM) </strong> using a <mark>single linear projection layer </mark>through <strong>two-stage</strong>  training procedure. The first training stage is for <mark>alignment</mark> and the second training stage is for  <mark>instruction tuning</mark>.
+
+The  frozen vision encoder,  which  is  the same one used in <a href="https://arxiv.org/pdf/2301.12597" target="_blank">BLIP-2</a>, consists of a <a href="https://arxiv.org/pdf/2010.11929" target="_blank"><strong>ViT</strong></a>  and <mark>a  Transformer model  called Q-former</mark>.  The ViT  produces visual features for an image, and then the visual features are  fed into the Q-former to generate a <strong>fixed</strong> number of visual embeddings . <br>
+
+During the first training stage (alignment), the visual embeddings  generated by the <strong>frozen vision encoder</strong> are passed to the  <strong>learnable linear projection layer</strong>, whose output is then passed to the <strong>frozen LLM</strong> for  text generation. Therefore, the output of the linear projection layer can be viewed as a <strong>soft prompt</strong> containing visual information  for LLM.<br>
+
+
+In the second training stage (instruction tuning).  MINIGPT-4 is <strong>finetuned</strong> on a curated image description dataset, with a <strong>predesigned prompt template</strong> as input,  so that it can generate more detailed image descriptions.<strong></strong></p>
+</div>
+<div id="id_7cd97gii2">
+<p><a href="https://arxiv.org/pdf/2303.16199" target="_blank">LLaMA-Adapter </a> proposes an efficient method for <mark>instruction tuning</mark> of <a href="https://arxiv.org/pdf/2302.13971" target="_blank">LLaMA</a>, a large language model, by incorporating an <mark>adapter</mark> to adapt the <mark>pretrained LLaMA</mark> into an <strong>instruction-following model</strong>. When paired with  a <mark> pretrained vision encoder</mark>, the adapter can  turn the pretrained LLaMA  into a multi-modal instruction-following model. <mark>The pretrained LLaMA is kept frozen throughout the training of the adapter.</mark><br>
+
+
+Given  a N-layer  <strong>frozen</strong> LLaMA, <mark>the adapter refers to a set of fixed-length  learnable adaptation prompts</mark> that are <strong><mark>prepended</mark>   to the token representations as input</strong> to each of the topmost $L$ layers, where $L\leq N$.<br>
+
+
+Let $P_l\in\mathbb{R}^{K\times C}$ for $l\in\{1,\cdots,L\}$ denotes the <strong>learnable</strong>   adaptation   prompts for  the $l$-th <strong>inserted</strong> layer, where $K$ is the prompt length, and $C$ is the feature dimension. Then, the input to each of the topmost $L$ transformer layers is $[P_l;\,T_l]\in\mathbb{R}^{(K+M)\times C}$, where $T_l\in\mathbb{R}^{M\times C}$ denotes the  representations  of the $M$ word tokens  generated by the previous transformer  layer.<br>
+
+
+In addition, a <mark>zero-initialized attention</mark>  mechanism is used so that the adapter  (the    adaptation   prompts) can <strong>progressively</strong> inject the instructional knowledge into the <strong>frozen</strong> LLaMA.
+
+For the $l$-th inserted layer, the mechanism uses a  <mark>learnable gating factor $g_l$ initialized by zero</mark>  on the <strong>attention scores </strong>   of the K    adaptation   prompts $P_l$. Suppose the frozen LLaMA is generating the (M + 1)-th word, and let $t_l\in\mathbb{R}^{1\times C}$ denote the representation of the (M+1)-th word  token  at the input of $l$-th inserted layer, then the zero-initialized attention mechanism  works as follows:
+$$\begin{align*}
+Q_l &= \text{Linear}_q(t_l) \qquad;\text{query}\\
+K_l &= \text{Linear}_k([P_l;\,T_l;\,t_l])\qquad;\text{key}\\
+V_l &= \text{Linear}_v([P_l;\,T_l;\,t_l])\qquad;\text{value}\\
+S_l &= \frac{Q_lK_l^T}{\sqrt{C}}=[S_l^K;\,S_l^{M+1}]\qquad;\text{attention scores before softmax}\\
+S_l^g &= [\text{softmax}(S_l^K)\cdot \text{tanh}(g_l);\,\text{softmax}(S_l^{M+1}) ]\\
+t_l^o&=\text{Linear}(S_l^gV)\qquad;\text{output of }l\text{-th  attention layer}
+\end{align*}$$
+Notice that the softmax operations are applied <strong>independently</strong>  to the $S_l^K$ and $S_l^{M+1}$.<br>
+
+For visual-language reasoning, let $I_p\in\mathbb{R^{1\times C}}$ denote the image representation obtained by  applying a<strong> learnable projection network</strong>  to the features generated by a <strong>frozen vision encoder</strong>. Visual information can then be injected into the frozen LLaMA through the adapter by first repeating $I_p$ for $K$ times and then adding to the    adaptation   prompts <strong>element-wisely</strong>:
+$$P_l^v=P_l+\text{Repeat}(I_p) \in\mathbb{R}^{K\times C}$$
+where $P_l^v$ denotes the    adaptation   prompts incorporating the visual information encoded in $I_p$.</p>
+</div>
+<div id="id_ke6l3xwc8">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-prefix_tuning.jpg')"><img src="images/post14-prefix_tuning.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-Frozen.jpg')"><img src="images/post14-Frozen.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-Flamingo.jpg')"><img src="images/post14-Flamingo.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-limber.jpg')"><img src="images/post14-limber.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-MiniGPT4.jpg')"><img src="images/post14-MiniGPT4.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post14-llama_adapter.jpg')"><img src="images/post14-llama_adapter.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_93wjktdos">
+<h3>Conditioning via Representation Tuning</h3>
+</div>
+<div id="id_zhshnnrxd">
+<p>In one of the previous posts,  <a href="post9-multimodal_transformers_part1.html" target="_blank">Multimodal Transformers - Part 1</a>, we discussed how <a href="https://arxiv.org/pdf/1908.05787" target="_blank"> MAG-BERT (MAG + BERT)</a> performs <mark>modality-shifting  fusion</mark> through its proposed <mark>Multimodal Adaptation Gate (MAG)</mark>, where different modalities are combined by treating one modality as primary and the others as secondary. For example, MAG can receive three modality inputs at a time: language (primary), visual (secondary), and acoustic (secondary), and  shifts the language representation based on signals from the secondary modalities. Let $Z_i$, $A_i$, and $V_i$ denote the $i$th language, acoustic, and visual input, respectively. By concatenating $Z_i$ with $A_i$ and $V_i$, respectively, two <mark>gating vectors $g^a_i$ and $ g^v_i $</mark> can be derived as: $$\begin{align*} g^a_i &= R(W_{ga}[Z_i;A_i] + b_a) \\  g^v_i &= R(W_{gv}[Z_i;V_i] + b_v)\end{align*}$$ where $R(x)$ is a non-linear activation function, $W_{ga}$ and $W_{gv}$ are linear layer weights, and $b_a$ and $b_v$ are linear layer biases. Then, a <mark>non-verbal displacement $H_i$</mark> is defined as: $$H_i = g^a_i \otimes (W_aA_i) + g^v_i \otimes (W_vV_i) + b_{H}$$
+where $W_a$ and $W_v$ are linear layer weights, $b_H$ is the bias, and <strong>$\otimes$  represents elementwise multiplication</strong>.<br>
+Finally, <mark>the nonverbal displacement $H_i$ is added to $Z_i$ to perform modality-shifting</mark>: $$\begin{align*}\tilde{Z_i} &= Z_i + \alpha H_i\\ \alpha &= \min \left( \frac{\|Z_i\|_2}{\|H_i\|_2} \beta, 1 \right) \end{align*}$$ where $\beta$ is a hyperparameter, and $\|\cdot\|_2$  denotes the $L_2$ norm function. The scaling factor $\alpha$ can be viewed as controlling the effect of the non-verbal shift $H_i$ by limiting it to no greater than one.<br>
+<mark>Modality-shifting</mark> can also be applied to <mark>condition  an autoregressive model for generation tasks</mark>.</p>
+</div>
+<div id="id_ibjckqtdf">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post9-MAGBERT_MAG.jpg')"><img src="images/post9-MAGBERT_MAG.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_uuukejncr">
+<h3>Conditioning via Pseudo-Attention</h3>
+</div>
+<div id="id_cqfu7uzaw">
+<p><a href="https://arxiv.org/pdf/1908.06938" target="_blank">Encoder-Agnostic Adaptation for Conditional Language Generation</a> introduces <mark>Pseudo self-attention</mark>, an approach that <mark><strong>adapts (fine-tunes)</strong> a pretrained autoregressive language model </mark>to generate text conditioned on <mark>arbitrary external encoder representations</mark>. Instead of adding a separate cross-attention layer, the method <strong>prepends the keys and values obtained from the encoder's output</strong>  directly to the actual keys and values computed by the pretrained language model's self-attention layers.  The decoder's queries can therefore attend to both the <strong>pseudo history provided by the external encoder</strong> and the <strong>previously generated tokens</strong>. Given supervised data for a downstream task, this approach trains a <mark>task-specific encoder</mark> to represent  the conditioning inputs as continuous vectors, along with linear layers that project these vectors into keys and values, while <strong>fine-tuning the pretrained language model </strong> to make use of the pseudo history for generation.
+
+</p>
+</div>
+<div id="id_x1ayg2lwp">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-pseudo_self_attn.jpg')"><img src="images/post14-pseudo_self_attn.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_yn6mdoifs">
+<h3>Conditioning via Bayes’ Rule</h3>
+</div>
+<div id="id_81skmd900">
+<p><a href="https://arxiv.org/pdf/2104.05218" target="_blank">FUDGE: Controlled Text Generation With Future Discriminators</a> <mark>keeps the pretrained language model <strong>frozen</strong></mark> and trains a <mark>Future Discriminator (attribute predictor)</mark> to predict whether the eventual sequence will satisfy the desired attribute (e.g., formality) given a partial sequence generated by the pretrained language model. At each generation step $i$, <mark>FUDGE (FUture Discriminators for GEneration)</mark> multiplies the pretrained language model's vocabulary probability for a candidate token $x_i$, $P(x_{i}\mid x_{1:i-1})$ by the <mark>future discriminator's prediction probability,  $P(a\mid x_{1:i})$</mark>, for the desired attribute $a$, and then <strong>renormalizes</strong> the result to sample the next token.  FUDGE effectively applies <mark>Bayes' Rule</mark> to model the <strong>conditional probability of token $x_i$ based on the attribute $a$ and the previous tokens $x_1,\dots, x_{i-1}$</strong> as follows: $$\begin{align*}P(x_{i}\mid x_{1:i-1}, a) &= \frac{P(a\mid x_{1:i-1},x_{i})P(x_i\mid x_{1:i-1})}{P(a\mid x_{1:i-1})}  \\  &= \frac{P(a\mid x_{1:i-1},x_{i})P(x_i\mid x_{1:i-1})}{\sum_{x'\in V}P(a\mid x_{1:i-1},x')P(x'\mid x_{1:i-1})}\end{align*}$$
+where  $V$ represents the entire vocabulary set. The term $P(a|x_{1:i-1}, x_i)$ can be modeled by a <mark>lightweight LSTM-based binary classifier</mark> that predicts the probability of the attribute $a$, given the sequence $x_{1:i}$.<br>
+As a result, tokens that are favored by both the language model and the future discriminator receive higher probabilities. Because the generator itself remains unchanged, <strong>FUDGE can add new attributes to an existing language model  for conditional generation without fine-tuning it</strong> and can also combine multiple attribute predictors.</p>
+</div>
+<div id="id_ezxwi35mp">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-FUDGE.jpg')"><img src="images/post14-FUDGE.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_v6qynq7no">
+<h3>Conditioning via Gradient Tuning</h3>
+</div>
+<div id="id_boh3cca1q">
+<p><a href="https://arxiv.org/pdf/1912.02164" target="_blank">Plug and Play Language Models (PPLM)</a>  also  <mark> keeps the pretrained language model (LM) <strong>frozen</strong></mark> and uses <mark>gradients from an attribute model (classifier)</mark> to perform conditional text generation.  At time step $t$, the generation process of an unconditional language model $LM$ for the next token $x_{t+1}$ given token $x_{t}$  can be written as:$$\begin{align*}o_{t+1} &= LM(x_{t}, H_{t-1}) \\ x_{t+1}  &\sim  \text{Softmax}(Wo_{t+1}) \end{align*}$$
+
+where $o_{t+1}$ represents the output representation, <strong>$H_{t-1} = [(K_0, V_0), \dots, (K_{t-1}, V_{t-1})]$ represents the hidden activations of the pretrained language model</strong>  while $(K_i, V_i)$ corresponds to the keys and values from all the attention layers at time-step $i$, and $W$ is a linear layer that projects $o_{t+1}$ to the vocabulary size.<br>
+
+An attribute model $P(a\mid x_{0:t})$ is a classifier that predicts whether the given sequence of tokens $x_0, \dots, x_t$ satisfies the attribute $a$ (e.g. formality). <strong>PPLM rewrites the attribute model</strong>  $p(a\mid x_{0:t})$ as  $p(a\mid H_{t-1}, x_t)$ and <strong>performs attribute prediction directly from the output representations of the pretrained language model</strong>, which allows <mark>attribute model </mark>to be as simple as a <mark>single linear-layer classifier</mark>. Let $\Delta H_{t-1}$ be the update to $H_{t-1}$.
+
+<mark>Initializing $\Delta H_{t-1}$  to zero</mark>, PPLM updates $\Delta H_{t-1}$ based on the gradients from the attribute model: $$\Delta H_{t-1} \leftarrow \Delta H_{t-1} + \alpha \frac{\nabla_{\Delta H_{t-1}} \log p(a\mid H_{t-1} + \Delta H_{t-1}, x_t)}{\|\nabla_{\Delta H_{t-1}} \log p(a\mid H_{t-1} + \Delta H_{t-1}, x_t)\|^\gamma_2}$$ where $\alpha$ is the step size, and $\gamma$ is the scaling coefficient for the normalization term.<br>
+
+Then, PPLM shifts the distribution of the generated text to make it more likely to possess the desired attribute $a$ by <strong>updating the hidden activations</strong> as follows: $$\begin{align*} \tilde{H}_{t-1} &= H_{t-1} +  \Delta H_{t-1} \\ \tilde{o}_{t+1} &= LM(x_{t}, \tilde{H}_{t-1})  \end{align*}$$ 
+
+Practically, at each generation step, PPLM <strong>performs a forward pass</strong> to obtain the <strong>pretrained language model's hidden activations</strong> (that is, the past keys and values from all the attention layers up to current time step) and the <strong>log-likelihood of the attribute model</strong>. It then <mark>uses the attribute model's gradients to push the LM's hidden activations in the direction that increases the log-likelihood of the desired attribute</mark>. The updated hidden activations are then passed through the language model again to obtain an updated output representation. After projecting the updated output representation to the vocabulary size, the updated distribution is obtained, from which the model samples the next token.<br>
+
+PPLM performs conditional language generation<mark>without fine-tuning the pretrained language model  by updating its hidden activations at generation time</mark>, while using a separately trained attribute model to guide the generation.</p>
+</div>
+<div id="id_pwb9sm8wl">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post14-PPLM.jpg')"><img src="images/post14-PPLM.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_wf4i1l1x4">
+<h2>Open Challenges: Model Evaluation & Ethical Concerns</h2>
+<div id="id_iwu7e21lk">
+<p>Several problems in this field remain genuinely unresolved. Generation research has concentrated <strong>heavily on text paired with images or video</strong>, leaving other modality combinations comparatively unexplored. <strong>True creation</strong>, generating multiple modalities with both cross-modal coherence and within-modality consistency , is still an open problem rather than a solved one. <strong>Reliable human and automatic evaluation</strong> methods for generated multimodal content, as well as the <strong>ethical risks </strong> these models carry, also remain important open challenges. </p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Generation lives on a spectrum </div><p style="margin-bottom:0;">Different types of works in generation can be categorized by considering two dimensions: <strong>Information Content</strong>, how much information changes between the input and output (summarization, translation, creation) ,  and  <strong>Generative Process</strong>, how the system produces its output (exemplar-based retrieval vs. true generation).</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Three sub-challenges in generation</div><p style="margin-bottom:0;"><strong>Summarization (information reduction)</strong>: taking multimodal input and produces a concise output that keeps only what matters most; <strong>Translation (information maintenance)</strong>: translating from one modality to another and keeping information content while being consistent with cross-modal interactions; <strong>Creation (information expansion)</strong>: simultaneously generating multiple modalities to increase information  content while maintaining coherence within and across modalities.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Conditional Autoregressive Generation</div><p style="margin-bottom:0;">Most modern generation systems are built upon autoregressive models. In multimodal settings, conditional generation models can  be used to perform generation while conditioning on different modalities. Different conditioning approaches include <strong>prefix tuning, representation tuning, pseudo-attention, Bayes' Rule , and gradient tuning</strong>.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Open challenges in generation</div><p style="margin-bottom:0;">Fully coherent multimodal creation, reliable evaluation of generated content, and effective mitigation of bias and privacy risks remain open challenges. Even though individual generation techniques are getting better, these broader challenges still have not been fully solved.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post13-multimodal_reasoning_part2.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Reasoning - Part 2</span>
+                    </div>
+                </a>
+<a href="post15-multimodal_generation_part2.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Generation - Part 2 (VAE &amp; Diffusion)</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Generation - Part 1","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video","url":"https://youtu.be/rJq0ifAD7Ro?si=5I6KsxW7KejTjo3w","icon":"paper"},{"id":"id_5u1o9qw84","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_rjopthup5","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_hnbb6xiyy","type":"paragraph","content":"This post is about the fourth challenge in  multimodal machine learning: \u003cmark>Generation\u003c/mark>, which is defined as:"},{"id":"id_ay01gu334","type":"callout","content":"\"Learning a generative process to produce raw modalities that reflects cross-modal interactions, structure, and coherence.\""},{"id":"id_ujtrp9nj0","type":"paragraph","content":"Generation can be viewed as lying on a spectrum, with its challenges breaking down into 3 sub-challenges:"},{"id":"id_q1qze6nso","type":"list","items":["\u003cstrong>Summarization (information reduction):\u003c/strong> condenses the input into  other modalities with less information (\u003cem> input information content > output information content\u003c/em> )","\u003cstrong>Translation (information  maintenance)\u003c/strong>  re-expresses the same content in different modalities ( \u003cem>input information content = output information content\u003c/em> )","\u003cstrong>Creation (information   expansion):\u003c/strong>  produces something genuinely new in different modalities, expanding content beyond the input (\u003cem> input information content \u003c output information content \u003c/em>)"]},{"id":"id_smflbazc8","type":"paragraph","content":"A useful way to categorize different types of work in generation is to consider two dimensions:  \u003cmark>Information Content\u003c/mark>, how much the \u003cstrong>information content\u003c/strong> changes between the input and output; \u003cmark>Generative Process\u003c/mark>, how the system produces the \u003cstrong>output\u003c/strong>, by retrieving something close to an example or by truly generating something new."},{"id":"id_w2p76j3s7","type":"data-grid","cards":[{"id":"id_370ouxxgx","type":"image","url":"images/post14-generation_information_content.jpg"},{"id":"id_v7uvmm3ke","type":"image","url":"images/post14-generation_generative_process.jpg"}]}]},{"id":"id_0vz7eky4k","navTitle":"Summarization","title":"Summarization","blocks":[{"id":"id_5eab4h4pu","type":"paragraph","content":"The first sub-challenge is summarization, which is defined as:"},{"id":"id_fawft10u3","type":"callout","content":"\"Summarizing multimodal data to reduce information contentwhile highlighting the most salient parts of the input.\""},{"id":"id_yjxi54aor","type":"paragraph","content":"Summarization takes multimodal input and produces a concise output that keeps only what matters most. "},{"id":"id_8ktxo1j7h","type":"subsection","content":"Video Summarization"},{"id":"id_ieoj63o5i","type":"paragraph","content":"The design of a summarization system splits naturally into two questions:\n"},{"id":"id_h1dv6yxg4","type":"list","items":["\u003cstrong>Content:\u003c/strong> is about how to \u003cmark>fuse modalities into one joint representation\u003c/mark> that captures complementary rather than purely redundant information.","\u003cstrong>Generation:\u003c/strong> is  about whether a summary is obtained by extracting fragments from the inputs, where summarization lies towards the exemplar end of the generative-process axis (\u003cstrong>extractive summarization\u003c/strong>), or by producing novel text token by token through a decoder conditioned on the fused representation, where summarization lies towards the generative end (\u003cstrong>abstractive summarization\u003c/strong>)"]},{"id":"id_aj9rz6oha","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1906.07901\" target=\"_blank\">Multimodal Abstractive Summarization for How2 Videos\u003c/a>   uses a  \u003cmark>Recurrent Neural Network (RNN) Sequence-to-Sequence (S2S)\u003c/mark> model with the \u003cmark>hierarchical attention combination\u003c/mark>  mechanism to \u003cmark>fuse information across different modalities\u003c/mark> for multimodal summarization task.\u003cbr>\nThe model is evaluated on the \u003ca href=\"https://arxiv.org/pdf/1811.00347\" target=\"_blank\">How2\u003c/a> dataset,  a large-scale collection of instructional videos that contain spoken utterances, subtitles, and two-to-three-sentence summary. The dataset covers a wide variety of topics.\u003cbr>\nThe paper uses a \u003cmark>pretrained \u003ca href=\"https://arxiv.org/pdf/1711.09577\" target=\"_blank\">ResNeXt-101 3D Convolutional Neural Network  (CNN)\u003c/a>\u003c/mark> to \u003cstrong>encode a video into a sequence of feature vectors\u003c/strong>, and uses a \u003cmark>pretrained state-of-the-art (SOTA) speech recognizer\u003c/mark> to\u003cstrong> convert the accompanying audio into a text transcript\u003c/strong>.\u003cbr> \nTo generate a summary of the video, the paper uses an RNN S2S model.  It consists of \u003cstrong>two RNN encoders\u003c/strong>, each  responsible for \u003cstrong>encoding the video features and audio transcript, respectively\u003c/strong>,  and an \u003cmark>RNN decoder that generates the summary\u003c/mark>. At each decoding step, the two  RNN encoders independently compute the \u003cstrong>context vectors\u003c/strong>, the weighted average of the encoder hidden states,  from the audio transcript and video feature vectors respectively, then the \u003ca href=\"https://arxiv.org/pdf/1704.06567\" target=\"_blank\">hierarchical attention combination \u003c/a> mechanism is employed to \u003cstrong>combine these context vectors into a single  vector\u003c/strong>, which is used by the RNN decoder to generate the output text."}]},{"id":"id_cqb9h3x4t","navTitle":"Translation","title":"Translation","blocks":[{"id":"id_t7qfd1nzp","type":"paragraph","content":"The second sub-challenge is \u003cstrong>Translation\u003c/strong>, which is defined as:"},{"id":"id_gts8inbh6","type":"callout","content":"\"Translating from one modality to another and keeping information content while being consistent with cross-modal interactions.\""},{"id":"id_8qdkxnrqc","type":"subsection","content":"From Discrete Codebooks to Diffusion"},{"id":"id_citufqh91","type":"paragraph","content":"The canonical case study here is \u003ca href=\"https://arxiv.org/pdf/2102.12092\" target=\"_blank\">DALL·E\u003c/a>, a model  for \u003cmark>text-to-image generation\u003c/mark> tasks that turns a text prompt, such as a request for \"\u003cem>an armchair shaped like an avocado\u003c/em>\", into a matching image. \u003cbr>\nDuring training, a text-image pair is  given and converted into  text and image tokens. To encode an image, the model uses a \u003cstrong>discrete visual codebook\u003c/strong> with a vocabulary size of 8,192, learned by a \u003cmark>discrete variational autoencoder (dVAE)\u003c/mark> (which will be discussed in detail in the next post). The dVAE encoder converts each $256\\times256$ image into a $32\\times32$ grid of \u003cstrong>image tokens\u003c/strong>. For  the paired text, the model employs the \u003ca href=\"https://aclanthology.org/P16-1162.pdf\" target=\"_blank\">Byte Pair Encoding (BPE) \u003c/a>algorithm to convert it into tokens. The resulting text and image tokens are then concatenated into a single sequence and fed into an \u003cmark>autoregressive Transformer decoder\u003c/mark>,  which \u003cstrong> predicts the next text or image token at each time step based on the preceding tokens\u003c/strong>. During text-to-image generation, the Transformer passes the predicted image tokens to  a \u003cmark>dVAE decoder\u003c/mark>, which \u003cstrong>decodes them back into an RGB image\u003c/strong>."},{"id":"id_6hyuygxgz","type":"paragraph","content":"Its successor, \u003ca href=\"https://arxiv.org/pdf/2204.06125\" target=\"_blank\">DALL·E 2\u003c/a>,\u003cstrong> replaces the discrete visual codebook\u003c/strong> and the \u003cstrong>autoregressive Transformer\u003c/strong> in DALL·E with a \u003cmark>two-stage architecture consisting of a diffusion  prior  and a diffusion decoder\u003c/mark> (both are diffusion models, which will be discussed in detail in the next post).  The training dataset for  DALL·E 2 consists of image-caption pairs. During the entire training procedure, a frozen \u003ca href=\"https://arxiv.org/pdf/2103.00020\" target=\"_blank\">CLIP\u003c/a> model is used to compute the CLIP image embedding and CLIP text embedding, given a pair of image and its corresponding caption.\u003cbr>\nGiven  a caption, the \u003cstrong>diffusion prior\u003c/strong> is responsible for \u003cstrong>predicting its CLIP image embedding\u003c/strong>. Given a CLIP image embedding and\noptionally the corresponding text caption,  the \u003cstrong>diffusion decoder\u003c/strong> is trained to \u003cstrong>generate a matching image\u003c/strong>. The full  stack (diffusion prior and diffusion decoder) is referred to as \u003cmark>unCLIP\u003c/mark> in the paper because it uses the diffusion decoder to generate an image from the predicted CLIP image embedding that the diffusion prior generates from the caption, effectively reversing the process of the CLIP image encoder."},{"id":"id_uadfrwkut","type":"paragraph","content":"The same translation pattern shows up well beyond text-to-image work: \u003ca href=\"https://www.ccs.neu.edu/home/marsella/publications/pdf/marsellasca13.pdf\" target=\"_blank\">Virtual Character Performance From Speech\u003c/a> builds a \u003cmark>virtual-human system\u003c/mark> that uses an \u003cstrong>audio signal\u003c/strong> and its \u003cstrong>corresponding text transcription\u003c/strong> to generate a \u003cmark>3D  virtual character performance\u003c/mark>. The system analyzes the \u003cstrong>acoustic properties\u003c/strong> of the audio, including stress, pitch, and the speaker's agitation state (a measure of a speaker's overall emotional arousal such as sad, neutral, agitated/excited), while performing \u003cstrong>syntactic, semantic, pragmatic, and rhetorical analyses\u003c/strong> of the text transcription. These analyses are then mapped to nonverbal behaviors, such as \u003cstrong>facial expressions, head movements, eye movements, gestures, blinks, and gazes\u003c/strong>, which are combined by an animation system to produce the final virtual character performance."},{"id":"id_lemdf850t","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1907.01108\" target=\"_blank\">Language2Pose: Natural Language Grounded Pose Forecasting\u003c/a> builds a \u003cmark>Joint  Languageto-to-Pose (or JL2P)\u003c/mark> model  composed of a pose encoder, language encoder, and  pose decoder  to generate a \u003cmark>pose animation (a sequence of poses)  conditioned on the input sentence\u003c/mark>. Given a sentence and its corresponding pose sequence, a \u003cstrong>joint embeding space for language and pose \u003c/strong> is learned by mapping them into this shared space using their respective encoders. The resulting embeddings are then passed to the shared \u003cstrong>pose decoder, which learns to reconstruct the pose sequence\u003c/strong>. At inference time, only the language encoder and pose decoder are used: the input sentence is mapped into the joint embedding space by the language encoder, and the pose decoder generates the pose sequence from this embedding."},{"id":"id_8x1ynurbu","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2205.12870\" target=\"_blank\">Open-Domain Sign Language Translation Learned from Online Video\u003c/a> introduced a \u003cmark>large-scale American Sign Language video dataset (OpenASL)\u003c/mark> collected from video websites  and proposed a \u003cmark>sequence-to-sequence model\u003c/mark> that \u003cstrong>translates sign-language videos into written-language sentences\u003c/strong>. The model uses an \u003ca href=\"https://arxiv.org/pdf/1705.07750\" target=\"_blank\">inflated 3D convolutional network (I3D)\u003c/a>  to extract a sequence of \u003cstrong>global visual features \u003c/strong>, a  \u003ca href=\"https://arxiv.org/pdf/2104.01291\" target=\"_blank\">Conv-LSTM\u003c/a> network for \u003cstrong>hand features\u003c/strong>, and \u003ca href=\"https://arxiv.org/pdf/2201.02184\" target=\"_blank\">AV-HuBERT\u003c/a> (a state-of-the-art lip reading model for English)  for  \u003cstrong>mouthing features\u003c/strong> from the input video.\u003cbr>\nThese individual  feature sequences are fed into their respective \u003cmark>Transformer encoders\u003c/mark>  before \u003cmark>fused together in the cross-attention layers of a Transformer decoder\u003c/mark> that  generates the translated written-language sentence."},{"id":"id_ihy7k40a5","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1806.02724\" target=\"_blank\">Speaker-Follower Models for Vision-and-Language Navigation\u003c/a> builds a \u003cmark>visually grounded speaker-follower system\u003c/mark> for visual-and-language navigation tasks, where the goal is for an agent to follow natural-language instructions to navigate between different locations. The system consists of an \u003cmark>instruction-follower \u003c/mark>model and a \u003cmark>speaker\u003c/mark> model.\u003cbr>\nThe \u003cstrong> instruction-follower\u003c/strong> encodes a natural language instruction and generates\u003cstrong> possible routes \u003c/strong>(each route consists of a sequence of visual observation states and actions). In contrast, the \u003cstrong>speaker\u003c/strong> model encodes a route  and  generates the corresponding \u003cstrong>navigation instruction\u003c/strong> word by word.\u003cbr>\nAt inference time, the natural language instruction is fed into the \u003cstrong>instruction-follower\u003c/strong> model to obtain top-$K$ candidate routes.  The \u003cstrong>speaker\u003c/strong> model then evaluate these candidate routes based on how well each route explains the instruction.  \u003cstrong>The score of each route is computed by combining the probabilities assigned by the follower and speaker models\u003c/strong>, and  the route with the highest score is selected:$$ \\argmax_{r \\in R(d)} P_{S}(d\\mid r)^{\\lambda}\\cdot  P_{F}(r\\mid d)^{1-\\lambda}$$\nwhere $P_{S}$ is the probability assigned by the speaker model, $P_{F}$ is the probability assigned by the instruction-follower model, $r$ is a route, $d$ is an instruction,  $R(d)$ denotes the set of candidate routes generated by the instruction-follower, and $\\lambda$  is a hyper-parameter in the range $[0, 1]$.  This inference process is referred to as \u003cmark>pragmatic inference\u003c/mark> in the paper."}]},{"id":"id_3ktq4f5sd","navTitle":"Creation","title":"Creation","blocks":[{"id":"id_gll2d7erf","type":"paragraph","content":"The third sub-challenge is \u003cstrong>Creation\u003c/strong>, which is defined as:"},{"id":"id_wei08mezq","type":"callout","content":"Simultaneously generating multiple modalities to increase information  content while maintaining coherence within and across modalities."},{"id":"id_hcnjlxdqr","type":"paragraph","content":"Creation is the hardest of the 3 sub-challenges, which is still an \u003cstrong>open challenge\u003c/strong>. "},{"id":"id_fk20f65hy","type":"paragraph","content":"Some initial attempts include  \u003cmark>factorized generation\u003c/mark>. \u003ca href=\"https://arxiv.org/pdf/1806.06176\" target=\"_blank\">Learning Factorized Multimodal Representations\u003c/a> introduces the \u003cmark>Multimodal Factorization Model (MFM) \u003c/mark>, which can be viewed as an autoencoding structure containing a collection of encoders and decoders, depending on the number of input modalities. MFM uses a \u003cmark>Bayesian network, or Directed Acyclic Graph (DAG),\u003c/mark> to model the underlying joint distribution over multimodal data. The model \u003cstrong>factorizes the multimodal representations\u003c/strong> into a \u003cmark>multimodal discriminative factor\u003c/mark> and \u003cmark>modality-specific generative factors\u003c/mark>. The \u003cstrong>multimodal discriminative factor is shared across all modalities\u003c/strong>  and captures joint multimodal features required for \u003cstrong>discriminative tasks\u003c/strong>, while  the \u003cstrong>modality-specific generative factors are unique for each modality\u003c/strong> and capture the information required for \u003cstrong>generating\u003c/strong> that modality. \u003cbr>\n\nLet $X_{1:M}$ denote the multimodal data from $M$ modalities and $Y$ denote the corresponding labels. The model  factorizes the \u003cmark>latent multimodal representation $Z = [Z_y, Z_{a\\{1:M\\}}]$\u003c/mark> into a \u003cstrong>multimodal discriminative factor $F_y$\u003c/strong> and \u003cstrong>modality-specific generative factors $F_{a\\{1:M\\}}$\u003c/strong>. In particular, \u003cmark>$Z_y$ generates $F_y$, which is then used to generate $Y$. Meanwhile, $Z_{a\\{1:M\\}}$ generates $F_{a\\{1:M\\}}$, and then both {$F_y, F_{ai}$} are used to generate $X_i$\u003c/mark>.\u003cbr>\n\n\nTo study the model, the paper combines two image datasets, \u003ca href=\"https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/37648.pdf\" target=\"_blank\">SVHN\u003c/a> and \u003ca href=\"https://ieeexplore.ieee.org/document/726791\" target=\"_blank\">MNIST\u003c/a>, into a synthetic \u003cstrong>two-modality\u003c/strong> dataset. Both datasets contain images representing  digits from 0 to 9 but have very different visual styles. By pairing images from these two datasets with the same digit label, each pair forms a two-modality sample  that can be fed into the model for training.\u003cbr>\n\nTo process a two-modality dataset, the model needs 3 encoders and 6 decoders. One encoder generates $Z_y$ given a pair of images ($X_1$, $X_2$) as input, while the other 2 encoders generate $Z_1$ and $Z_2$ given $X_1$ and  $X_2$, respectively . Among the decoders, one  generates $F_y$ given $Z_y$, and another generates $\\hat{Y}$ from $F_y$. Similarly, two decoders generate $F_1$ and $F_2$ given  $Z_1$ and $Z_2$, respectively. The remaining two decoders generate $\\hat{X}_1$ and $\\hat{X}_2$ from $(F_1,F_y)$ and $(F_2,F_y)$, respectively.\u003cbr>\n\nAfter training is completed, \u003cstrong>the model can be used for both image classification and image generation tasks\u003c/strong>."},{"id":"id_zr3ffn0mc","type":"data-grid","cards":[{"id":"id_9irm9jem6","type":"image","url":"images/post14-MFM.jpg"}]},{"id":"id_vjvf5vapx","type":"subsection","content":"Generation is Data-dependent"},{"id":"id_q3o0iph1h","type":"paragraph","content":"A generative model  is guided by the information available in the input data. In multimodal generation, the model learns the interactions and connections between these modalities and uses the representations extracted from the available data to generate the target modalities. As a result, the quality and content of the generated output depend heavily on the information provided by the input and how effectively the model captures the interconnections between the different modalities. Below are some of the image captioning datasets for different generation goals:"},{"id":"id_eag1p5xc9","type":"paragraph","content":"\u003ca href=\"https://aclanthology.org/Q14-1006.pdf\" target=\"_blank\">Flickr30k\u003c/a>: \u003cstrong>short and to-the-point captions\u003c/strong>. This dataset works well for images where the main objects are clearly visible in the foreground, particularly when the goal is to generate concise captions."},{"id":"id_nlsswzhe2","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1912.03098\" target=\"_blank\">Localized Narratives\u003c/a>: provides \u003cstrong>much richer and more detailed image descriptions\u003c/strong>. Annotators describe images while moving their mouse pointers over the regions they are describing, creating \u003cstrong>mouse traces that connect the narrative to specific image regions\u003c/strong>. This dataset is useful when the goal is to generate \u003cstrong>more detailed and descriptive narratives about an image\u003c/strong>."},{"id":"id_ylsrsc0r0","type":"data-grid","cards":[{"id":"id_wbb8bdsyx","type":"image","url":"images/post14-image_captioning_datasets.jpg"}]}]},{"id":"id_wvztu12m8","navTitle":"Generation & Autoregressive Models","title":"Generation & Autoregressive Models","blocks":[{"id":"id_imn0mz2by","type":"paragraph","content":"Most modern generation systems are built upon \u003cmark>autoregressive\u003c/mark> models, which \u003cstrong>factorize the probability\u003c/strong> of a full output as a product of \u003cstrong>next-step predictions conditioned on everything generated so far\u003c/strong>. They are trained to predict the output distribution at each time step, typically using softmax layers to convert the model's output logits into probabilities. Some examples of autoregressive models include:\n"},{"id":"id_gpnminh61","type":"list","items":["\u003ca href=\"https://arxiv.org/pdf/1601.06759\" target=\"_blank\">Pixel Recurrent Neural Networks (PixelRNN)\u003c/a> generates an image \u003cmark>pixel by pixel\u003c/mark> using an  \u003cstrong>autoregressive model\u003c/strong> composed of different types of LSTM layers to predict each pixel based on the pixels generated before it.","\u003ca href=\"https://arxiv.org/pdf/2005.14165\" target=\"_blank\">GPT-3\u003c/a> is a large \u003cstrong>autoregressive language model\u003c/strong> that generates  text \u003cmark>token by token\u003c/mark> using a multi-layer Transformer decoder to \u003cstrong>predict the next token\u003c/strong> in a sequence based on the previously generated tokens. \n","\u003ca href=\"https://arxiv.org/pdf/1609.03499\" target=\"_blank\">WaveNet\u003c/a> generates \u003cmark>raw audio waveforms sample by sample\u003c/mark> using an \u003cstrong>autoregressive model\u003c/strong> composed of different types of convolutional  layers to predict each audio sample based on the previously generated samples. "]},{"id":"id_tbz6ie68h","type":"subsection","content":"Conditioning Autoregressive Models"},{"id":"id_32wst6n57","type":"paragraph","content":"In multimodal settings, we can make use of \u003cstrong>conditional generation\u003c/strong> $p(x\\mid c)$, where $c$ can be data from another modality different from $x$. For example, $c$ can be an image that an autoregressive language model is conditioned on to generate an image caption. There are different ways to perform conditioning:"},{"id":"id_yj885dko9","type":"subsection","content":"Conditioning via Prefix Tuning"},{"id":"id_6e8vhbqw2","type":"paragraph","content":"\u003ca href=\"https://aclanthology.org/2021.acl-long.353.pdf\" target=\"_blank\">Prefix tuning\u003c/a> is  an \u003cstrong>efficient alternative to fine-tuning  large language model\u003c/strong> for different natural language generation tasks. It  \u003cmark>keeps the language model frozen\u003c/mark> and optimizes a sequence of \u003cmark>task-specific vectors, called a prefix\u003c/mark>,  which are \u003cmark>prepended to the key and value vectors generated from  the actual input prompt\u003c/mark> to adapt the  model to different language generation tasks. Unlike prompting, the prefix consists of \u003cstrong>learned continuous parameters\u003c/strong> that are trained entirely on the downstream task and do not correspond to any  real tokens. This allows the model to attend to the prefix as if it were a sequence of \u003cstrong> virtual tokens represented by learned key and value vectors\u003c/strong>."},{"id":"id_lbi9e7p0h","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2106.13884\" target=\"_blank\">Multimodal Few-Shot Learning with Frozen Language Models\u003c/a> introduced \u003cmark>Frozen\u003c/mark>, which extends the \u003cstrong>prefix-tuning\u003c/strong> idea to multimodal settings by \u003cmark>providing  visual information to a pre-trained large language model\u003c/mark>  through an image encoder. During training, the \u003cmark>language model is also kept frozen\u003c/mark>. An image-text pair is provided, with the image fed into the image encoder and the text fed into the  frozen language model. \u003cstrong>The image encoder is trained to convert the image into a sequence of continuous embeddings\u003c/strong>, which are fed along with the text embeddings  to the language model. The \u003cmark>image embeddings are treated as a visual prefix\u003c/mark>, representing a sequence of \u003cstrong>prefix image tokens\u003c/strong>. However, \u003cmark>unlike the original prefix tuning, the visual prefix is concatenated with the text embeddings along the token dimension\u003c/mark>. The paper shows that the model exhibits strong \u003cstrong>zero-shot performance\u003c/strong> on multimodal tasks that it was not explicitly trained for when provided with a visual prefix."},{"id":"id_1pi3bijp8","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2204.14198\" target=\"_blank\">Flamingo: a Visual Language Model for Few-Shot Learning\u003c/a> is  a \u003cstrong>visual language model\u003c/strong> that \u003cmark>bridges a \u003cstrong>frozen\u003c/strong> vision encoder and a \u003cstrong>frozen\u003c/strong> language model\u003c/mark> for \u003cstrong>few-shot learning\u003c/strong>. The model introduces two main components to connect the frozen models: the \u003cmark>Perceiver Resampler\u003c/mark> and  \u003cmark>gated cross-attention dense layers\u003c/mark>.  The \u003cstrong>Perceiver Resampler\u003c/strong> is a Transformer architecture that \u003cstrong>converts a \u003cmark>variable-length\u003c/mark> sequence of  visual feature vectors  into a \u003cmark>fixed\u003c/mark> number of visual tokens\u003c/strong>. To do this, the Perceiver Resampler learns a predefined number of latent vectors as queries and cross-attends to the keys and values obtained from the output visual feature vectors generated by the frozen vision encoder.  The \u003cstrong>gated cross-attention dense layers\u003c/strong> are interleaved between the existing layers inside the frozen language model to enable \u003cstrong>cross-attention between the language tokens and the visual tokens\u003c/strong>. During training, the vision encoder and the language model remain frozen, while the newly added components are trained on large-scale interleaved vision-text data."},{"id":"id_zzz6jnswg","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2209.15162\" target=\"_blank\">Linearly Mapping From Image To Text Space\u003c/a> introduced  \u003cmark>LiMBeR\u003c/mark> (Linearly Mapping Between Representation Spaces) an approach that \u003cmark>bridges a \u003cstrong>frozen\u003c/strong> image encoder and a \u003cstrong>frozen\u003c/strong> language model using a single linear projection layer\u003c/mark>. Unlike \u003cstrong>Flamingo\u003c/strong>, which uses the \u003cstrong>Transformer-based Perceiver Resampler\u003c/strong> to bridge the frozen models, \u003cstrong>LiMBeR adopts an extremely simple linear projection\u003c/strong> to connect them. The paper explores whether the representation spaces separately learned by vision and language models are similar enough that a simple linear transformation can transfer visual information into the language model. \u003cmark>The single linear projection layer is trained to map the visual feature vectors generated by the frozen image encoder into the input space of the frozen language model.\u003c/mark>  The projected visual features are treated as \u003cmark>soft prompts\u003c/mark>, vectors in the embedding space that do not correspond to any actual language tokens, and are fed into the language model to generate text. For example, if the token embedding dimension of the frozen language model is $e_{L}$, then the $(h,w,c)$ feature maps generated by a frozen image encoder are  flattened into $(h\\times w, c)$ visual feature vectors before linearly projected into $(h\\times w, e_{L})$ soft prompts. The LiMBeR models demonstrate \u003cstrong>competitive and sometimes even better performance\u003c/strong> than models that fine-tune either or both the image encoder and language model on \u003cstrong>image captioning and Visual Question Answering (VQA)\u003c/strong> tasks, suggesting that \u003cmark>fine-tuning the parameters of the image encoder and language model often provides little additional benefit\u003c/mark>.\n"},{"id":"id_dzzzbnt6w","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2304.10592\" target=\"_blank\">MINIGPT-4\u003c/a>  is a \u003cstrong>vision-language model\u003c/strong> that aligns a \u003cstrong>frozen vision encoder \u003c/strong>  and a \u003cstrong>frozen large  language model  (LLM) \u003c/strong> using a \u003cmark>single linear projection layer \u003c/mark>through \u003cstrong>two-stage\u003c/strong>  training procedure. The first training stage is for \u003cmark>alignment\u003c/mark> and the second training stage is for  \u003cmark>instruction tuning\u003c/mark>.\n\nThe  frozen vision encoder,  which  is  the same one used in \u003ca href=\"https://arxiv.org/pdf/2301.12597\" target=\"_blank\">BLIP-2\u003c/a>, consists of a \u003ca href=\"https://arxiv.org/pdf/2010.11929\" target=\"_blank\">\u003cstrong>ViT\u003c/strong>\u003c/a>  and \u003cmark>a  Transformer model  called Q-former\u003c/mark>.  The ViT  produces visual features for an image, and then the visual features are  fed into the Q-former to generate a \u003cstrong>fixed\u003c/strong> number of visual embeddings . \u003cbr>\n\nDuring the first training stage (alignment), the visual embeddings  generated by the \u003cstrong>frozen vision encoder\u003c/strong> are passed to the  \u003cstrong>learnable linear projection layer\u003c/strong>, whose output is then passed to the \u003cstrong>frozen LLM\u003c/strong> for  text generation. Therefore, the output of the linear projection layer can be viewed as a \u003cstrong>soft prompt\u003c/strong> containing visual information  for LLM.\u003cbr>\n\n\nIn the second training stage (instruction tuning).  MINIGPT-4 is \u003cstrong>finetuned\u003c/strong> on a curated image description dataset, with a \u003cstrong>predesigned prompt template\u003c/strong> as input,  so that it can generate more detailed image descriptions.\u003cstrong>\u003c/strong>"},{"id":"id_7cd97gii2","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2303.16199\" target=\"_blank\">LLaMA-Adapter \u003c/a> proposes an efficient method for \u003cmark>instruction tuning\u003c/mark> of \u003ca href=\"https://arxiv.org/pdf/2302.13971\" target=\"_blank\">LLaMA\u003c/a>, a large language model, by incorporating an \u003cmark>adapter\u003c/mark> to adapt the \u003cmark>pretrained LLaMA\u003c/mark> into an \u003cstrong>instruction-following model\u003c/strong>. When paired with  a \u003cmark> pretrained vision encoder\u003c/mark>, the adapter can  turn the pretrained LLaMA  into a multi-modal instruction-following model. \u003cmark>The pretrained LLaMA is kept frozen throughout the training of the adapter.\u003c/mark>\u003cbr>\n\n\nGiven  a N-layer  \u003cstrong>frozen\u003c/strong> LLaMA, \u003cmark>the adapter refers to a set of fixed-length  learnable adaptation prompts\u003c/mark> that are \u003cstrong>\u003cmark>prepended\u003c/mark>   to the token representations as input\u003c/strong> to each of the topmost $L$ layers, where $L\\leq N$.\u003cbr>\n\n\nLet $P_l\\in\\mathbb{R}^{K\\times C}$ for $l\\in\\{1,\\cdots,L\\}$ denotes the \u003cstrong>learnable\u003c/strong>   adaptation   prompts for  the $l$-th \u003cstrong>inserted\u003c/strong> layer, where $K$ is the prompt length, and $C$ is the feature dimension. Then, the input to each of the topmost $L$ transformer layers is $[P_l;\\,T_l]\\in\\mathbb{R}^{(K+M)\\times C}$, where $T_l\\in\\mathbb{R}^{M\\times C}$ denotes the  representations  of the $M$ word tokens  generated by the previous transformer  layer.\u003cbr>\n\n\nIn addition, a \u003cmark>zero-initialized attention\u003c/mark>  mechanism is used so that the adapter  (the    adaptation   prompts) can \u003cstrong>progressively\u003c/strong> inject the instructional knowledge into the \u003cstrong>frozen\u003c/strong> LLaMA.\n\nFor the $l$-th inserted layer, the mechanism uses a  \u003cmark>learnable gating factor $g_l$ initialized by zero\u003c/mark>  on the \u003cstrong>attention scores \u003c/strong>   of the K    adaptation   prompts $P_l$. Suppose the frozen LLaMA is generating the (M + 1)-th word, and let $t_l\\in\\mathbb{R}^{1\\times C}$ denote the representation of the (M+1)-th word  token  at the input of $l$-th inserted layer, then the zero-initialized attention mechanism  works as follows:\n$$\\begin{align*}\nQ_l &= \\text{Linear}_q(t_l) \\qquad;\\text{query}\\\\\nK_l &= \\text{Linear}_k([P_l;\\,T_l;\\,t_l])\\qquad;\\text{key}\\\\\nV_l &= \\text{Linear}_v([P_l;\\,T_l;\\,t_l])\\qquad;\\text{value}\\\\\nS_l &= \\frac{Q_lK_l^T}{\\sqrt{C}}=[S_l^K;\\,S_l^{M+1}]\\qquad;\\text{attention scores before softmax}\\\\\nS_l^g &= [\\text{softmax}(S_l^K)\\cdot \\text{tanh}(g_l);\\,\\text{softmax}(S_l^{M+1}) ]\\\\\nt_l^o&=\\text{Linear}(S_l^gV)\\qquad;\\text{output of }l\\text{-th  attention layer}\n\\end{align*}$$\nNotice that the softmax operations are applied \u003cstrong>independently\u003c/strong>  to the $S_l^K$ and $S_l^{M+1}$.\u003cbr>\n\nFor visual-language reasoning, let $I_p\\in\\mathbb{R^{1\\times C}}$ denote the image representation obtained by  applying a\u003cstrong> learnable projection network\u003c/strong>  to the features generated by a \u003cstrong>frozen vision encoder\u003c/strong>. Visual information can then be injected into the frozen LLaMA through the adapter by first repeating $I_p$ for $K$ times and then adding to the    adaptation   prompts \u003cstrong>element-wisely\u003c/strong>:\n$$P_l^v=P_l+\\text{Repeat}(I_p) \\in\\mathbb{R}^{K\\times C}$$\nwhere $P_l^v$ denotes the    adaptation   prompts incorporating the visual information encoded in $I_p$."},{"id":"id_ke6l3xwc8","type":"data-grid","cards":[{"id":"id_psqiufi4l","type":"image","url":"images/post14-prefix_tuning.jpg"},{"id":"id_v0b1pocy1","type":"image","url":"images/post14-Frozen.jpg"},{"id":"id_7i1ifr6k8","type":"image","url":"images/post14-Flamingo.jpg"},{"id":"id_uzzfbjg51","type":"image","url":"images/post14-limber.jpg"},{"id":"id_jgoop0vuf","type":"image","url":"images/post14-MiniGPT4.jpg"},{"id":"id_8990oqvh6","type":"image","url":"images/post14-llama_adapter.jpg"}]},{"id":"id_93wjktdos","type":"subsection","content":"Conditioning via Representation Tuning"},{"id":"id_zhshnnrxd","type":"paragraph","content":"In one of the previous posts,  \u003ca href=\"post9-multimodal_transformers_part1.html\" target=\"_blank\">Multimodal Transformers - Part 1\u003c/a>, we discussed how \u003ca href=\"https://arxiv.org/pdf/1908.05787\" target=\"_blank\"> MAG-BERT (MAG + BERT)\u003c/a> performs \u003cmark>modality-shifting  fusion\u003c/mark> through its proposed \u003cmark>Multimodal Adaptation Gate (MAG)\u003c/mark>, where different modalities are combined by treating one modality as primary and the others as secondary. For example, MAG can receive three modality inputs at a time: language (primary), visual (secondary), and acoustic (secondary), and  shifts the language representation based on signals from the secondary modalities. Let $Z_i$, $A_i$, and $V_i$ denote the $i$th language, acoustic, and visual input, respectively. By concatenating $Z_i$ with $A_i$ and $V_i$, respectively, two \u003cmark>gating vectors $g^a_i$ and $ g^v_i $\u003c/mark> can be derived as: $$\\begin{align*} g^a_i &= R(W_{ga}[Z_i;A_i] + b_a) \\\\  g^v_i &= R(W_{gv}[Z_i;V_i] + b_v)\\end{align*}$$ where $R(x)$ is a non-linear activation function, $W_{ga}$ and $W_{gv}$ are linear layer weights, and $b_a$ and $b_v$ are linear layer biases. Then, a \u003cmark>non-verbal displacement $H_i$\u003c/mark> is defined as: $$H_i = g^a_i \\otimes (W_aA_i) + g^v_i \\otimes (W_vV_i) + b_{H}$$\nwhere $W_a$ and $W_v$ are linear layer weights, $b_H$ is the bias, and \u003cstrong>$\\otimes$  represents elementwise multiplication\u003c/strong>.\u003cbr>\nFinally, \u003cmark>the nonverbal displacement $H_i$ is added to $Z_i$ to perform modality-shifting\u003c/mark>: $$\\begin{align*}\\tilde{Z_i} &= Z_i + \\alpha H_i\\\\ \\alpha &= \\min \\left( \\frac{\\|Z_i\\|_2}{\\|H_i\\|_2} \\beta, 1 \\right) \\end{align*}$$ where $\\beta$ is a hyperparameter, and $\\|\\cdot\\|_2$  denotes the $L_2$ norm function. The scaling factor $\\alpha$ can be viewed as controlling the effect of the non-verbal shift $H_i$ by limiting it to no greater than one.\u003cbr>\n\u003cmark>Modality-shifting\u003c/mark> can also be applied to \u003cmark>condition  an autoregressive model for generation tasks\u003c/mark>."},{"id":"id_ibjckqtdf","type":"data-grid","cards":[{"id":"id_c9qmdosa0","type":"image","url":"images/post9-MAGBERT_MAG.jpg"}]},{"id":"id_uuukejncr","type":"subsection","content":"Conditioning via Pseudo-Attention"},{"id":"id_cqfu7uzaw","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1908.06938\" target=\"_blank\">Encoder-Agnostic Adaptation for Conditional Language Generation\u003c/a> introduces \u003cmark>Pseudo self-attention\u003c/mark>, an approach that \u003cmark>\u003cstrong>adapts (fine-tunes)\u003c/strong> a pretrained autoregressive language model \u003c/mark>to generate text conditioned on \u003cmark>arbitrary external encoder representations\u003c/mark>. Instead of adding a separate cross-attention layer, the method \u003cstrong>prepends the keys and values obtained from the encoder's output\u003c/strong>  directly to the actual keys and values computed by the pretrained language model's self-attention layers.  The decoder's queries can therefore attend to both the \u003cstrong>pseudo history provided by the external encoder\u003c/strong> and the \u003cstrong>previously generated tokens\u003c/strong>. Given supervised data for a downstream task, this approach trains a \u003cmark>task-specific encoder\u003c/mark> to represent  the conditioning inputs as continuous vectors, along with linear layers that project these vectors into keys and values, while \u003cstrong>fine-tuning the pretrained language model \u003c/strong> to make use of the pseudo history for generation.\n\n"},{"id":"id_x1ayg2lwp","type":"data-grid","cards":[{"id":"id_1ekvl5jb0","type":"image","url":"images/post14-pseudo_self_attn.jpg"}]},{"id":"id_yn6mdoifs","type":"subsection","content":"Conditioning via Bayes’ Rule"},{"id":"id_81skmd900","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2104.05218\" target=\"_blank\">FUDGE: Controlled Text Generation With Future Discriminators\u003c/a> \u003cmark>keeps the pretrained language model \u003cstrong>frozen\u003c/strong>\u003c/mark> and trains a \u003cmark>Future Discriminator (attribute predictor)\u003c/mark> to predict whether the eventual sequence will satisfy the desired attribute (e.g., formality) given a partial sequence generated by the pretrained language model. At each generation step $i$, \u003cmark>FUDGE (FUture Discriminators for GEneration)\u003c/mark> multiplies the pretrained language model's vocabulary probability for a candidate token $x_i$, $P(x_{i}\\mid x_{1:i-1})$ by the \u003cmark>future discriminator's prediction probability,  $P(a\\mid x_{1:i})$\u003c/mark>, for the desired attribute $a$, and then \u003cstrong>renormalizes\u003c/strong> the result to sample the next token.  FUDGE effectively applies \u003cmark>Bayes' Rule\u003c/mark> to model the \u003cstrong>conditional probability of token $x_i$ based on the attribute $a$ and the previous tokens $x_1,\\dots, x_{i-1}$\u003c/strong> as follows: $$\\begin{align*}P(x_{i}\\mid x_{1:i-1}, a) &= \\frac{P(a\\mid x_{1:i-1},x_{i})P(x_i\\mid x_{1:i-1})}{P(a\\mid x_{1:i-1})}  \\\\  &= \\frac{P(a\\mid x_{1:i-1},x_{i})P(x_i\\mid x_{1:i-1})}{\\sum_{x'\\in V}P(a\\mid x_{1:i-1},x')P(x'\\mid x_{1:i-1})}\\end{align*}$$\nwhere  $V$ represents the entire vocabulary set. The term $P(a|x_{1:i-1}, x_i)$ can be modeled by a \u003cmark>lightweight LSTM-based binary classifier\u003c/mark> that predicts the probability of the attribute $a$, given the sequence $x_{1:i}$.\u003cbr>\nAs a result, tokens that are favored by both the language model and the future discriminator receive higher probabilities. Because the generator itself remains unchanged, \u003cstrong>FUDGE can add new attributes to an existing language model  for conditional generation without fine-tuning it\u003c/strong> and can also combine multiple attribute predictors."},{"id":"id_ezxwi35mp","type":"data-grid","cards":[{"id":"id_2o93cljkc","type":"image","url":"images/post14-FUDGE.jpg"}]},{"id":"id_v6qynq7no","type":"subsection","content":"Conditioning via Gradient Tuning"},{"id":"id_boh3cca1q","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1912.02164\" target=\"_blank\">Plug and Play Language Models (PPLM)\u003c/a>  also  \u003cmark> keeps the pretrained language model (LM) \u003cstrong>frozen\u003c/strong>\u003c/mark> and uses \u003cmark>gradients from an attribute model (classifier)\u003c/mark> to perform conditional text generation.  At time step $t$, the generation process of an unconditional language model $LM$ for the next token $x_{t+1}$ given token $x_{t}$  can be written as:$$\\begin{align*}o_{t+1} &= LM(x_{t}, H_{t-1}) \\\\ x_{t+1}  &\\sim  \\text{Softmax}(Wo_{t+1}) \\end{align*}$$\n\nwhere $o_{t+1}$ represents the output representation, \u003cstrong>$H_{t-1} = [(K_0, V_0), \\dots, (K_{t-1}, V_{t-1})]$ represents the hidden activations of the pretrained language model\u003c/strong>  while $(K_i, V_i)$ corresponds to the keys and values from all the attention layers at time-step $i$, and $W$ is a linear layer that projects $o_{t+1}$ to the vocabulary size.\u003cbr>\n\nAn attribute model $P(a\\mid x_{0:t})$ is a classifier that predicts whether the given sequence of tokens $x_0, \\dots, x_t$ satisfies the attribute $a$ (e.g. formality). \u003cstrong>PPLM rewrites the attribute model\u003c/strong>  $p(a\\mid x_{0:t})$ as  $p(a\\mid H_{t-1}, x_t)$ and \u003cstrong>performs attribute prediction directly from the output representations of the pretrained language model\u003c/strong>, which allows \u003cmark>attribute model \u003c/mark>to be as simple as a \u003cmark>single linear-layer classifier\u003c/mark>. Let $\\Delta H_{t-1}$ be the update to $H_{t-1}$.\n\n\u003cmark>Initializing $\\Delta H_{t-1}$  to zero\u003c/mark>, PPLM updates $\\Delta H_{t-1}$ based on the gradients from the attribute model: $$\\Delta H_{t-1} \\leftarrow \\Delta H_{t-1} + \\alpha \\frac{\\nabla_{\\Delta H_{t-1}} \\log p(a\\mid H_{t-1} + \\Delta H_{t-1}, x_t)}{\\|\\nabla_{\\Delta H_{t-1}} \\log p(a\\mid H_{t-1} + \\Delta H_{t-1}, x_t)\\|^\\gamma_2}$$ where $\\alpha$ is the step size, and $\\gamma$ is the scaling coefficient for the normalization term.\u003cbr>\n\nThen, PPLM shifts the distribution of the generated text to make it more likely to possess the desired attribute $a$ by \u003cstrong>updating the hidden activations\u003c/strong> as follows: $$\\begin{align*} \\tilde{H}_{t-1} &= H_{t-1} +  \\Delta H_{t-1} \\\\ \\tilde{o}_{t+1} &= LM(x_{t}, \\tilde{H}_{t-1})  \\end{align*}$$ \n\nPractically, at each generation step, PPLM \u003cstrong>performs a forward pass\u003c/strong> to obtain the \u003cstrong>pretrained language model's hidden activations\u003c/strong> (that is, the past keys and values from all the attention layers up to current time step) and the \u003cstrong>log-likelihood of the attribute model\u003c/strong>. It then \u003cmark>uses the attribute model's gradients to push the LM's hidden activations in the direction that increases the log-likelihood of the desired attribute\u003c/mark>. The updated hidden activations are then passed through the language model again to obtain an updated output representation. After projecting the updated output representation to the vocabulary size, the updated distribution is obtained, from which the model samples the next token.\u003cbr>\n\nPPLM performs conditional language generation\u003cmark>without fine-tuning the pretrained language model  by updating its hidden activations at generation time\u003c/mark>, while using a separately trained attribute model to guide the generation."},{"id":"id_pwb9sm8wl","type":"data-grid","cards":[{"id":"id_q8jmpjwoh","type":"image","url":"images/post14-PPLM.jpg"}]}]},{"id":"id_wf4i1l1x4","navTitle":"Open Challenges","title":"Open Challenges: Model Evaluation & Ethical Concerns","blocks":[{"id":"id_iwu7e21lk","type":"paragraph","content":"Several problems in this field remain genuinely unresolved. Generation research has concentrated \u003cstrong>heavily on text paired with images or video\u003c/strong>, leaving other modality combinations comparatively unexplored. \u003cstrong>True creation\u003c/strong>, generating multiple modalities with both cross-modal coherence and within-modality consistency , is still an open problem rather than a solved one. \u003cstrong>Reliable human and automatic evaluation\u003c/strong> methods for generated multimodal content, as well as the \u003cstrong>ethical risks \u003c/strong> these models carry, also remain important open challenges. "}]}],"takeaways":[{"id":"id_rpeotp7s0","title":"Generation lives on a spectrum ","content":"Different types of works in generation can be categorized by considering two dimensions: \u003cstrong>Information Content\u003c/strong>, how much information changes between the input and output (summarization, translation, creation) ,  and  \u003cstrong>Generative Process\u003c/strong>, how the system produces its output (exemplar-based retrieval vs. true generation)."},{"id":"id_4jqhiuyg7","title":"Three sub-challenges in generation","content":"\u003cstrong>Summarization (information reduction)\u003c/strong>: taking multimodal input and produces a concise output that keeps only what matters most; \u003cstrong>Translation (information maintenance)\u003c/strong>: translating from one modality to another and keeping information content while being consistent with cross-modal interactions; \u003cstrong>Creation (information expansion)\u003c/strong>: simultaneously generating multiple modalities to increase information  content while maintaining coherence within and across modalities."},{"id":"id_wu6wtjeeb","title":"Conditional Autoregressive Generation","content":"Most modern generation systems are built upon autoregressive models. In multimodal settings, conditional generation models can  be used to perform generation while conditioning on different modalities. Different conditioning approaches include \u003cstrong>prefix tuning, representation tuning, pseudo-attention, Bayes' Rule , and gradient tuning\u003c/strong>."},{"id":"id_vomgkh3sk","title":"Open challenges in generation","content":"Fully coherent multimodal creation, reliable evaluation of generated content, and effective mitigation of bias and privacy risks remain open challenges. Even though individual generation techniques are getting better, these broader challenges still have not been fully solved."}],"links":{"prev":{"title":"Multimodal Reasoning - Part 2","url":"post13-multimodal_reasoning_part2.html"},"next":{"title":"Multimodal Generation - Part 2 (VAE & Diffusion)","url":"post15-multimodal_generation_part2.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

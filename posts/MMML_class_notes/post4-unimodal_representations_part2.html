@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Unimodal Representation - Part 2 (Language) | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_go1tbg1r8" onclick="const el=document.getElementById('id_go1tbg1r8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_9422oz0iq" onclick="const el=document.getElementById('id_9422oz0iq'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Word Representations</a><a href="#id_wpefumhlp" onclick="const el=document.getElementById('id_wpefumhlp'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Recurrent Neural Networks</a><a href="#id_lsbyzvtot" onclick="const el=document.getElementById('id_lsbyzvtot'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Syntax &amp; Language Structure</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Unimodal Representation - Part 2 (Language)</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/CfSX2dFinUI?si=wsJQKdmENfCfugfL" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_go1tbg1r8">
+<h2>Overview</h2>
+<div id="id_ijrevoaq3">
+<p>This post is a continuation of <a href="post3-unimodal_representations_part1.html" target="_blank">Unimodal Representation – Part 1</a>. While the previous post introduced common image representation techniques, this post explores word representation for language and then the evolution of language representation and language models.
+</p>
+</div>
+<div id="id_0oqlk7jph">
+<p> Specifically, how individual words in a corpus are represented via the <mark>Skip-gram</mark> algorithm, how sequences of words are modeled with <mark>Recurrent Neural Networks (RNNs)</mark>, and how the underlying <strong>syntax and language structure</strong> of a sentence are encoded. </p>
+</div>
+</section>
+<section id="id_9422oz0iq">
+<h2>Word Representations</h2>
+<div id="id_e2a1pp7ee">
+<p>The simplest way to represent a word is a <mark>one-hot encoding</mark>: a vector with a single $1$ at  the word's  index in dictionary and zeros everywhere else. This is easy to construct but carries no information about the word's meaning at all.</p>
+</div>
+<div id="id_scapx22j8">
+<p> The <mark>distributional hypothesis</mark> offers a way to pass this limitation: it assumes a word's meaning can be approximated by the words surrounding it, so that words used in similar contexts will have similar meanings and be close in representation space too.</p>
+</div>
+<div id="id_wqztvd928">
+<h3>Co-occurrence Matrix</h3>
+</div>
+<div id="id_qlih5f850">
+<p>By building a <strong>co-occurrence matrix</strong>, where each row records how often that word appears with other words in the corpus, each row can then be treated as the coordinates of that word in a high-dimensional space, turning similarity into a geometric question.
+Vectors that are <strong>"close"</strong>, measured either by Euclidean distance (after normalizing them to unit length) or by the angle between them, correspond to similar words. </p>
+</div>
+<div id="id_7t6yjfl1j">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-cooccurrence_matrix.jpg')"><img src="images/post4-cooccurrence_matrix.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_uondfisjq">
+<h3>Skip-gram Model</h3>
+</div>
+<div id="id_hui5jhpm9">
+<p>It's one of the two model architectures used in <a href="https://code.google.com/archive/p/word2vec/" target="_blank">word2vec</a> tool.<br>
+Instead of counting co-occurrences for words in the corpus directly, the <a href="https://arxiv.org/pdf/1301.3781" target="_blank">skip-gram model</a> <strong>trains a small network (linear-linear-softmax) that, given a target word, predicts the words surrounding it</strong> . This turns a sparse, high-dimensional one-hot vector into a compact, dense vector that actually reflects similarity. Two similar words like "walking" and "running," which share nothing when encoded as one-hot vectors, end up close together when encoded via word2vec.<br>
+This works because, while the model is learning word representations, it is also constructing a vector space where words are positioned according to their relationships. Both <strong>syntactic and semantic information</strong> are encoded in this space, allowing us to perform vector arithmetic on the learned representations.<br>
+However, they also encode <strong>gender-biases</strong> in the training data, such as gender stereotypes tied to specific occupations. For example: <br>
+<code>representation(programmer) - representation(man) + representation(woman)</code> is close to <code>representation(homemaker)</code> in the learned vector space.
+</p>
+</div>
+<div id="id_98j6hf5fm">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-skip_gram_model.jpg')"><img src="images/post4-skip_gram_model.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_fz3o1wysl">
+<p>After training is complete, we can use $W_1$ (shown in the figure above) to obtain word representations. </p>
+</div>
+</section>
+<section id="id_wpefumhlp">
+<h2>Recurrent Neural Networks (RNN)</h2>
+<div id="id_a96x9q76a">
+<p>Recurrent Neural Networks (RNNs) are designed to process <mark>sequential data</mark>, where the order of words is crucial for the tasks. RNNs maintain a <strong>hidden state</strong> that updates at every time step as it processes one word after another, letting information from earlier words influence how later words are interpreted.<br>
+This structure supports several kinds of predictions: a label at every position (such as part-of-speech tags or per-word sentiment), a single label for the whole sequence, or a prediction of the next word at each position.</p>
+</div>
+<div id="id_n4xgypl1d">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-rnn.jpg')"><img src="images/post4-rnn.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_jsflpawqr">
+<h3>Sequence Representation</h3>
+</div>
+<div id="id_xmar0cc1o">
+<p>The last hidden state of an RNN captures the accumulated context of the entire sequence and can be used as the representation for the input sequence.</p>
+</div>
+<div id="id_9wgdsb4sl">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-rnn_sequence_representation.jpg')"><img src="images/post4-rnn_sequence_representation.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_o6qgbp7cj">
+<h3>Bidirectional RNN</h3>
+</div>
+<div id="id_vntf35o02">
+<p>To capture contextual information from both sides of a sequence, <mark>Bidirectional RNN</mark> architecture can be utilized. This approach processes the input sequence in both forward and backward directions to construct combined sequence representations.</p>
+</div>
+<div id="id_y8d091fcj">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-bidirectional_rnn.jpg')"><img src="images/post4-bidirectional_rnn.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_lsbyzvtot">
+<h2>Syntax & Language Structure</h2>
+<div id="id_te11o5z93">
+<p>Moving beyond isolated words requires modeling the  <strong>hierarchical</strong> structure of full sentences.</p>
+</div>
+<div id="id_stdgto2l7">
+<h3>Phrase-Structure Grammar</h3>
+</div>
+<div id="id_cvgrjivlj">
+<p>By parsing a sentence based on grammar, the sentence can be modeled as a hierarchical tree, grouping words into progressively larger structural constituents.</p>
+</div>
+<div id="id_y725a6c1y">
+<ul>
+<li>The adjective "<em>yellow</em>" and noun "<em>squash</em>"  are combined to create a <strong>noun phrase</strong>.</li>
+<li>The verb "<em>ate</em>" and the noun phrase "<em>yellow squash</em>" are combined to create a larger <strong>verb phrase</strong>.</li>
+<li>Finally, the noun "<em>Alice</em>" and the verb phrase "<em>ate yellow squash</em>" are combined to create a <strong>complete sentence</strong>.</li>
+</ul>
+</div>
+<div id="id_onjp2z9ur">
+<h3>Dependency Grammar</h3>
+</div>
+<div id="id_ftl3w3aym">
+<p>Instead of grouping phrases, this method maps direct, functional relationships between individual words. For example:</p>
+</div>
+<div id="id_zowvjb1f1">
+<ul>
+<li>"<em>Alice</em>" is the <strong>subject</strong> of the action "<em>ate</em>"</li>
+<li>"<em>squash</em>" is the <strong>object</strong> of the action "<em>ate</em>"</li>
+</ul>
+</div>
+<div id="id_x9wyds3l1">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-language_structure_parsing.jpg')"><img src="images/post4-language_structure_parsing.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_4obu2bjxo">
+<h3>Challenges of Structural Ambiguity</h3>
+</div>
+<div id="id_dvzzlmdql">
+<p>However, human language inherently contains structural ambiguity where individual words can hold ambiguous, multiple syntactic roles depending on the context. Take, for instance, the sentence:<br><br>
+
+"<em>Salesmen sold the dog biscuits.</em>"<br><br>
+
+A flat reading leaves room for two completely different interpretations:</p>
+</div>
+<div id="id_ry91rsb1v">
+<ul>
+<li><strong>Interpretation A (Compound Noun Phrase): </strong>The words "<em>dog</em>" and "<em>biscuits</em>" are joined as a single noun phrase. Here, "<em>dog</em>" acts as a modifier for "<em>biscuits</em>," meaning "<em>The dog biscuits were sold by the salesmen</em>".</li>
+<li><strong>Interpretation B (Separated Nouns):</strong> "<em>The dog</em>" and "<em>biscuits</em>" are treated as two entirely separate grammatical entities. In a dependency map, the verb "<em>sold</em>" points to "<em>dog</em>" as the recipient and "<em>biscuits</em>" as the object, meaning "<em>Salesmen sold biscuits to the dog</em>".</li>
+</ul>
+</div>
+<div id="id_ba7q8qd1c">
+<h3>Tree-based RNNs</h3>
+</div>
+<div id="id_oqxbwakv1">
+<p><strong>Tree-based RNNs</strong> can be employed to look beyond flat sequences of text, modeling the complex hierarchical structures of languages, which helps grasp the truly intended meaning.</p>
+</div>
+<div id="id_gv59zw3cn">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post4-tree_based_rnn.jpg')"><img src="images/post4-tree_based_rnn.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Distributional Hypothesis for Word Representation</div><p style="margin-bottom:0;">With distributional hypothesis, word representation can be transitioned from massive, sparse one-hot vectors to dense continuous vector spaces.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">RNNs for Sequence Modeling</div><p style="margin-bottom:0;">Recurrent Neural Networks (RNNs) process sequential data by maintaining a hidden state at each timestep, which acts as a built-in memory to retain information from previous inputs in sequential data.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Hierarchical Structure of Languages & Tree-based RNNs</div><p style="margin-bottom:0;">Tree-based RNNs effectively capture the inherent hierarchical structure of natural language by processing tree-structured representations rather than treating sentences as flat sequences of words.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post3-unimodal_representations_part1.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Unimodal Representation - Part 1 (CNNs)</span>
+                    </div>
+                </a>
+<a href="post5-multimodal_representation_fusion.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Representation Fusion</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Unimodal Representation - Part 2 (Language)","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_q0ripxvz6","text":"Lecture Video","url":"https://youtu.be/CfSX2dFinUI?si=wsJQKdmENfCfugfL","icon":"paper"},{"id":"id_63bawfya1","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_3l9q8lpon","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_go1tbg1r8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_ijrevoaq3","type":"paragraph","content":"This post is a continuation of \u003ca href=\"post3-unimodal_representations_part1.html\" target=\"_blank\">Unimodal Representation – Part 1\u003c/a>. While the previous post introduced common image representation techniques, this post explores word representation for language and then the evolution of language representation and language models.\n"},{"id":"id_0oqlk7jph","type":"paragraph","content":" Specifically, how individual words in a corpus are represented via the \u003cmark>Skip-gram\u003c/mark> algorithm, how sequences of words are modeled with \u003cmark>Recurrent Neural Networks (RNNs)\u003c/mark>, and how the underlying \u003cstrong>syntax and language structure\u003c/strong> of a sentence are encoded. "}]},{"id":"id_9422oz0iq","navTitle":"Word Representations","title":"Word Representations","blocks":[{"id":"id_e2a1pp7ee","type":"paragraph","content":"The simplest way to represent a word is a \u003cmark>one-hot encoding\u003c/mark>: a vector with a single $1$ at  the word's  index in dictionary and zeros everywhere else. This is easy to construct but carries no information about the word's meaning at all."},{"id":"id_scapx22j8","type":"paragraph","content":" The \u003cmark>distributional hypothesis\u003c/mark> offers a way to pass this limitation: it assumes a word's meaning can be approximated by the words surrounding it, so that words used in similar contexts will have similar meanings and be close in representation space too."},{"id":"id_wqztvd928","type":"subsection","content":"Co-occurrence Matrix"},{"id":"id_qlih5f850","type":"paragraph","content":"By building a \u003cstrong>co-occurrence matrix\u003c/strong>, where each row records how often that word appears with other words in the corpus, each row can then be treated as the coordinates of that word in a high-dimensional space, turning similarity into a geometric question.\nVectors that are \u003cstrong>\"close\"\u003c/strong>, measured either by Euclidean distance (after normalizing them to unit length) or by the angle between them, correspond to similar words. "},{"id":"id_7t6yjfl1j","type":"data-grid","cards":[{"id":"id_7slulx33w","type":"image","url":"images/post4-cooccurrence_matrix.jpg"}]},{"id":"id_uondfisjq","type":"subsection","content":"Skip-gram Model"},{"id":"id_hui5jhpm9","type":"paragraph","content":"It's one of the two model architectures used in \u003ca href=\"https://code.google.com/archive/p/word2vec/\" target=\"_blank\">word2vec\u003c/a> tool.\u003cbr>\nInstead of counting co-occurrences for words in the corpus directly, the \u003ca href=\"https://arxiv.org/pdf/1301.3781\" target=\"_blank\">skip-gram model\u003c/a> \u003cstrong>trains a small network (linear-linear-softmax) that, given a target word, predicts the words surrounding it\u003c/strong> . This turns a sparse, high-dimensional one-hot vector into a compact, dense vector that actually reflects similarity. Two similar words like \"walking\" and \"running,\" which share nothing when encoded as one-hot vectors, end up close together when encoded via word2vec.\u003cbr>\nThis works because, while the model is learning word representations, it is also constructing a vector space where words are positioned according to their relationships. Both \u003cstrong>syntactic and semantic information\u003c/strong> are encoded in this space, allowing us to perform vector arithmetic on the learned representations.\u003cbr>\nHowever, they also encode \u003cstrong>gender-biases\u003c/strong> in the training data, such as gender stereotypes tied to specific occupations. For example: \u003cbr>\n\u003ccode>representation(programmer) - representation(man) + representation(woman)\u003c/code> is close to \u003ccode>representation(homemaker)\u003c/code> in the learned vector space.\n"},{"id":"id_98j6hf5fm","type":"data-grid","cards":[{"id":"id_hm1en2hqq","type":"image","url":"images/post4-skip_gram_model.jpg"}]},{"id":"id_fz3o1wysl","type":"paragraph","content":"After training is complete, we can use $W_1$ (shown in the figure above) to obtain word representations. "}]},{"id":"id_wpefumhlp","navTitle":"Recurrent Neural Networks","title":"Recurrent Neural Networks (RNN)","blocks":[{"id":"id_a96x9q76a","type":"paragraph","content":"Recurrent Neural Networks (RNNs) are designed to process \u003cmark>sequential data\u003c/mark>, where the order of words is crucial for the tasks. RNNs maintain a \u003cstrong>hidden state\u003c/strong> that updates at every time step as it processes one word after another, letting information from earlier words influence how later words are interpreted.\u003cbr>\nThis structure supports several kinds of predictions: a label at every position (such as part-of-speech tags or per-word sentiment), a single label for the whole sequence, or a prediction of the next word at each position."},{"id":"id_n4xgypl1d","type":"data-grid","cards":[{"id":"id_dpxw7s7q3","type":"image","url":"images/post4-rnn.jpg"}]},{"id":"id_jsflpawqr","type":"subsection","content":"Sequence Representation"},{"id":"id_xmar0cc1o","type":"paragraph","content":"The last hidden state of an RNN captures the accumulated context of the entire sequence and can be used as the representation for the input sequence."},{"id":"id_9wgdsb4sl","type":"data-grid","cards":[{"id":"id_kkx03fwdo","type":"image","url":"images/post4-rnn_sequence_representation.jpg"}]},{"id":"id_o6qgbp7cj","type":"subsection","content":"Bidirectional RNN"},{"id":"id_vntf35o02","type":"paragraph","content":"To capture contextual information from both sides of a sequence, \u003cmark>Bidirectional RNN\u003c/mark> architecture can be utilized. This approach processes the input sequence in both forward and backward directions to construct combined sequence representations."},{"id":"id_y8d091fcj","type":"data-grid","cards":[{"id":"id_ahnhpup6n","type":"image","url":"images/post4-bidirectional_rnn.jpg"}]}]},{"id":"id_lsbyzvtot","navTitle":"Syntax & Language Structure","title":"Syntax & Language Structure","blocks":[{"id":"id_te11o5z93","type":"paragraph","content":"Moving beyond isolated words requires modeling the  \u003cstrong>hierarchical\u003c/strong> structure of full sentences."},{"id":"id_stdgto2l7","type":"subsection","content":"Phrase-Structure Grammar"},{"id":"id_cvgrjivlj","type":"paragraph","content":"By parsing a sentence based on grammar, the sentence can be modeled as a hierarchical tree, grouping words into progressively larger structural constituents."},{"id":"id_y725a6c1y","type":"list","items":["The adjective \"\u003cem>yellow\u003c/em>\" and noun \"\u003cem>squash\u003c/em>\"  are combined to create a \u003cstrong>noun phrase\u003c/strong>.","The verb \"\u003cem>ate\u003c/em>\" and the noun phrase \"\u003cem>yellow squash\u003c/em>\" are combined to create a larger \u003cstrong>verb phrase\u003c/strong>.","Finally, the noun \"\u003cem>Alice\u003c/em>\" and the verb phrase \"\u003cem>ate yellow squash\u003c/em>\" are combined to create a \u003cstrong>complete sentence\u003c/strong>."]},{"id":"id_onjp2z9ur","type":"subsection","content":"Dependency Grammar"},{"id":"id_ftl3w3aym","type":"paragraph","content":"Instead of grouping phrases, this method maps direct, functional relationships between individual words. For example:"},{"id":"id_zowvjb1f1","type":"list","items":["\"\u003cem>Alice\u003c/em>\" is the \u003cstrong>subject\u003c/strong> of the action \"\u003cem>ate\u003c/em>\"","\"\u003cem>squash\u003c/em>\" is the \u003cstrong>object\u003c/strong> of the action \"\u003cem>ate\u003c/em>\""]},{"id":"id_x9wyds3l1","type":"data-grid","cards":[{"id":"id_xzmg9kyls","type":"image","url":"images/post4-language_structure_parsing.jpg"}]},{"id":"id_4obu2bjxo","type":"subsection","content":"Challenges of Structural Ambiguity"},{"id":"id_dvzzlmdql","type":"paragraph","content":"However, human language inherently contains structural ambiguity where individual words can hold ambiguous, multiple syntactic roles depending on the context. Take, for instance, the sentence:\u003cbr>\u003cbr>\n\n\"\u003cem>Salesmen sold the dog biscuits.\u003c/em>\"\u003cbr>\u003cbr>\n\nA flat reading leaves room for two completely different interpretations:"},{"id":"id_ry91rsb1v","type":"list","items":["\u003cstrong>Interpretation A (Compound Noun Phrase): \u003c/strong>The words \"\u003cem>dog\u003c/em>\" and \"\u003cem>biscuits\u003c/em>\" are joined as a single noun phrase. Here, \"\u003cem>dog\u003c/em>\" acts as a modifier for \"\u003cem>biscuits\u003c/em>,\" meaning \"\u003cem>The dog biscuits were sold by the salesmen\u003c/em>\".","\u003cstrong>Interpretation B (Separated Nouns):\u003c/strong> \"\u003cem>The dog\u003c/em>\" and \"\u003cem>biscuits\u003c/em>\" are treated as two entirely separate grammatical entities. In a dependency map, the verb \"\u003cem>sold\u003c/em>\" points to \"\u003cem>dog\u003c/em>\" as the recipient and \"\u003cem>biscuits\u003c/em>\" as the object, meaning \"\u003cem>Salesmen sold biscuits to the dog\u003c/em>\"."]},{"id":"id_ba7q8qd1c","type":"subsection","content":"Tree-based RNNs"},{"id":"id_oqxbwakv1","type":"paragraph","content":"\u003cstrong>Tree-based RNNs\u003c/strong> can be employed to look beyond flat sequences of text, modeling the complex hierarchical structures of languages, which helps grasp the truly intended meaning."},{"id":"id_gv59zw3cn","type":"data-grid","cards":[{"id":"id_5rzok8e1c","type":"image","url":"images/post4-tree_based_rnn.jpg"}]}]}],"takeaways":[{"id":"id_w3ec19mjf","title":"Distributional Hypothesis for Word Representation","content":"With distributional hypothesis, word representation can be transitioned from massive, sparse one-hot vectors to dense continuous vector spaces."},{"id":"id_j9vwsowew","title":"RNNs for Sequence Modeling","content":"Recurrent Neural Networks (RNNs) process sequential data by maintaining a hidden state at each timestep, which acts as a built-in memory to retain information from previous inputs in sequential data."},{"id":"id_vsvxe88ie","title":"Hierarchical Structure of Languages & Tree-based RNNs","content":"Tree-based RNNs effectively capture the inherent hierarchical structure of natural language by processing tree-structured representations rather than treating sentences as flat sequences of words."}],"links":{"prev":{"title":"Unimodal Representation - Part 1 (CNNs)","url":"post3-unimodal_representations_part1.html"},"next":{"title":"Multimodal Representation Fusion","url":"post5-multimodal_representation_fusion.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

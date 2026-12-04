@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Transformer - Part 2 | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_uiq95sszb" onclick="const el=document.getElementById('id_uiq95sszb'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">From Convolutions to Self-Attention</a><a href="#id_yc9cx97gy" onclick="const el=document.getElementById('id_yc9cx97gy'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Vision Transformer (ViT)</a><a href="#id_j6hdamcat" onclick="const el=document.getElementById('id_j6hdamcat'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Masked Autoencoders (MAE)</a><a href="#id_z7ikm6way" onclick="const el=document.getElementById('id_z7ikm6way'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Vision-Language Transformers</a><a href="#id_z7d9w9pwk" onclick="const el=document.getElementById('id_z7d9w9pwk'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Video Transformers</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Transformer - Part 2</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/6S7w-9jT0h8?si=CaR4kTMJGmIB903L" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_p6fgxoqkc">
+<p>Transformers were originally built for language, but their self-attention mechanism generalizes well beyond text. The multimodal Transformers discussed in the <a href="post9-multimodal_transformers_part1.html" target="_blank">previous post</a> remains its Transformer architecture when processing multimodal data, such as texts and images, where image region representations are typically generated through the following methods: 
+</p>
+</div>
+<div id="id_u13cjkex9">
+<ul>
+<li>Extracting visual features (<strong>pooled ROI features</strong>) for detected objects from a pre-trained <strong>region-based object detection network</strong> such as <a href="https://arxiv.org/pdf/1506.01497" target="_blank">Faster R-CNN</a>.</li>
+<li>Employing <a href="https://imotions.com/blog/learning/product-guides/facial-expression-analysis-in-imotions/?srsltid=AfmBOopsTuGvJfKkycykm1oZLsv9l-anbmjGUxrJDtNaG2AU-C-1dGgu#1-what-is-facial-expression-analysis-in-i-motions" target="_blank">The Facet library from iMotions</a> to extract visual<br>features.</li>
+</ul>
+</div>
+<div id="id_2u820rmll">
+<p>This post walks through how the Transformer Encoder has been adapted to <mark>process images directly</mark>.
+It starts with the <a href="https://arxiv.org/abs/2010.11929" target="_blank">Vision Transformers (ViT)</a>, the breakthrough model that treats an image as a sequence of patches and learns visual representations through a Transformer encoder with minimal modifications. It then extends to <strong>Vision-Language Transformers</strong> such as <a href="https://arxiv.org/pdf/2102.03334" target="_blank">ViLT</a>, <a href="https://arxiv.org/pdf/2107.07651" target="_blank">ALBEF</a>, and <a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2022/05/VLC.pdf" target="_blank">VLC</a>, which use ViT to encode images into visual tokens and fuse them with word tokens within a shared Transformer architecture. Finally, it covers <strong>Video Transformers</strong> such as <a href="https://arxiv.org/pdf/1904.01766" target="_blank">VideoBERT</a> and <a href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Zhu_ActBERT_Learning_Global-Local_Video-Text_Representations_CVPR_2020_paper.pdf" target="_blank">ActBERT</a>, which directly process sequences of frames rather than ViT-based image patches. </p>
+</div>
+</section>
+<section id="id_uiq95sszb">
+<h2>From Convolutions to Self-Attention</h2>
+<div id="id_awoj4764x">
+<p>Convolutions and self-attention share one strength: both can be computed in parallel across positions, unlike recurrent models. But they trade off different weaknesses. A <strong>convolution</strong> uses a small, static kernel, so capturing long-range dependencies requires stacking many layers. <strong>Self-attention</strong> instead lets <mark>every position dynamically weight every other position in a single layer</mark>, which gives it long-range context immediately, but it has <mark>no inductive bias toward locality</mark> the way a convolutional kernel does.</p>
+</div>
+<div id="id_l49hko728">
+<p>The inductive biases of locality and weight sharing in CNNs assume that useful visual features are local and <mark>translation invariant</mark>, allowing the same/fixed convolutional filters to be applied across the entire image.</p>
+</div>
+<div id="id_b1mmeunwu">
+<h3>From Convolutions to Self-Attention</h3>
+</div>
+<div id="id_eowoc3xus">
+<p>Self-attention can be formulated as a form of convolution. For each target pixel, its query is compared against the keys of its neighboring pixels to see how well they match, and the resulting <mark>softmax attention weights act as dynamic convolution kernel weights</mark>, combining the corresponding values of its neighboring pixels into a contextualized output.</p>
+</div>
+<div id="id_qgp7zrp47">
+<p>However, without extra information, attention has no sense of where each neighbor sits relative to the query. The standard fix is a <strong>2D relative position embedding</strong> that gets added directly into the computation, so attention scores reflect both content similarity and spatial offset.</p>
+</div>
+</section>
+<section id="id_yc9cx97gy">
+<h2>Vision Transformer (ViT)</h2>
+<div id="id_nolqt7kvh">
+<p><a href="https://arxiv.org/abs/2010.11929" target="_blank">Vision Transformer (ViT)</a> removes standard convolutions entirely and instead relies on <strong> self-attention as dynamic convolution kernels</strong> to contextualize each pixel with all the other pixels dynamically. It first splits an image into<strong> fixed-size patches</strong> (e.g., 16×16). Each patch is flattened and linearly projected into an embedding vector, to which a learnable position embedding is added. Similar to <a href="https://arxiv.org/pdf/1810.04805" target="_blank">BERT</a>’s <code>[class]</code> token, a learnable <code>[class]</code> token is prepended to the sequence, and the whole sequence is then processed by  a standard Transformer encoder. Finally, the output representation of the <code>[class]</code> token is passed to an MLP head for image classification.</p>
+</div>
+<div id="id_dwr5ok9gk">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-ViT.jpg')"><img src="images/post10-ViT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_j6o8g6g9h">
+<h3>Large-Scale Pre-training </h3>
+</div>
+<div id="id_a7qt29b9f">
+<p>According to the paper, early experiments with ViT showed that, without large-scale pre-training and only trained on mid-sized datasets such as ImageNet, it <strong>lagged behind comparably-sized ResNets</strong> by a few percentage points in accuracy. The authors attributed this gap to  the lack of inductive biases inherent to CNN, such as translation invariance and locality. ViT outperformed ResNets only after being pretrained or trained on large-scale datasets (14M - 300M images).</p>
+</div>
+<div id="id_m8plhk15r">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-ViTvsResNetv2.jpg')"><img src="images/post10-ViTvsResNetv2.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_oza214oz9">
+<h3>What ViT Learns</h3>
+</div>
+<div id="id_udknvkqn7">
+<p>Interpretability studies of trained ViT models show a few consistent patterns:</p>
+</div>
+<div id="id_r4s8r1b96">
+<ul>
+<li>The learned <strong>patch embeddings</strong>  resemble the <strong>low-level edge features</strong> that also emerge in the first layers of trained CNNs.</li>
+<li>The learned position embeddings encode distance between patches in terms of similarity. A given patch's position embedding is most similar to the embeddings of near patches.</li>
+<li><strong>Attention heads specialize across layers.</strong> In the earliest Transformer layers, some heads attend only to nearby patches, while others already capture long-range dependencies by attending to distant patches. In deeper layers, most heads attend globally across the entire image.</li>
+</ul>
+</div>
+</section>
+<section id="id_j6hdamcat">
+<h2>Masked Autoencoders (MAE)</h2>
+<div id="id_2s1jxe5ej">
+<p><a href="https://arxiv.org/pdf/2111.06377" target="_blank">Masked Autoencoders (MAE)</a> applies a <strong>BERT-style masking objective</strong> to <a href="https://arxiv.org/pdf/2010.11929" target="_blank">ViT</a>. A large random subset of patches (e.g., 75%)  is masked, and only the remaining small set of visible patches is passed into the ViT encoder. A lightweight transformer decoder, used only during pretraining, takes  the full set of encoded patches and the  masked  tokens as input and reconstructs the original image. The model is trained using a <strong>reconstruction loss</strong> over the entire image.<br>
+According to the authors' experiments, the pretrained encoder exhibits the following behavior on downstream tasks as the masking ratio varies:</p>
+</div>
+<div id="id_izelksx6e">
+<ul>
+<li><strong> Fine-Tuning:</strong> Accuracy stays relatively flat across a wide range of masking ratios and peaks at approximately 60% masking ratio.</li>
+<li><strong> Linear-Probing  (Freezing the Encoder and Training Only a Linear Layer): </strong> Accuracy is poor at low masking ratios but <em>improves as the masking ratio increases</em>, peaking at around 70–75% masking.</li>
+</ul>
+</div>
+<div id="id_nr083kxgc">
+<p>Because so few patches are visible during pretraining, the encoder is forced to learn genuinely holistic representations rather than relying on nearby pixels.</p>
+</div>
+<div id="id_4cdcqmf5s">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-MAE.jpg')"><img src="images/post10-MAE.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_z7ikm6way">
+<h2>Vision-Language Transformers</h2>
+<div id="id_clsj7951t">
+<p>Vision-Language Transformers must decide how to represent images before fusing them with text. This section introduces some models that use ViT to encode images into visual tokens before combining them with word tokens.</p>
+</div>
+<div id="id_mu3294bl9">
+<h3>Vision-and-Language Transformer (ViLT)</h3>
+</div>
+<div id="id_whxaklth0">
+<p><strong><a href="https://arxiv.org/pdf/2102.03334" target="_blank">ViLT</a></strong> <strong>(≈ BERT + ViT)</strong>  encodes an input image into visual  patch tokens using ViT and processes them together  with word tokens in a shared Transformer Encoder architecture. Its pretraining objectives include <strong>image-text matching</strong>, <strong>masked language modeling</strong>, and <strong>word-patch alignment</strong> via optimal transport, which encourages individual words to align with the image regions they describe.</p>
+</div>
+<div id="id_hod2d3a6k">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-ViLT.jpg')"><img src="images/post10-ViLT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_02pcyc42c">
+<h3>ALign-the-image-and-text-representations-BEfore-Fusing (ALBEF)</h3>
+</div>
+<div id="id_b0dw0em7e">
+<p><a href="https://arxiv.org/pdf/2107.07651" target="_blank">ALBEF</a> <strong>(≈ BERT + ViT + Contrastive Learning)</strong> consists of 2 unimodal Transformer encoders and 1 multimodal Transformer encoder. The visual encoder is ViT, while the text encoder is a typical Transformer encoder. The visual and word tokens are fused via cross-modal attention in the multimodal Transformer encoder.<br>
+It has 3 pre-training objectives: </p>
+</div>
+<div id="id_qo6quxv3r">
+<ul>
+<li><strong>Masked Language Modeling (MLM):</strong> utilizes both the image and the text to predict the masked words.</li>
+<li><strong>Image-Text Matching (ITM):</strong> predicts whether a pair of image and text is positive (matched) or negative (not matched).</li>
+<li><mark><strong>Image-text contrastive learning (ITC): </strong></mark> aligns the visual tokens and word tokens before they are fused by the multimodal Transformer encoder. This brings the two modalities closer in the representation space, making it easier for the following multimodal Transformer encoder to perform cross-modal attention.</li>
+</ul>
+</div>
+<div id="id_lvhreqe1w">
+<p> In addition, since the image-text pairs used for pre-training are often noisy, such that positive-pairs are usually weakly-correlated,  a  <strong>Momentum Distillation (MoD)</strong> model is proposed and used to <strong>generate pseudo-targets for both original image and text inputs</strong>. Momentum Distillation (MoD) is a  <strong>momentum version of the base model</strong> (2 unimodal Transformer encoders + 1 cross-modal Transformer model ) by taking the moving-average of its parameters. During training, the unimodal encoders from the base model learn to match the pseudo outputs generated by those of the momentum model, providing more reliable supervision despite the noisy image-text pairs.</p>
+</div>
+<div id="id_zdpwlemac">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-ALBEF.jpg')"><img src="images/post10-ALBEF.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_d1omhbkkv">
+<h3>Training Vision-Language Transformers from Captions Alone (VLC)</h3>
+</div>
+<div id="id_asxmcsikc">
+<p><a href="https://www.microsoft.com/en-us/research/wp-content/uploads/2022/05/VLC.pdf" target="_blank">Vision-Language from Captions (VLC)</a> extends <strong>Masked Autoencoders (MAE)</strong>  to learn multi-modal representations. It first randomly masks image and word tokens,  then concatenates them before feeding them into a shared multimodal Transformer encoder with 3 task-specific decoder heads. The model is pretrained using three objectives:</p>
+</div>
+<div id="id_s8g8u4lxa">
+<ul>
+<li><strong>Image-Text Matching (ITM):</strong>  identifies if the given image-text pairs are aligned.</li>
+<li><strong> Masked Language Modeling (MLM):</strong> predicts the masked word tokens based on both non-masked text and image patches.</li>
+<li><strong>Masked Image Modeling (MIM):</strong>  randomly masks image patches to reconstruct the missing pixels based on both non-masked tokens and patches.</li>
+</ul>
+</div>
+<div id="id_ga6vtu7qp">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-VLC.jpg')"><img src="images/post10-VLC.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_z7d9w9pwk">
+<h2>Video Transformers</h2>
+<div id="id_hwdh3u032">
+<p>Processing sequences of frames in a video, however, runs into a problem: large-scale, precisely-labeled video-text pairs are far scarcer than image captions. The solution used across this line of work is to lean on <strong>weakly-paired</strong> data instead, such as instructional videos with automatically generated subtitles.</p>
+</div>
+<div id="id_m9si5pkpc">
+<h3>VideoBERT: A Joint Model for Video and Language Representation Learning</h3>
+</div>
+<div id="id_pr3be8p1g">
+<p><a href="https://arxiv.org/pdf/1904.01766" target="_blank">VideoBERT</a> extends <a href="https://arxiv.org/pdf/1810.04805" target="_blank">BERT</a> to the video domain by representing a sequence of video frames as a sequence of  <mark>visual words</mark>. For each video, it first samples  frames at <strong>20 fps</strong> to partitions the video  into a sequence of <strong>non-overlapping  30-frame video clips</strong>.  Each 30-frame video clip is fed into a <strong>pretrained </strong><a href="https://arxiv.org/pdf/1712.04851" target="_blank">separable 3D CNN (S3D)</a>, a video convolution network,  to extract a <strong>1024-dimensional feature vector</strong>. <mark>Hierarchical k-means</mark> is then applied to <mark>tokenize/cluster</mark>  all the 1024-dimensional feature vectors into <strong>20,736 discrete clusters</strong>, each of which represents a <strong>visual token</strong>.<br>
+These visual tokens are then concatenated with text tokens to form a single input sequence, and the resulting sequence is passed through a <strong>pretrained embedding layer</strong> to get a sequence of spoken words and  <strong>visual words</strong>, which are then processed by a shared BERT model. The model is pretrained using the following <strong>BERT-style objectives</strong>:</p>
+</div>
+<div id="id_vx1fdxuya">
+<ul>
+<li><strong>Masked Modeling</strong>:  A random subset of tokens is masked, and the model is trained to predict the masked tokens. The input sequence may consist of text tokens only, visual words only, or both visual words and text tokens.</li>
+<li><strong>Next Sentence Prediction:</strong> predicts whether the  text sentence is temporally aligned with the visual sentence using  final hidden state of the <code>[CLS]</code> token.</li>
+</ul>
+</div>
+<div id="id_qen38ixei">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-VideoBERT.jpg')"><img src="images/post10-VideoBERT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_16ngp8kdd">
+<h3>ActBERT: Learning Global-Local Video-Text Representations</h3>
+</div>
+<div id="id_tpk33l3vl">
+<p><a href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Zhu_ActBERT_Learning_Global-Local_Video-Text_Representations_CVPR_2020_paper.pdf" target="_blank">ActBERT</a> builds on <strong>VideoBERT</strong>  by explicitly modeling <mark>actions</mark> as a separate token type. Its input sequence consists of <strong>3 kinds of token embeddings: word token embedding, action token embeddings, and visual token embeddings</strong>. 
+
+
+
+</p>
+</div>
+<div id="id_45zw6i4jm">
+<p>To obtain action embeddings, the model first extracts <strong>verbs</strong> from its corresponding text descriptions for all video clips to build an action vocabulary bank. It then pretrains a <strong>3D CNN</strong> to classify each video clip based on the actions shown in the corresponding descriptions. <mark>Action embeddings are extracted from video clips using the pretrained 3D CNN.</mark><br>
+For visual embeddings, ActBERT uses a <strong>pretrained</strong> <a href="https://arxiv.org/pdf/1506.01497" target="_blank">Faster R-CNN</a> to generate <strong>region proposals</strong>. For each region, its normalized bounding-box coordinates are assembled into a vector and passed through an embedding layer  to produce a <strong>spatial position embedding</strong>, which is then added to the corresponding region feature vector to form the visual embedding. Finally, for  word embeddings, ActBERT embeds the text descriptions using <a href="https://arxiv.org/pdf/1609.08144" target="_blank">WordPiece embeddings</a>.
+</p>
+</div>
+<div id="id_byuic6xju">
+<p>ActBERT uses the proposed <mark>TaNgled Transformer (TNT)</mark>, which consists of <strong>3 Transformers</strong>. The 3 Transformers separately process the word, action, and visual token embeddings respectively, while every pair of Transformers is connected through <strong>cross-modal interaction</strong>, enabling information to be exchanged across them.</p>
+</div>
+<div id="id_z9mazocjv">
+<p>There are 4 pretraining objectives for ActBERT :</p>
+</div>
+<div id="id_br0rzcilt">
+<ul>
+<li><strong>Masked Language Modeling with Global and Local Visual Cues:</strong> A random subset of <strong>word embeddings</strong> is masked, and the model is trained to predict the masked words using unmasked action embeddings and visual embeddings.</li>
+<li><strong>Masked Action Classification:</strong> A random subset of <strong>action embeddings </strong> is masked, and the model is trained to predict the masked actions using unmasked word embeddings and visual embeddings .</li>
+<li><strong>Masked Object Classification:</strong> A random subset of <strong>visual embeddings </strong> is masked, and the model is trained to predict the masked visual regions  using unmasked word embeddings and action <strong></strong>embeddings .</li>
+<li><strong>Cross-modal Matching:</strong> Similar to the Next Sentence Prediction (NSP),  this tasks predicts whether the  word is temporally aligned with the visual regions using  final hidden state of the <code>[CLS]</code> token.</li>
+</ul>
+</div>
+<div id="id_3jjbbgsob">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post10-ActBERT.jpg')"><img src="images/post10-ActBERT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">ViT formulated  Convolution as Self-attention</div><p style="margin-bottom:0;">Self-attention can be formulated as  convolution with dynamic-weight kernels. <br>
+
+However, replacing convolutions with self-attention drops the <mark>translation invariant</mark> convolutions naturally have.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Patch tokens + high-ratio masked pretraining scale efficiently</div><p style="margin-bottom:0;">ViT's patch embedding and MAE's aggressive (~70%) masked reconstruction technique both show that treating an image as a sequence of tokens and then pretraining on large-scale datasets can  produce representations that transfer well and scale with compute.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Vision-language and video transformers:  Transformer & BERT-style pretraining</div><p style="margin-bottom:0;">Whether combining images and texts (ViLT, ALBEF, VLC) or videos and  text descriptions (VideoBERT, ActBERT), the recurring pattern is to first represent inputs as a sequence of token embeddings, feed token embeddings to Transformer model,  and pretrain with BERT-style objectives.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post9-multimodal_transformers_part1.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Transformer - Part 1</span>
+                    </div>
+                </a>
+<a href="post11-structured_representations_and_reasoning.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Structured Representations &amp; Reasoning</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Transformer - Part 2","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video","url":"https://youtu.be/6S7w-9jT0h8?si=CaR4kTMJGmIB903L","icon":"paper"},{"id":"id_5u1o9qw84","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_rjopthup5","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_p6fgxoqkc","type":"paragraph","content":"Transformers were originally built for language, but their self-attention mechanism generalizes well beyond text. The multimodal Transformers discussed in the \u003ca href=\"post9-multimodal_transformers_part1.html\" target=\"_blank\">previous post\u003c/a> remains its Transformer architecture when processing multimodal data, such as texts and images, where image region representations are typically generated through the following methods: \n"},{"id":"id_u13cjkex9","type":"list","items":["Extracting visual features (\u003cstrong>pooled ROI features\u003c/strong>) for detected objects from a pre-trained \u003cstrong>region-based object detection network\u003c/strong> such as \u003ca href=\"https://arxiv.org/pdf/1506.01497\" target=\"_blank\">Faster R-CNN\u003c/a>.","Employing \u003ca href=\"https://imotions.com/blog/learning/product-guides/facial-expression-analysis-in-imotions/?srsltid=AfmBOopsTuGvJfKkycykm1oZLsv9l-anbmjGUxrJDtNaG2AU-C-1dGgu#1-what-is-facial-expression-analysis-in-i-motions\" target=\"_blank\">The Facet library from iMotions\u003c/a> to extract visual\nfeatures."]},{"id":"id_2u820rmll","type":"paragraph","content":"This post walks through how the Transformer Encoder has been adapted to \u003cmark>process images directly\u003c/mark>.\nIt starts with the \u003ca href=\"https://arxiv.org/abs/2010.11929\" target=\"_blank\">Vision Transformers (ViT)\u003c/a>, the breakthrough model that treats an image as a sequence of patches and learns visual representations through a Transformer encoder with minimal modifications. It then extends to \u003cstrong>Vision-Language Transformers\u003c/strong> such as \u003ca href=\"https://arxiv.org/pdf/2102.03334\" target=\"_blank\">ViLT\u003c/a>, \u003ca href=\"https://arxiv.org/pdf/2107.07651\" target=\"_blank\">ALBEF\u003c/a>, and \u003ca href=\"https://www.microsoft.com/en-us/research/wp-content/uploads/2022/05/VLC.pdf\" target=\"_blank\">VLC\u003c/a>, which use ViT to encode images into visual tokens and fuse them with word tokens within a shared Transformer architecture. Finally, it covers \u003cstrong>Video Transformers\u003c/strong> such as \u003ca href=\"https://arxiv.org/pdf/1904.01766\" target=\"_blank\">VideoBERT\u003c/a> and \u003ca href=\"https://openaccess.thecvf.com/content_CVPR_2020/papers/Zhu_ActBERT_Learning_Global-Local_Video-Text_Representations_CVPR_2020_paper.pdf\" target=\"_blank\">ActBERT\u003c/a>, which directly process sequences of frames rather than ViT-based image patches. "}]},{"id":"id_uiq95sszb","navTitle":"From Convolutions to Self-Attention","title":"From Convolutions to Self-Attention","blocks":[{"id":"id_awoj4764x","type":"paragraph","content":"Convolutions and self-attention share one strength: both can be computed in parallel across positions, unlike recurrent models. But they trade off different weaknesses. A \u003cstrong>convolution\u003c/strong> uses a small, static kernel, so capturing long-range dependencies requires stacking many layers. \u003cstrong>Self-attention\u003c/strong> instead lets \u003cmark>every position dynamically weight every other position in a single layer\u003c/mark>, which gives it long-range context immediately, but it has \u003cmark>no inductive bias toward locality\u003c/mark> the way a convolutional kernel does."},{"id":"id_l49hko728","type":"paragraph","content":"The inductive biases of locality and weight sharing in CNNs assume that useful visual features are local and \u003cmark>translation invariant\u003c/mark>, allowing the same/fixed convolutional filters to be applied across the entire image."},{"id":"id_b1mmeunwu","type":"subsection","content":"From Convolutions to Self-Attention"},{"id":"id_eowoc3xus","type":"paragraph","content":"Self-attention can be formulated as a form of convolution. For each target pixel, its query is compared against the keys of its neighboring pixels to see how well they match, and the resulting \u003cmark>softmax attention weights act as dynamic convolution kernel weights\u003c/mark>, combining the corresponding values of its neighboring pixels into a contextualized output."},{"id":"id_qgp7zrp47","type":"paragraph","content":"However, without extra information, attention has no sense of where each neighbor sits relative to the query. The standard fix is a \u003cstrong>2D relative position embedding\u003c/strong> that gets added directly into the computation, so attention scores reflect both content similarity and spatial offset."}]},{"id":"id_yc9cx97gy","navTitle":"Vision Transformer (ViT)","title":"Vision Transformer (ViT)","blocks":[{"id":"id_nolqt7kvh","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/abs/2010.11929\" target=\"_blank\">Vision Transformer (ViT)\u003c/a> removes standard convolutions entirely and instead relies on \u003cstrong> self-attention as dynamic convolution kernels\u003c/strong> to contextualize each pixel with all the other pixels dynamically. It first splits an image into\u003cstrong> fixed-size patches\u003c/strong> (e.g., 16×16). Each patch is flattened and linearly projected into an embedding vector, to which a learnable position embedding is added. Similar to \u003ca href=\"https://arxiv.org/pdf/1810.04805\" target=\"_blank\">BERT\u003c/a>’s \u003ccode>[class]\u003c/code> token, a learnable \u003ccode>[class]\u003c/code> token is prepended to the sequence, and the whole sequence is then processed by  a standard Transformer encoder. Finally, the output representation of the \u003ccode>[class]\u003c/code> token is passed to an MLP head for image classification."},{"id":"id_dwr5ok9gk","type":"data-grid","cards":[{"id":"id_sxmp85ipo","type":"image","url":"images/post10-ViT.jpg"}]},{"id":"id_j6o8g6g9h","type":"subsection","content":"Large-Scale Pre-training "},{"id":"id_a7qt29b9f","type":"paragraph","content":"According to the paper, early experiments with ViT showed that, without large-scale pre-training and only trained on mid-sized datasets such as ImageNet, it \u003cstrong>lagged behind comparably-sized ResNets\u003c/strong> by a few percentage points in accuracy. The authors attributed this gap to  the lack of inductive biases inherent to CNN, such as translation invariance and locality. ViT outperformed ResNets only after being pretrained or trained on large-scale datasets (14M - 300M images)."},{"id":"id_m8plhk15r","type":"data-grid","cards":[{"id":"id_w55q6kbkp","type":"image","url":"images/post10-ViTvsResNetv2.jpg"}]},{"id":"id_oza214oz9","type":"subsection","content":"What ViT Learns"},{"id":"id_udknvkqn7","type":"paragraph","content":"Interpretability studies of trained ViT models show a few consistent patterns:"},{"id":"id_r4s8r1b96","type":"list","items":["The learned \u003cstrong>patch embeddings\u003c/strong>  resemble the \u003cstrong>low-level edge features\u003c/strong> that also emerge in the first layers of trained CNNs.","The learned position embeddings encode distance between patches in terms of similarity. A given patch's position embedding is most similar to the embeddings of near patches.","\u003cstrong>Attention heads specialize across layers.\u003c/strong> In the earliest Transformer layers, some heads attend only to nearby patches, while others already capture long-range dependencies by attending to distant patches. In deeper layers, most heads attend globally across the entire image."]}]},{"id":"id_j6hdamcat","navTitle":"Masked Autoencoders (MAE)","title":"Masked Autoencoders (MAE)","blocks":[{"id":"id_2s1jxe5ej","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2111.06377\" target=\"_blank\">Masked Autoencoders (MAE)\u003c/a> applies a \u003cstrong>BERT-style masking objective\u003c/strong> to \u003ca href=\"https://arxiv.org/pdf/2010.11929\" target=\"_blank\">ViT\u003c/a>. A large random subset of patches (e.g., 75%)  is masked, and only the remaining small set of visible patches is passed into the ViT encoder. A lightweight transformer decoder, used only during pretraining, takes  the full set of encoded patches and the  masked  tokens as input and reconstructs the original image. The model is trained using a \u003cstrong>reconstruction loss\u003c/strong> over the entire image.\u003cbr>\nAccording to the authors' experiments, the pretrained encoder exhibits the following behavior on downstream tasks as the masking ratio varies:"},{"id":"id_izelksx6e","type":"list","items":["\u003cstrong> Fine-Tuning:\u003c/strong> Accuracy stays relatively flat across a wide range of masking ratios and peaks at approximately 60% masking ratio.","\u003cstrong> Linear-Probing  (Freezing the Encoder and Training Only a Linear Layer): \u003c/strong> Accuracy is poor at low masking ratios but \u003cem>improves as the masking ratio increases\u003c/em>, peaking at around 70–75% masking."]},{"id":"id_nr083kxgc","type":"paragraph","content":"Because so few patches are visible during pretraining, the encoder is forced to learn genuinely holistic representations rather than relying on nearby pixels."},{"id":"id_4cdcqmf5s","type":"data-grid","cards":[{"id":"id_m2jfpcoog","type":"image","url":"images/post10-MAE.jpg"}]}]},{"id":"id_z7ikm6way","navTitle":"Vision-Language Transformers","title":"Vision-Language Transformers","blocks":[{"id":"id_clsj7951t","type":"paragraph","content":"Vision-Language Transformers must decide how to represent images before fusing them with text. This section introduces some models that use ViT to encode images into visual tokens before combining them with word tokens."},{"id":"id_mu3294bl9","type":"subsection","content":"Vision-and-Language Transformer (ViLT)"},{"id":"id_whxaklth0","type":"paragraph","content":"\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/2102.03334\" target=\"_blank\">ViLT\u003c/a>\u003c/strong> \u003cstrong>(≈ BERT + ViT)\u003c/strong>  encodes an input image into visual  patch tokens using ViT and processes them together  with word tokens in a shared Transformer Encoder architecture. Its pretraining objectives include \u003cstrong>image-text matching\u003c/strong>, \u003cstrong>masked language modeling\u003c/strong>, and \u003cstrong>word-patch alignment\u003c/strong> via optimal transport, which encourages individual words to align with the image regions they describe."},{"id":"id_hod2d3a6k","type":"data-grid","cards":[{"id":"id_5gwnto0sf","type":"image","url":"images/post10-ViLT.jpg"}]},{"id":"id_02pcyc42c","type":"subsection","content":"ALign-the-image-and-text-representations-BEfore-Fusing (ALBEF)"},{"id":"id_b0dw0em7e","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2107.07651\" target=\"_blank\">ALBEF\u003c/a> \u003cstrong>(≈ BERT + ViT + Contrastive Learning)\u003c/strong> consists of 2 unimodal Transformer encoders and 1 multimodal Transformer encoder. The visual encoder is ViT, while the text encoder is a typical Transformer encoder. The visual and word tokens are fused via cross-modal attention in the multimodal Transformer encoder.\u003cbr>\nIt has 3 pre-training objectives: "},{"id":"id_qo6quxv3r","type":"list","items":["\u003cstrong>Masked Language Modeling (MLM):\u003c/strong> utilizes both the image and the text to predict the masked words.","\u003cstrong>Image-Text Matching (ITM):\u003c/strong> predicts whether a pair of image and text is positive (matched) or negative (not matched).","\u003cmark>\u003cstrong>Image-text contrastive learning (ITC): \u003c/strong>\u003c/mark> aligns the visual tokens and word tokens before they are fused by the multimodal Transformer encoder. This brings the two modalities closer in the representation space, making it easier for the following multimodal Transformer encoder to perform cross-modal attention."]},{"id":"id_lvhreqe1w","type":"paragraph","content":" In addition, since the image-text pairs used for pre-training are often noisy, such that positive-pairs are usually weakly-correlated,  a  \u003cstrong>Momentum Distillation (MoD)\u003c/strong> model is proposed and used to \u003cstrong>generate pseudo-targets for both original image and text inputs\u003c/strong>. Momentum Distillation (MoD) is a  \u003cstrong>momentum version of the base model\u003c/strong> (2 unimodal Transformer encoders + 1 cross-modal Transformer model ) by taking the moving-average of its parameters. During training, the unimodal encoders from the base model learn to match the pseudo outputs generated by those of the momentum model, providing more reliable supervision despite the noisy image-text pairs."},{"id":"id_zdpwlemac","type":"data-grid","cards":[{"id":"id_3pv3c7lj3","type":"image","url":"images/post10-ALBEF.jpg"}]},{"id":"id_d1omhbkkv","type":"subsection","content":"Training Vision-Language Transformers from Captions Alone (VLC)"},{"id":"id_asxmcsikc","type":"paragraph","content":"\u003ca href=\"https://www.microsoft.com/en-us/research/wp-content/uploads/2022/05/VLC.pdf\" target=\"_blank\">Vision-Language from Captions (VLC)\u003c/a> extends \u003cstrong>Masked Autoencoders (MAE)\u003c/strong>  to learn multi-modal representations. It first randomly masks image and word tokens,  then concatenates them before feeding them into a shared multimodal Transformer encoder with 3 task-specific decoder heads. The model is pretrained using three objectives:"},{"id":"id_s8g8u4lxa","type":"list","items":["\u003cstrong>Image-Text Matching (ITM):\u003c/strong>  identifies if the given image-text pairs are aligned.","\u003cstrong> Masked Language Modeling (MLM):\u003c/strong> predicts the masked word tokens based on both non-masked text and image patches.","\u003cstrong>Masked Image Modeling (MIM):\u003c/strong>  randomly masks image patches to reconstruct the missing pixels based on both non-masked tokens and patches."]},{"id":"id_ga6vtu7qp","type":"data-grid","cards":[{"id":"id_eymucep30","type":"image","url":"images/post10-VLC.jpg"}]}]},{"id":"id_z7d9w9pwk","navTitle":"Video Transformers","title":"Video Transformers","blocks":[{"id":"id_hwdh3u032","type":"paragraph","content":"Processing sequences of frames in a video, however, runs into a problem: large-scale, precisely-labeled video-text pairs are far scarcer than image captions. The solution used across this line of work is to lean on \u003cstrong>weakly-paired\u003c/strong> data instead, such as instructional videos with automatically generated subtitles."},{"id":"id_m9si5pkpc","type":"subsection","content":"VideoBERT: A Joint Model for Video and Language Representation Learning"},{"id":"id_pr3be8p1g","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1904.01766\" target=\"_blank\">VideoBERT\u003c/a> extends \u003ca href=\"https://arxiv.org/pdf/1810.04805\" target=\"_blank\">BERT\u003c/a> to the video domain by representing a sequence of video frames as a sequence of  \u003cmark>visual words\u003c/mark>. For each video, it first samples  frames at \u003cstrong>20 fps\u003c/strong> to partitions the video  into a sequence of \u003cstrong>non-overlapping  30-frame video clips\u003c/strong>.  Each 30-frame video clip is fed into a \u003cstrong>pretrained \u003c/strong>\u003ca href=\"https://arxiv.org/pdf/1712.04851\" target=\"_blank\">separable 3D CNN (S3D)\u003c/a>, a video convolution network,  to extract a \u003cstrong>1024-dimensional feature vector\u003c/strong>. \u003cmark>Hierarchical k-means\u003c/mark> is then applied to \u003cmark>tokenize/cluster\u003c/mark>  all the 1024-dimensional feature vectors into \u003cstrong>20,736 discrete clusters\u003c/strong>, each of which represents a \u003cstrong>visual token\u003c/strong>.\u003cbr>\nThese visual tokens are then concatenated with text tokens to form a single input sequence, and the resulting sequence is passed through a \u003cstrong>pretrained embedding layer\u003c/strong> to get a sequence of spoken words and  \u003cstrong>visual words\u003c/strong>, which are then processed by a shared BERT model. The model is pretrained using the following \u003cstrong>BERT-style objectives\u003c/strong>:"},{"id":"id_vx1fdxuya","type":"list","items":["\u003cstrong>Masked Modeling\u003c/strong>:  A random subset of tokens is masked, and the model is trained to predict the masked tokens. The input sequence may consist of text tokens only, visual words only, or both visual words and text tokens.","\u003cstrong>Next Sentence Prediction:\u003c/strong> predicts whether the  text sentence is temporally aligned with the visual sentence using  final hidden state of the \u003ccode>[CLS]\u003c/code> token."]},{"id":"id_qen38ixei","type":"data-grid","cards":[{"id":"id_w2rswr9pl","type":"image","url":"images/post10-VideoBERT.jpg"}]},{"id":"id_16ngp8kdd","type":"subsection","content":"ActBERT: Learning Global-Local Video-Text Representations"},{"id":"id_tpk33l3vl","type":"paragraph","content":"\u003ca href=\"https://openaccess.thecvf.com/content_CVPR_2020/papers/Zhu_ActBERT_Learning_Global-Local_Video-Text_Representations_CVPR_2020_paper.pdf\" target=\"_blank\">ActBERT\u003c/a> builds on \u003cstrong>VideoBERT\u003c/strong>  by explicitly modeling \u003cmark>actions\u003c/mark> as a separate token type. Its input sequence consists of \u003cstrong>3 kinds of token embeddings: word token embedding, action token embeddings, and visual token embeddings\u003c/strong>. \n\n\n\n"},{"id":"id_45zw6i4jm","type":"paragraph","content":"To obtain action embeddings, the model first extracts \u003cstrong>verbs\u003c/strong> from its corresponding text descriptions for all video clips to build an action vocabulary bank. It then pretrains a \u003cstrong>3D CNN\u003c/strong> to classify each video clip based on the actions shown in the corresponding descriptions. \u003cmark>Action embeddings are extracted from video clips using the pretrained 3D CNN.\u003c/mark>\u003cbr>\nFor visual embeddings, ActBERT uses a \u003cstrong>pretrained\u003c/strong> \u003ca href=\"https://arxiv.org/pdf/1506.01497\" target=\"_blank\">Faster R-CNN\u003c/a> to generate \u003cstrong>region proposals\u003c/strong>. For each region, its normalized bounding-box coordinates are assembled into a vector and passed through an embedding layer  to produce a \u003cstrong>spatial position embedding\u003c/strong>, which is then added to the corresponding region feature vector to form the visual embedding. Finally, for  word embeddings, ActBERT embeds the text descriptions using \u003ca href=\"https://arxiv.org/pdf/1609.08144\" target=\"_blank\">WordPiece embeddings\u003c/a>.\n"},{"id":"id_byuic6xju","type":"paragraph","content":"ActBERT uses the proposed \u003cmark>TaNgled Transformer (TNT)\u003c/mark>, which consists of \u003cstrong>3 Transformers\u003c/strong>. The 3 Transformers separately process the word, action, and visual token embeddings respectively, while every pair of Transformers is connected through \u003cstrong>cross-modal interaction\u003c/strong>, enabling information to be exchanged across them."},{"id":"id_z9mazocjv","type":"paragraph","content":"There are 4 pretraining objectives for ActBERT :"},{"id":"id_br0rzcilt","type":"list","items":["\u003cstrong>Masked Language Modeling with Global and Local Visual Cues:\u003c/strong> A random subset of \u003cstrong>word embeddings\u003c/strong> is masked, and the model is trained to predict the masked words using unmasked action embeddings and visual embeddings.","\u003cstrong>Masked Action Classification:\u003c/strong> A random subset of \u003cstrong>action embeddings \u003c/strong> is masked, and the model is trained to predict the masked actions using unmasked word embeddings and visual embeddings .","\u003cstrong>Masked Object Classification:\u003c/strong> A random subset of \u003cstrong>visual embeddings \u003c/strong> is masked, and the model is trained to predict the masked visual regions  using unmasked word embeddings and action \u003cstrong>\u003c/strong>embeddings .","\u003cstrong>Cross-modal Matching:\u003c/strong> Similar to the Next Sentence Prediction (NSP),  this tasks predicts whether the  word is temporally aligned with the visual regions using  final hidden state of the \u003ccode>[CLS]\u003c/code> token."]},{"id":"id_3jjbbgsob","type":"data-grid","cards":[{"id":"id_7g09jv0fo","type":"image","url":"images/post10-ActBERT.jpg"}]}]}],"takeaways":[{"id":"id_thrmf2ej6","title":"ViT formulated  Convolution as Self-attention","content":"Self-attention can be formulated as  convolution with dynamic-weight kernels. \u003cbr>\n\nHowever, replacing convolutions with self-attention drops the \u003cmark>translation invariant\u003c/mark> convolutions naturally have."},{"id":"id_i7gnwg600","title":"Patch tokens + high-ratio masked pretraining scale efficiently","content":"ViT's patch embedding and MAE's aggressive (~70%) masked reconstruction technique both show that treating an image as a sequence of tokens and then pretraining on large-scale datasets can  produce representations that transfer well and scale with compute."},{"id":"id_o5iuys150","title":"Vision-language and video transformers:  Transformer & BERT-style pretraining","content":"Whether combining images and texts (ViLT, ALBEF, VLC) or videos and  text descriptions (VideoBERT, ActBERT), the recurring pattern is to first represent inputs as a sequence of token embeddings, feed token embeddings to Transformer model,  and pretrain with BERT-style objectives."}],"links":{"prev":{"title":"Multimodal Transformer - Part 1","url":"post9-multimodal_transformers_part1.html"},"next":{"title":"Structured Representations & Reasoning","url":"post11-structured_representations_and_reasoning.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

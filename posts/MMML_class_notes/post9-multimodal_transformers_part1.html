@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Transformers - Part 1 | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_cwqnvlza1" onclick="const el=document.getElementById('id_cwqnvlza1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Transformers</a><a href="#id_15ohybb9j" onclick="const el=document.getElementById('id_15ohybb9j'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality Concatenation</a><a href="#id_5h5ucl46i" onclick="const el=document.getElementById('id_5h5ucl46i'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Pairwise Cross-Modal Attention</a><a href="#id_rdmtl31j1" onclick="const el=document.getElementById('id_rdmtl31j1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality-Shifting Fusion</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Transformers - Part 1</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/90AGqQYYZc0?si=0vxYtZUxOfG9vet4" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video - Part 1</a>
+<a href="https://youtu.be/tiU2fcQX_9g?si=9bG0CDarcBgnTLP0" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video - Part 2</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_4lkc9kf26">
+<p>Building on the <a href="post8-multimodal_alignment_contextualized_representation.html" target="_blank">previous post</a>'s introduction to the <mark>Transformer</mark> architecture, its core components, and how it <mark>jointly performs alignment and representation learning</mark> on unimodal text data, this post examines how <strong>multimodal Transformers</strong> extend these ideas to jointly model language and vision.</p>
+</div>
+</section>
+<section id="id_cwqnvlza1">
+<h2>Multimodal Transformers</h2>
+<div id="id_66olzp57o">
+<p>Real-world communication rarely comes from text alone. Take a video, for example. It combines spoken or written <strong>language</strong>, facial and gestural <strong>visual</strong> cues, and <strong>acoustic</strong> tone of voice. That raises the question of how to build contextualized representations that draw on more than one modality at once. Two broad strategies show up here:</p>
+</div>
+<div id="id_n5igjmasv">
+<ul>
+<li>Concatenate Modalities and Learn <a href="https://arxiv.org/pdf/1810.04805" target="_blank">BERT</a> Transformer</li>
+<li>Pairwise Cross-Modal Attention</li>
+</ul>
+</div>
+</section>
+<section id="id_15ohybb9j">
+<h2>Modality Concatenation</h2>
+<div id="id_idwra969c">
+<p>The simplest approach <mark>concatenates tokens from all modalities into a single sequence</mark> and runs that through a shared self-attention stack, letting cross-modal relationships emerge implicitly from self-attention.</p>
+</div>
+<div id="id_b2hpx40rb">
+<ul>
+<li><strong><a href="https://arxiv.org/pdf/1908.03557" target="_blank">VisualBERT:</a></strong> concatenates word tokens and region-based visual tokens into a single joint sequence, and then it pretrains the Transformer model using the same objectives as BERT over that sequence:<br><strong>1. Masked Language Modeling (MLM):</strong> Some text tokens are masked and must be predicted.<br><strong>2. Next Sentence Prediction (NSP):</strong>  In the multimodal setting, it's a sentence-image prediction task, where model predicts if the text tokens correspond to the visual tokens,</li>
+<li><strong><a href="https://arxiv.org/pdf/1909.11740" target="_blank">UNITER</a>:</strong> also uses the transformer architecture for Vision-and-Language  tasks but with a different combination of pre-training objectives:<br><strong>1.  Masked Language Modeling (MLM):</strong> masking text tokens.<br><strong>2. Masked Region Modeling (MRM):</strong>  masking visual tokens.<br><strong>3.  Image Text Matching (ITM) :</strong> A binary classification task indicating whether a sampled pair of image tokens and text tokens is a match<br><strong>4. Word Region Alignment  (WRA):</strong> optimizing the transport cost between image embeddings and word embeddings in both directions through Optimal Transport.</li>
+</ul>
+</div>
+<div id="id_tva8u78sz">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post9-VisualBERT.jpg')"><img src="images/post9-VisualBERT.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post9-UNITER.jpg')"><img src="images/post9-UNITER.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_5h5ucl46i">
+<h2>Pairwise Cross-Modal Attention</h2>
+<div id="id_vlrp2kaue">
+<p>Rather than concatenating everything into one sequence, this option <strong>keeps modalities separate</strong> and contextualize  each other through<mark> dedicated cross-modal attention blocks</mark>.<br>
+<a href="https://arxiv.org/pdf/1906.00295" target="_blank">Multimodal Transformer (MulT)</a> introduced a crossmodal attention module. When modeling the <mark>information flowing from modality $B$ into modality $A$</mark>, the <strong>queries come from $A$</strong> while the <strong>keys and values come from $B$</strong>.<br>A scaled dot-product attention between the queries and keys produces crossmodal attention weights, which are then used to <strong>pull correlated information out of $B$</strong>'s values. The output is combined with <strong>a residual connection from $A$</strong> to produce a <mark>$B$-contextualized representation of $A$</mark>, such as a visually-contextualized representation of language.</p>
+</div>
+<div id="id_whqxchhyf">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post9-Crossmodal_Attention.jpg')"><img src="images/post9-Crossmodal_Attention.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_mptif5128">
+<p>Several follow-up works include:</p>
+</div>
+<div id="id_yutt05n8s">
+<ul>
+<li><strong><a href="https://arxiv.org/pdf/1908.02265" target="_blank">ViLBERT</a></strong> introduced <mark>separate streams for vision and language representation learning</mark> that communicate through their proposed <mark>co-attention Transformer</mark> layers.<br> Each stream takes either image region embeddings or word embeddings as input and  consists of  a series of <strong>standard Transformer (TRM)</strong> layers interleaved with <strong>co-attention Transformer  (Co-TRM)</strong> layers. This ultimately produces <strong>separate visual and word representations that are contextualized</strong> by each other.</li>
+<li><strong><a href="https://arxiv.org/pdf/1908.07490" target="_blank">LXMERT</a></strong> similarly encodes image regions and words separately at first, and then processes their  embeddings through separate streams. Each stream consists of multiple cross-modality blocks, where each block is a series of a <strong>cross-attention (Co-TRM from ViLBERT)</strong> layer,  a standard <strong>self-attention</strong> layer and a <strong>feed-forward</strong> layer.<br>Finally, the model produces <strong>3 output representations</strong> for language, vision, and <mark>cross-modality</mark>, respectively. The cross-modality representation is obtained from the hidden state of the <strong>special <code>[CLS]</code> token prepended to the text sequence</strong> before entering the model and can  be used for downstream multimodal classification tasks.</li>
+</ul>
+</div>
+<div id="id_5nlx4w4av">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post9-VilBERT.jpg')"><img src="images/post9-VilBERT.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post9-LXMERT.jpg')"><img src="images/post9-LXMERT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_rdmtl31j1">
+<h2>Modality-Shifting Fusion</h2>
+<div id="id_5w8mlgyz7">
+<p>A different way to combine modalities treats <strong>one modality as primary</strong> and <strong>the others as secondary</strong>, and <strong><mark>shifts</mark> the primary representation through the signals from the secondary modalities</strong>. In a language example, where language is the primary modality while acoustic and visual signals are the secondary modalities, a gate applied to the secondary modalities determines how much to shift the primary representation, so the same word: "<em>expectations</em>", for instance, can end up closer to a negative-shifted or a positive-shifted representation depending on the accompanying nonverbal cues.</p>
+</div>
+<div id="id_okqwhm8pc">
+<p><strong><a href="https://arxiv.org/pdf/1908.05787" target="_blank">MAG-BERT</a></strong> (MAG + BERT) pushed this idea inside BERT with its <mark>Multimodal Adaptation Gate (MAG)</mark>. At each token position, the language, acoustic, and visual features are passed through the MAG to derive the non-verbal cues that shift the language representation, conditioned on the acoustic and visual modalities. The <strong>shifting</strong> is performed by <strong>adding a <mark>non-verbal displacement vector</mark> $H$</strong> to the original language representation, where the displacement vector  $H$ is defined as follows:
+</p>
+</div>
+<div id="id_b64n3kvy6">
+<div class="callout"><p> "A vector with trajectory and magnitude that shifts the language-only
+position of the word to the new position in light of
+nonverbal behaviors."</p></div>
+</div>
+<div id="id_al93nceak">
+<p>The following describes how the <strong>Multimodal Adaptation Gate (MAG)</strong> works:<br> Let $Z_i$, $A_i$, and $V_i$ denote the $i$th language, acoustic, and visual input, respectively. Concating $Z_i$ with $A_i$ and $V_i$, respectively,  gives  two <mark>gating vectors $g^a_i$ and $ g^v_i $</mark>as follows: $$\begin{align*} g^a_i &= R(W_{ga}[Z_i;A_i] + b_a) \\  g^v_i &= R(W_{gv}[Z_i;V_i] + b_v)\end{align*}$$ where $R(x)$ is a non-linear activation function, $W_{ga}$ and $W_{gv}$ are linear layer weights, and $b_a$ and $b_v$ are linear layer biases. Then, a <mark>non-verbal displacement $H_i$</mark> is defined as: $$H_i = g^a_i \otimes (W_aA_i) + g^v_i \otimes (W_vV_i) + b_{H}$$
+where $W_a$ and $W_v$ are linear layer weights, $b_H$ is the bias, and <strong>$\otimes$  represents elementwise multiplication</strong>.<br>
+Finally, <mark>the nonverbal displacement $H_i$ is added to $Z_i$ to perform modality-shifting</mark>: $$\begin{align*}Z_i &= Z_i + \alpha H_i\\ \alpha &= \min \left( \frac{\|Z_i\|_2}{\|H_i\|_2} \beta, 1 \right) \end{align*}$$ where $\beta$ is a hyperparameter, and $\|\cdot\|_2$  denotes the $L_2$ norm function. The scaling factor $\alpha$ can be viewed as controlling the effect of the non-verbal shift $H_i$ by limiting it to no greater than one.</p>
+</div>
+<div id="id_hanow1z2d">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post9-MAGBERT_MAG.jpg')"><img src="images/post9-MAGBERT_MAG.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post9-MAGBERT.jpg')"><img src="images/post9-MAGBERT.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Contextualized Representations via Multimodal Transformers</div><p style="margin-bottom:0;">Transformers are the most widely-used architecture for learning  contextualized representations. Through the attention mechanism, they jointly perform alignment and representation learning on multimodal data.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Modality Concatenation</div><p style="margin-bottom:0;">By concatenating unimodal embeddings from different modalities and passing them through a shared self-attention layer, cross-modal relationships emerge <strong>implicitly</strong> in the resulting  representations.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Pairwise Cross-Modal Attention</div><p style="margin-bottom:0;">Instead of implicitly contextualizing information across modalities, Pairwise Cross-Modal Attention <strong>explicitly</strong> allows information to flow in both directions by letting each modality alternately serve as the query, while the other as the keys and values in dedicated <strong>cross-modal attention</strong> blocks.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Modality Shifting</div><p style="margin-bottom:0;">Unlike "Modality Concatenation" and "Pairwise Cross-Modal Attention", Modality Shifting uses a <strong>gating</strong> mechanism to shift the primary modality's representation based on cross-modal information with the secondary modalities. This achieves attention-like modulation on the primary modality without performing self-attention.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post8-multimodal_alignment_contextualized_representation.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Alignment 2 - Contextualized Representation</span>
+                    </div>
+                </a>
+<a href="post10-multimodal_transformers_part2.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Transformers - Part 2</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Transformers - Part 1","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video - Part 1","url":"https://youtu.be/90AGqQYYZc0?si=0vxYtZUxOfG9vet4","icon":"paper"},{"id":"id_u76fgumt8","text":"Lecture Video - Part 2","url":"https://youtu.be/tiU2fcQX_9g?si=9bG0CDarcBgnTLP0"},{"id":"id_62vmvasb5","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/"},{"id":"id_ud4j5wajq","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_4lkc9kf26","type":"paragraph","content":"Building on the \u003ca href=\"post8-multimodal_alignment_contextualized_representation.html\" target=\"_blank\">previous post\u003c/a>'s introduction to the \u003cmark>Transformer\u003c/mark> architecture, its core components, and how it \u003cmark>jointly performs alignment and representation learning\u003c/mark> on unimodal text data, this post examines how \u003cstrong>multimodal Transformers\u003c/strong> extend these ideas to jointly model language and vision."}]},{"id":"id_cwqnvlza1","navTitle":"Multimodal Transformers","title":"Multimodal Transformers","blocks":[{"id":"id_66olzp57o","type":"paragraph","content":"Real-world communication rarely comes from text alone. Take a video, for example. It combines spoken or written \u003cstrong>language\u003c/strong>, facial and gestural \u003cstrong>visual\u003c/strong> cues, and \u003cstrong>acoustic\u003c/strong> tone of voice. That raises the question of how to build contextualized representations that draw on more than one modality at once. Two broad strategies show up here:"},{"id":"id_n5igjmasv","type":"list","items":["Concatenate Modalities and Learn \u003ca href=\"https://arxiv.org/pdf/1810.04805\" target=\"_blank\">BERT\u003c/a> Transformer","Pairwise Cross-Modal Attention"]}]},{"id":"id_15ohybb9j","navTitle":"Modality Concatenation","title":"Modality Concatenation","blocks":[{"id":"id_idwra969c","type":"paragraph","content":"The simplest approach \u003cmark>concatenates tokens from all modalities into a single sequence\u003c/mark> and runs that through a shared self-attention stack, letting cross-modal relationships emerge implicitly from self-attention."},{"id":"id_b2hpx40rb","type":"list","items":["\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1908.03557\" target=\"_blank\">VisualBERT:\u003c/a>\u003c/strong> concatenates word tokens and region-based visual tokens into a single joint sequence, and then it pretrains the Transformer model using the same objectives as BERT over that sequence:\u003cbr>\u003cstrong>1. Masked Language Modeling (MLM):\u003c/strong> Some text tokens are masked and must be predicted.\u003cbr>\u003cstrong>2. Next Sentence Prediction (NSP):\u003c/strong>  In the multimodal setting, it's a sentence-image prediction task, where model predicts if the text tokens correspond to the visual tokens,","\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1909.11740\" target=\"_blank\">UNITER\u003c/a>:\u003c/strong> also uses the transformer architecture for Vision-and-Language  tasks but with a different combination of pre-training objectives:\u003cbr>\u003cstrong>1.  Masked Language Modeling (MLM):\u003c/strong> masking text tokens.\u003cbr>\u003cstrong>2. Masked Region Modeling (MRM):\u003c/strong>  masking visual tokens.\u003cbr>\u003cstrong>3.  Image Text Matching (ITM) :\u003c/strong> A binary classification task indicating whether a sampled pair of image tokens and text tokens is a match\u003cbr>\u003cstrong>4. Word Region Alignment  (WRA):\u003c/strong> optimizing the transport cost between image embeddings and word embeddings in both directions through Optimal Transport."]},{"id":"id_tva8u78sz","type":"data-grid","cards":[{"id":"id_9wgm2ckmt","type":"image","url":"images/post9-VisualBERT.jpg"},{"id":"id_7lr4cb6jj","type":"image","url":"images/post9-UNITER.jpg"}]}]},{"id":"id_5h5ucl46i","navTitle":"Pairwise Cross-Modal Attention","title":"Pairwise Cross-Modal Attention","blocks":[{"id":"id_vlrp2kaue","type":"paragraph","content":"Rather than concatenating everything into one sequence, this option \u003cstrong>keeps modalities separate\u003c/strong> and contextualize  each other through\u003cmark> dedicated cross-modal attention blocks\u003c/mark>.\u003cbr>\n\u003ca href=\"https://arxiv.org/pdf/1906.00295\" target=\"_blank\">Multimodal Transformer (MulT)\u003c/a> introduced a crossmodal attention module. When modeling the \u003cmark>information flowing from modality $B$ into modality $A$\u003c/mark>, the \u003cstrong>queries come from $A$\u003c/strong> while the \u003cstrong>keys and values come from $B$\u003c/strong>.\u003cbr>A scaled dot-product attention between the queries and keys produces crossmodal attention weights, which are then used to \u003cstrong>pull correlated information out of $B$\u003c/strong>'s values. The output is combined with \u003cstrong>a residual connection from $A$\u003c/strong> to produce a \u003cmark>$B$-contextualized representation of $A$\u003c/mark>, such as a visually-contextualized representation of language."},{"id":"id_whqxchhyf","type":"data-grid","cards":[{"id":"id_zmb6gd8cm","type":"image","url":"images/post9-Crossmodal_Attention.jpg"}]},{"id":"id_mptif5128","type":"paragraph","content":"Several follow-up works include:"},{"id":"id_yutt05n8s","type":"list","items":["\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1908.02265\" target=\"_blank\">ViLBERT\u003c/a>\u003c/strong> introduced \u003cmark>separate streams for vision and language representation learning\u003c/mark> that communicate through their proposed \u003cmark>co-attention Transformer\u003c/mark> layers.\u003cbr> Each stream takes either image region embeddings or word embeddings as input and  consists of  a series of \u003cstrong>standard Transformer (TRM)\u003c/strong> layers interleaved with \u003cstrong>co-attention Transformer  (Co-TRM)\u003c/strong> layers. This ultimately produces \u003cstrong>separate visual and word representations that are contextualized\u003c/strong> by each other.","\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1908.07490\" target=\"_blank\">LXMERT\u003c/a>\u003c/strong> similarly encodes image regions and words separately at first, and then processes their  embeddings through separate streams. Each stream consists of multiple cross-modality blocks, where each block is a series of a \u003cstrong>cross-attention (Co-TRM from ViLBERT)\u003c/strong> layer,  a standard \u003cstrong>self-attention\u003c/strong> layer and a \u003cstrong>feed-forward\u003c/strong> layer.\u003cbr>Finally, the model produces \u003cstrong>3 output representations\u003c/strong> for language, vision, and \u003cmark>cross-modality\u003c/mark>, respectively. The cross-modality representation is obtained from the hidden state of the \u003cstrong>special \u003ccode>[CLS]\u003c/code> token prepended to the text sequence\u003c/strong> before entering the model and can  be used for downstream multimodal classification tasks."]},{"id":"id_5nlx4w4av","type":"data-grid","cards":[{"id":"id_qjgy2mdfn","type":"image","url":"images/post9-VilBERT.jpg"},{"id":"id_ibqq6xge4","type":"image","url":"images/post9-LXMERT.jpg"}]}]},{"id":"id_rdmtl31j1","navTitle":"Modality-Shifting Fusion","title":"Modality-Shifting Fusion","blocks":[{"id":"id_5w8mlgyz7","type":"paragraph","content":"A different way to combine modalities treats \u003cstrong>one modality as primary\u003c/strong> and \u003cstrong>the others as secondary\u003c/strong>, and \u003cstrong>\u003cmark>shifts\u003c/mark> the primary representation through the signals from the secondary modalities\u003c/strong>. In a language example, where language is the primary modality while acoustic and visual signals are the secondary modalities, a gate applied to the secondary modalities determines how much to shift the primary representation, so the same word: \"\u003cem>expectations\u003c/em>\", for instance, can end up closer to a negative-shifted or a positive-shifted representation depending on the accompanying nonverbal cues."},{"id":"id_okqwhm8pc","type":"paragraph","content":"\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1908.05787\" target=\"_blank\">MAG-BERT\u003c/a>\u003c/strong> (MAG + BERT) pushed this idea inside BERT with its \u003cmark>Multimodal Adaptation Gate (MAG)\u003c/mark>. At each token position, the language, acoustic, and visual features are passed through the MAG to derive the non-verbal cues that shift the language representation, conditioned on the acoustic and visual modalities. The \u003cstrong>shifting\u003c/strong> is performed by \u003cstrong>adding a \u003cmark>non-verbal displacement vector\u003c/mark> $H$\u003c/strong> to the original language representation, where the displacement vector  $H$ is defined as follows:\n"},{"id":"id_b64n3kvy6","type":"callout","content":" \"A vector with trajectory and magnitude that shifts the language-only\nposition of the word to the new position in light of\nnonverbal behaviors.\""},{"id":"id_al93nceak","type":"paragraph","content":"The following describes how the \u003cstrong>Multimodal Adaptation Gate (MAG)\u003c/strong> works:\u003cbr> Let $Z_i$, $A_i$, and $V_i$ denote the $i$th language, acoustic, and visual input, respectively. Concating $Z_i$ with $A_i$ and $V_i$, respectively,  gives  two \u003cmark>gating vectors $g^a_i$ and $ g^v_i $\u003c/mark>as follows: $$\\begin{align*} g^a_i &= R(W_{ga}[Z_i;A_i] + b_a) \\\\  g^v_i &= R(W_{gv}[Z_i;V_i] + b_v)\\end{align*}$$ where $R(x)$ is a non-linear activation function, $W_{ga}$ and $W_{gv}$ are linear layer weights, and $b_a$ and $b_v$ are linear layer biases. Then, a \u003cmark>non-verbal displacement $H_i$\u003c/mark> is defined as: $$H_i = g^a_i \\otimes (W_aA_i) + g^v_i \\otimes (W_vV_i) + b_{H}$$\nwhere $W_a$ and $W_v$ are linear layer weights, $b_H$ is the bias, and \u003cstrong>$\\otimes$  represents elementwise multiplication\u003c/strong>.\u003cbr>\nFinally, \u003cmark>the nonverbal displacement $H_i$ is added to $Z_i$ to perform modality-shifting\u003c/mark>: $$\\begin{align*}Z_i &= Z_i + \\alpha H_i\\\\ \\alpha &= \\min \\left( \\frac{\\|Z_i\\|_2}{\\|H_i\\|_2} \\beta, 1 \\right) \\end{align*}$$ where $\\beta$ is a hyperparameter, and $\\|\\cdot\\|_2$  denotes the $L_2$ norm function. The scaling factor $\\alpha$ can be viewed as controlling the effect of the non-verbal shift $H_i$ by limiting it to no greater than one."},{"id":"id_hanow1z2d","type":"data-grid","cards":[{"id":"id_4vr2d1qcw","type":"image","url":"images/post9-MAGBERT_MAG.jpg"},{"id":"id_e1vocj078","type":"image","url":"images/post9-MAGBERT.jpg"}]}]}],"takeaways":[{"id":"id_nedv0at4t","title":"Contextualized Representations via Multimodal Transformers","content":"Transformers are the most widely-used architecture for learning  contextualized representations. Through the attention mechanism, they jointly perform alignment and representation learning on multimodal data."},{"id":"id_chrsa4yxg","title":"Modality Concatenation","content":"By concatenating unimodal embeddings from different modalities and passing them through a shared self-attention layer, cross-modal relationships emerge \u003cstrong>implicitly\u003c/strong> in the resulting  representations."},{"id":"id_3ze257ax6","title":"Pairwise Cross-Modal Attention","content":"Instead of implicitly contextualizing information across modalities, Pairwise Cross-Modal Attention \u003cstrong>explicitly\u003c/strong> allows information to flow in both directions by letting each modality alternately serve as the query, while the other as the keys and values in dedicated \u003cstrong>cross-modal attention\u003c/strong> blocks."},{"id":"id_6bjawaxwr","title":"Modality Shifting","content":"Unlike \"Modality Concatenation\" and \"Pairwise Cross-Modal Attention\", Modality Shifting uses a \u003cstrong>gating\u003c/strong> mechanism to shift the primary modality's representation based on cross-modal information with the secondary modalities. This achieves attention-like modulation on the primary modality without performing self-attention."}],"links":{"prev":{"title":"Multimodal Alignment 2 - Contextualized Representation","url":"post8-multimodal_alignment_contextualized_representation.html"},"next":{"title":"Multimodal Transformers - Part 2","url":"post10-multimodal_transformers_part2.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

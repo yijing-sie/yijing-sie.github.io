@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Notes: Multimodal Transference | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ar4tf937t" onclick="const el=document.getElementById('id_ar4tf937t'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_4oynfuihc" onclick="const el=document.getElementById('id_4oynfuihc'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Transfer via Pretrained Models</a><a href="#id_bv4nv44lk" onclick="const el=document.getElementById('id_bv4nv44lk'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Co-Learning</a><a href="#id_ung0vkhtk" onclick="const el=document.getElementById('id_ung0vkhtk'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Model Induction</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Notes: Multimodal Transference</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang <br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/GbgOqFcbgfc?si=HpoZ7YcfHelcFZJ_" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ar4tf937t">
+<h2>Overview</h2>
+<div id="id_viu7fetho">
+<p>Multimodal Transference is the fifth challenge in  multimodal machine learning, and is defined as follows:</p>
+</div>
+<div id="id_x9x2m069u">
+<div class="callout"><p>"Transfer knowledge between modalities, usually to help the primary modality which may be noisy or with limited resources."</p></div>
+</div>
+<div id="id_wt1ttt6xk">
+<p>This challenge breaks into three sub-challenges:</p>
+</div>
+<div id="id_wemch6ukx">
+<ul>
+<li><strong>Transfer (via Pretrained Models):</strong> transfers the knowledge encoded in a <strong>model that was trained on  secondary modalities</strong>  into a <strong>model for the primary modality</strong>. </li>
+<li><strong>Co-Learning:</strong> shares the <strong>representation spaces or targets</strong> between the  primary modality  and  secondary modalities during training.</li>
+<li><strong>Model Induction:</strong> keeps the <strong>two modalities' models entirely separate</strong> but pushes them toward making <strong>compatible predictions</strong> via co-training or co-regularization so that knowledge from  different views of the data is transferred across the different modalities' models through <strong>model predictions</strong> rather than shared representation spaces.</li>
+</ul>
+</div>
+<div id="id_2sddd0knj">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post16-transference.jpg')"><img src="images/post16-transference.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_4oynfuihc">
+<h2>Transfer via Pretrained Models</h2>
+<div id="id_8f6yjloyf">
+<p>The definition of the first subchallenge, Transfer via Pretrained Models, is as follows:</p>
+</div>
+<div id="id_w6m3wjf4t">
+<div class="callout"><p>"Transferring knowledge from large-scale pretrained models to downstream tasks involving the primary modality."</p></div>
+</div>
+<div id="id_ykuwfu820">
+<p> The most straightforward approach is to use  data from the primary modality to <strong>fine-tune</strong> the parameters of a <strong>large-scale pretrained network</strong> that was trained on  data from the secondary modalities. By doing so, the  knowledge that the network learned from the secondary modalities, encoded in the form of network parameters,  can be adapted to the <mark>new task involving the primary modality</mark>.</p>
+</div>
+<div id="id_selsmyyzw">
+<p>Because of the advancements in <strong>Large Language Models (LLMs)</strong>,  the pretrained models used for transference are typically  LLMs. As a result,  many of the techniques for <strong>conditional generation modeling</strong> are also applicable for transference.<br>
+
+<strong>Transfer via Prefix Tuning</strong> technique, for example,  can be achieved through <strong>Conditioning via Prefix Tuning for autoregressive models</strong>, where multiple  related techniques are explained  in detail  in the <a href="post14-multimodal_generation_part1.html" target="_blank">Multimodal Generation - Part 1 </a>  post. (Readers can refer to  the section "Conditioning via Prefix Tuning" in that post.)<br>
+
+<strong>Transfer via Representation Tuning</strong> also can be achieved through <strong>Conditioning via Representation Tuning  for autoregressive models</strong>, where  multiple  related techniques are  explained  in detail   in the <a href="post14-multimodal_generation_part1.html" target="_blank">Multimodal Generation - Part 1 </a>  post.  (Readers can refer to  the section "Conditioning via Representation Tuning" in that post.)<br></p>
+</div>
+<div id="id_a2bxigcv3">
+<p>Below is a summary of the techniques  for <strong>conditional generative modeling</strong> that are also applicable for transference, including for autoregressive models and diffusion models,  and  multimodal transference.  Readers can refer to the following two posts : <a href="post14-multimodal_generation_part1.html" target="_blank">Multimodal Generation - Part 1 </a> and <a href="post14-multimodal_generation_part2.html" target="_blank">Multimodal Generation - Part 2 </a> for  the theoretical and practical  details  of each technique.</p>
+</div>
+<div id="id_s9bf1tdgp">
+<ul>
+<li><strong>Conditioning</strong>: generates outputs  by conditioning directly on  the  primary modality in the input space for diffusion models: $p_\theta(x_{0:T}\mid y) = p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}\mid x_{t},y)$</li>
+<li><strong><a href="https://aclanthology.org/2021.emnlp-main.243.pdf" target="_blank">Prompt Tuning</a></strong>: keeps the pretrained  LLM <strong>frozen</strong> and trains only a small set of <strong>continuous prompt embeddings</strong>, known as <mark>soft prompts</mark>, per downstream tasks. The soft prompts are <strong>prepended</strong> to the input text embeddings to steer the model toward the desired output for tasks involving the primary modality.</li>
+<li><strong>Representation Tuning</strong>:  shifts the representations of data from the primary modality  based on signals from the secondary modalities.</li>
+<li><strong>Classifier gradient tuning</strong>: guides the samples generated by an <strong>unconditional</strong> diffusion models toward a target label by using the <strong>gradient of a separate classifier</strong> to  shift the model's mean at each diffusion step.</li>
+<li><strong>Classifier-free tuning</strong>: guides the samples toward a target label by <strong>jointly</strong> training an unconditional diffusion model and a conditional diffusion model using a <strong>single diffusion network</strong> without any classifier at all.</li>
+</ul>
+</div>
+<div id="id_d66f9ge0q">
+<h3>Multitask and Transfer Learning</h3>
+</div>
+<div id="id_5b85y55bi">
+<p>In the <a href="post5-multimodal_representation_fusion.html" target="_blank">Multimodal Representation Fusion</a> post,  <a href="https://arxiv.org/pdf/2203.01311" target="_blank">HighMMT</a> was introduced as an <mark>efficient representation learning approach for  high-modality settings</mark> where a large number of diverse modalities are involved. <br>
+
+The authors estimate how <mark>heterogeneous</mark> between different <strong>modalities</strong> and their <strong>pairwise interactions </strong>are by using transfer-learning performance to build a <mark>modality heterogeneity matrix</mark> and an <mark>interaction heterogeneity matrix</mark>. These matrices then guide which model parameters can be clustered and shared across modalities versus which need to stay separate, enabling more efficient fusion as the number of modalities increases. This yields a single  <strong>heterogeneity-aware</strong> network, HighMMT,   that scales up to 10 modalities, such as text, image, audio, video, sensors, etc., and  that dynamically shares parameters based on modality heterogeneity and interaction heterogeneity, improving <strong>scalability</strong> across multiple modalities and tasks. HighMMT also shows <strong>the ability to transfer</strong> to completely new modalities and tasks through <strong>few-shot fine-tuning</strong> which  requires only a few labeled training examples.</p>
+</div>
+</section>
+<section id="id_bv4nv44lk">
+<h2>Co-Learning</h2>
+<div id="id_sv2hgqmch">
+<p>The definition of the second subchallenge, Co-Learning, is as follows:</p>
+</div>
+<div id="id_qo795s8an">
+<div class="callout"><p>"Transferring information from secondary to primary modality by sharing representation spaces between both modalities."</p></div>
+</div>
+<div id="id_8tdv1b6ub">
+<h3>Co-Learning via Representation</h3>
+</div>
+<div id="id_ssh1ybu63">
+<p>Recall that in the <a href="post6-multimodal_representation_coordination_fission.html" target="_blank">Multimodal Coordination and Fission</a> post, <mark>Representation Coordination</mark> is a sub-challenge for<strong> representation learning</strong> in multimodal machine learning. Representation coordination <mark>maps input modalities to an equal number of aligned representations</mark> by using <strong>separate encoders for each modality</strong>, resulting in <strong>one output representation per input modality</strong>. The idea is to coordinate modality encoders so that their output representations stay connected. (Readers can refer to the section "Representation Coordination" in that post.)
+<br>
+</p>
+</div>
+<div id="id_dy7tng6dd">
+<p>Many of the ideas for  coordinating representations are also applicable for transference.  <a href="https://arxiv.org/pdf/1301.3666" target="_blank">Zero-Shot Learning Through Cross-Modal Transfer</a> proposes a <strong>classification</strong> model for <mark>zero-shot learning</mark> which  requires the model to  classify instances whose classes have <mark>zero training instances</mark>. <br>
+
+The zero-shot model first represents each training image  $x^{(i)}$ with an $F$-dimensional image feature vector $x\in\mathbb{R}^F$ and represents  each class name $y$ with a $50$-dimensional <a href="https://aclanthology.org/P12-1092.pdf" target="_blank">word vector</a>  $w_y\in\mathbb{R}^{50}$. The <a href="https://aclanthology.org/P12-1092.pdf" target="_blank">word vectors</a> $w_y$ are obtained from a pretrained vector-space neural network model that <strong>captures the syntactic and semantic information of words</strong> from unsupervised  large text corpora. Then, the  model learns a linear projection layer, parameterized by $\theta\in\mathbb{R}^{50\times F}$, to <mark>map an image feature vector $x$ to the word vector $w_y$ of its belonging class</mark>, where $\theta$ is trained to minimize the sum of squared Euclidean distances $\sum\|w_y-\theta x\|^2$ over all labeled training pairs $(x^{(i)}, y)$. This image-to-word mapping implicitly performs <strong>visual grounding on the word vectors</strong>.
+
+
+</p>
+</div>
+<div id="id_31j5xybwn">
+<p>To tackle the problem of learning classifiers for classes with zero training instances, the zero-shot model first uses an <strong>outlier detector</strong> to determine whether  an instance comes from one of the seen classes or unseen classes. Based on the output of the outlier detector, the model then uses one of <strong>two classifiers, one for the seen case and one for the unseen case</strong>, to generate the final prediction. In the <strong>seen case</strong>, the final prediction is generated by  an ordinary classifier that is trained on  the original image feature vectors $x$ to predict one of the seen classes, while in the <strong>unseen case</strong>, the final prediction is the unseen class $y'$ whose word vector $w_{y'}$ is closest to $\theta x$.</p>
+</div>
+<div id="id_qey4mg9s3">
+<p><a href="https://arxiv.org/pdf/2102.05918" target="_blank">ALIGN (A Large-scale ImaGe andNoisy-text embedding)</a>  scales up the idea of representation coordination by  using the <strong><mark>contrastive loss</mark>, essentially the same one used in <a href="https://pdf.stafforini.com/radford-2021-learning-transferable-visual.pdf" target="_blank">CLIP</a></strong>,  to train an image encoder and  a text encoder on <strong>large, noisy <mark>image-text pairs</mark></strong>. This yields coordinated image and text encoders that generate <mark>aligned visual and language representations</mark>, enabling zero-shot image classification. The contrastive loss pulls together the representations of matching ("positive") pairs while pushing apart mismatched ("negative") pairs. <strong>The key difference between ALIGN and <a href="https://pdf.stafforini.com/radford-2021-learning-transferable-visual.pdf" target="_blank">CLIP</a> lies in the  training data</strong>. CLIP was trained on  $400$ million image-text pairs that require more complex filtering and cleaning steps during the data collection process, while ALIGN was trained on <strong>$1.8$ billion noisy pairs of image and  alt-text (short for alternative text)</strong> with only a minimal filtering process.  (To see how CLIP works, readers can refer to the section "Coordination with Contrastive Learning" in  the <a href="post6-multimodal_representation_coordination_fission.html" target="_blank">Multimodal Coordination and Fission</a> post.)</p>
+</div>
+<div id="id_c6ydmkq77">
+<p>In addition to Representation Coordination, <mark>Representation Fusion</mark> which is another sub-challenge for <strong>representation learning</strong> in multimodal machine learning  can also be extended to transference. (Readers can refer to the <a href="post5-multimodal_representation_fusion.html" target="_blank">Multimodal Representation Fusion</a> post for more details and related techniques.) For multimodal co-learning, representation fusion approaches can be used  to fuse the representations of the primary modality and  secondary modality during training, and then <mark>at test time, fill  the representation of the secondary modality with zeros</mark>.  Studies have shown that a model trained by fusing both modalities together and then dropping the secondary modality at test time can outperform a model trained on the primary modality alone.</p>
+</div>
+<div id="id_dol6xrigt">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post16-transference_via_representation_fusion.jpg')"><img src="images/post16-transference_via_representation_fusion.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_2ai7wbkt9">
+<h3>Co-Learning via Generation</h3>
+</div>
+<div id="id_uj7gsrfmd">
+<p>Co-learning can also be achieved through generation, which is defined as:</p>
+</div>
+<div id="id_qbszt23l7">
+<div class="callout"><p>"Transferring information from secondary to primary modality by using the secondary modality as a generation target."</p></div>
+</div>
+<div id="id_1vnd7p4p8">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post16-colearning_via_generation.jpg')"><img src="images/post16-colearning_via_generation.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_j75q9l09r">
+<p><a href="https://arxiv.org/pdf/1911.02683" target="_blank">Language-Shaped Learning (LSL)</a> is a model that uses  <strong>language to guide visual representations</strong> in order to improve image classification performance in few-shot settings where <strong>class descriptions are available during training but not at test time</strong>. LSL trains a classifier and a language model  <strong>together</strong> with an objective function that encourages the classifier  not only to  predict  well but also to encode the images in representations  that are <strong>informative</strong> enough for the language model to generate the class descriptions. At test time, the language model is simply discarded, and <mark>only the classifier is used for classification</mark>.
+
+</p>
+</div>
+<div id="id_mv1g7h6tz">
+<p><a href="https://arxiv.org/pdf/1812.07809" target="_blank">Multimodal Cyclic Translation Network (MCTN)</a> is a model for multimodal sentiment prediction and is composed of a  <strong>sequence to sequence (Seq2Seq) model</strong> and a predictor.
+The Seq2Seq model  <mark> learns joint multimodal representations by  translating between a source modality and a target modality</mark>, and the  predictor  learns to <strong>predict sentiment based on the  joint representations</strong>. The whole MCTN model is trained <strong>end-to-end</strong>. After training is complete, <mark>only the source modality is needed at test time.</mark>
+
+<br>
+
+MCTN is trained with <strong>paired</strong> samples ($\mathbf{X}^S, \mathbf{X}^T$) from the source and target modalities, such as the text transcript and the corresponding video segment, through  cyclic translation. The encoder of the Seq2Seq first takes as input the source sample $\mathbf{X}^S$  and generates a  <strong>forward</strong> representation $\mathcal{E}_{S\to T}$, which is fed to the decoder  to generate  the predicted target sample $ \hat{\mathbf{X}}^T$, and then the encoder  takes as input the <strong>predicted</strong> target sample $ \hat{\mathbf{X}}^T$ and generates a  <strong>backward</strong> representation $\mathcal{E}_{T\to S}$, which is fed to the decoder to <strong>reconstruct</strong> the original source  sample $ \hat{\mathbf{X}}^S$. <mark>Only the forward representation $\mathcal{E}_{S\to T}$ is used  as the joint representation</mark> and fed to the predictor for sentiment prediction so that the target modality is not needed at test time.  </p>
+</div>
+<div id="id_f9eek1jq2">
+<p><a href="https://arxiv.org/pdf/2010.06775" target="_blank">Vokenization</a> is a method for <mark>learning contextualized language representations grounded in visual information</mark> by training a <strong>visually-supervised</strong> language <a href="https://aclanthology.org/N19-1423.pdf" target="_blank">BERT</a> model. 
+
+
+The BERT model takes text tokens as input and generates a  feature vector for each text token. To <strong>visually-supervise</strong> the BERT model,  the feature vector of each text token generated by the BERT model is fed to a linear layer followed by a softmax layer that predicts <strong>a related image  (called a visualized token, or voken)</strong>. This <mark>grounds the representations learned by BERT in visual information</mark>, so that the model can perform better on downstream <strong>language-only tasks</strong>.
+
+<br> However, instead of relying on a large aligned token-voken dataset, which is also unavailable at the time, the paper first pre-trains a  <mark>vokenization processor (i.e., vokenizer)</mark> on a relatively small image-captioning dataset. The vokenizer <strong>maps each text token to its most related image (i.e., its voken) by retrieving</strong> from a set of images using a token-image relevance scoring function.<br>
+
+
+Once the vokenizer is trained, it is used to <strong>annotate large language corpora with vokens</strong>, which serve as the labels for the BERT model. The BERT model is then trained <strong>simultaneously</strong> with the following two objectives
+
+</p>
+</div>
+<div id="id_28j93yg0o">
+<ol>
+<li><strong>Masked Language Model (MLM):</strong> randomly replace input text tokens with a <code>[MASK]</code> token, and the BERT model is trained to predict the original tokens.</li>
+<li><strong>Voken Classification:</strong> a linear layer followed by a softmax layer on top of the BERT model predicts the voken of every input text token, where the vokens  are annotated by the pretrained vokenizer.</li>
+</ol>
+</div>
+<div id="id_0hn0kcya1">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post16-MCNT.jpg')"><img src="images/post16-MCNT.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post16-vokenization.jpg')"><img src="images/post16-vokenization.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_qqsy5hpkp">
+<p>However, co-learning may not always work.  <a href="https://arxiv.org/pdf/2109.10246" target="_blank">Does Vision-and-Language Pretraining Improve Lexical Grounding?</a> finds that on language-only tasks, vision-and-language (VL) models fail to significantly outperform its text-only variants. For sentence-level tasks such as semantic role labeling and entity coreference, when trained on the same text data, the two VL pretrained BERT, such as  VisualBERT and  <a href="https://arxiv.org/html/1904.01766v2" target="_blank">VideoBERT</a>,  show <strong>little to no improvement</strong> over the text-only <a href="https://arxiv.org/pdf/1810.04805" target="_blank">BERT</a> model. Even on tasks that are seemingly multimodal such as Physical commonsense question answering task,  the visual signal  added  through <strong>co-learning </strong>  yields only <strong>marginal gains</strong>.</p>
+</div>
+</section>
+<section id="id_ung0vkhtk">
+<h2>Model Induction</h2>
+<div id="id_auro8p8lk">
+<p>The definition of the third  subchallenge, Model Induction, is as follows:</p>
+</div>
+<div id="id_gzy9js07g">
+<div class="callout"><p>"Keeping individual unimodal models separate but inducing common behavior across separate models."</p></div>
+</div>
+<div id="id_517yz4f6v">
+<h3>Self-Training</h3>
+</div>
+<div id="id_ti0z4nqe1">
+<p>Self-training is a semi-supervised approach for a dataset that contains both labeled data and unlabeled data. For a classification problem,  the self-training procedure is as follows:
+
+
+
+
+</p>
+</div>
+<div id="id_hsctyl3nh">
+<ol>
+<li>Train a classifier on the labeled data.</li>
+<li>Run the learned classifier on the unlabeled data and select the pseudo-labels for those the classifier is most confident about.</li>
+<li>Move the selected pseudo-labeled  data to the labeled set.</li>
+<li>If a stopping criterion is met ( for example, when no unlabeled data remain ), then return the classifier for testing; else, go back to <code>1.</code>  to train the classifier on the enlarged labeled set.</li>
+</ol>
+</div>
+<div id="id_zipbr9k7v">
+<p><a href="https://arxiv.org/pdf/2010.03622" target="_blank">Theoretical Analysis of Self-Training with Deep Networks on Unlabeled Data</a> shows that  under the <mark>expansion assumption</mark> and <mark>separation assumption</mark> on the data, <mark>self-training with input consistency regularization  can achieve high accuracy in predicting true classes.</mark> <strong>Input consistency regularization</strong> encourages a model to make <strong>consistent</strong> predictions for a data point and  its transformed versions, where the transformations are obtained via  <strong>data augmentations</strong> or <strong>adversarial perturbations</strong>.
+
+<br >
+
+The <mark>expansion</mark> assumption  says that the data distribution has good <mark>continuity within each class</mark>.  Let $k$ denote a ground-truth class, $S$ denote a subset of data points in class $k$, $P(S\mid k)$ denote the probability mass carried by $S$ conditioned on class $k$, and $\mathcal{N}(S)$ denote the neighborhood of $S$.  $\mathcal{N}(S)$ can be intuitively thought of as the collection of  data points within a small $\ell_2$ distance from $S$. The expansion assumption states that for every subset $S$ such that $P(S\mid k) \leq a$,  $P(\mathcal{N}(S)\mid k)$ is large relative to $P(S\mid k)$. Formally, 
+$$P(\mathcal{N}(S)\mid k) \geq c P(S\mid k) \qquad \forall S \text{ s.t.  } P(S\mid k) \leq a$$
+where $c > 1$ is the expansion factor, and $a\in (0,1)$ is a small constant that limits how large the set $S$ can be.
+
+<br>
+
+<strong>Input consistency regularization</strong> ensures that the model has good continuity <strong>locally within each class</strong>, and the <strong>expansion property</strong> pushes this continuity <strong>globally within each class</strong>. Together, within each  ground-truth class, any set of incorrectly pseudo-labeled data points is <strong>gradually denoised</strong> by its correctly pseudo-labeled neighborhood, whose probability mass is large compared to that of the wrong pseudo-labeled set.
+
+
+<br>
+
+ The <mark>separation</mark> assumption states that the neighborhoods of data points across different classes <mark>barely overlap</mark>. Therefore, nearby data points <strong>rarely</strong> have different ground-truth labels. The separation assumption keeps different classes sufficiently apart so that the transformation of $x$ <strong>rarely</strong> crosses a class boundary, i.e.,  true labels are consistent under input transformations.</p>
+</div>
+<div id="id_kgqrsd0ic">
+<p>In summary, for self-training to work well, don't label all the unlabeled data at once, and use it with input consistency regularization via data augmentations or adversarial perturbations.</p>
+</div>
+<div id="id_34eunmyyv">
+<h3>Co-Training</h3>
+</div>
+<div id="id_d80kzh8ju">
+<p>Let $X_1$ and $X_2$ denote two different modalities/views and $Y$ denote the labels to predict. For datasets contain few labeled data $\{x_1^L, x_2^L, y\}$ and a lot of  unlabeled data $\{x_1^U, x_2^U\}$, the  co-training procedure is as follows: 
+</p>
+</div>
+<div id="id_aa1faglwp">
+<ol>
+<li>Train two separate  unimodal classifiers, $f_1$ on $\{x_1^L, y\}$ and $f_2$ on $\{x_2^L, y\}$.</li>
+<li>Run $f_1$ on $\{x_1^U\}$ and select the pseudo-labels for those that $f_1$ is most confident about.</li>
+<li>Add  the selected  pseudo-labels $\{x_1^U, x_2^U, y=f_1(x_1^U)\}$ to the current labeled set.</li>
+<li>Train $f_2$ on the enlarged labeled set.</li>
+<li>Run $f_2$ on $\{x_2^U\}$ and select the pseudo-labels for those that $f_2$ is most confident about.</li>
+<li>Add  the selected  pseudo-labels $\{x_1^U, x_2^U, y=f_2(x_2^U)\}$ to the current labeled set.</li>
+<li>If a stopping criterion is met ( for example, when no unlabeled data remain ), then return $f_1$ and $f_2$ for testing; else, go back to <code>1.</code>  to train $f_1$ and $f_2$ on the enlarged labeled set.<br><br>▶ At test time, ensemble $f_1$ and $f_2$ to produce the final predictions.</li>
+</ol>
+</div>
+<div id="id_f0vidu16o">
+<p>There are two assumptions  needed for co-training to work well:</p>
+</div>
+<div id="id_8krob2as9">
+<ol>
+<li><strong>View Sufficiency:</strong> Each modality/view alone is sufficient to predict the labels.</li>
+<li><strong>Conditional Independence ($X_1 \perp X_2 \mid Y$ or equivalently $I(X_1; X_2 \mid Y) = 0$):</strong>  Given the  true labels $Y$, $X_1$ and $X_2$ should be as independent  as possible.  Or equivalently, there is no task-<strong>irrelevant</strong> information shared  between $X_1$ and $X_2$. <br>This assumption says that there are examples where $f_1$ is highly confident while $f_2$ is uncertain (and vice-versa), which allows one model to generate informative pseudo-labels for the other.<br></li>
+<li><strong>Label consistency:</strong> Similar data points have similar labels, and this property can be improved by Input consistency regularization.</li>
+</ol>
+</div>
+<div id="id_h001faq1v">
+<p><strong><a href="https://arxiv.org/pdf/2010.09709v2" target="_blank">Co-training Contrastive Learning of Visual Representation (CoCLR)</a></strong> is a <mark>self-supervised co-training</mark> method for visual-only <strong>video representation</strong> learning that uses <strong>two views of the same video</strong>, RGB frames and optical flow, to improve the <a href="https://arxiv.org/pdf/1807.03748" target="_blank">InfoNCE</a> loss. <br>
+For a given data point,  InfoNCE is an objective that <strong>discriminates</strong> the data point's <mark>matching ("positive")</mark> counterpart against other <mark>mismatched  ("negative")</mark> data points.  In video representation learning,  a data point is a <strong>video clip</strong>, and  a video clip's  positive points are typically its transformed  versions obtained via <strong>data augmentation</strong>. Therefore, <mark>InfoNCE  focuses on instance discrimination</mark>, irrespective of the semantic relationships between clips. InfoNCE treats different clips that are semantically related, such as two clips of the same action, as negatives.  Since  InfoNCE  encourages the model to pull together the representations of positive pairs while pushing apart those of negative pairs, this causes the representations of semantically related clips being pushed apart, even though they should be close.<br>
+
+
+Given a dataset with $N$ video clips, let $x_i = \{x_{1i},x_{2i}\}$ denote a video clip, where $x_{1i}$ refer to <strong>RGB frames</strong> of the clip, and $x_{2i}$ refer to <strong>optical  flows</strong> of the clip. The goal of self-supervised video representation learning is to <mark>co-train  the RGB network $f_1$ and flow network $f_2$, so $z_{1i}=f_1(x_{1i})$</mark> and  $z_{2i}=f_2(x_{2i})$, the representations of the RGB frames and optical flows of a clip can be effectively used for downstream tasks.
+<strong>The training has two stages</strong>:  In the first stage, the RGB network $f_1$ and the flow network $f_2$ are trained independently with the <strong>original  InfoNCE</strong>. <br>
+
+
+<mark>In the second stage (the co-training stage)</mark>,  training <strong>alternates</strong> between the two networks. <br> 
+In this stage, <mark>CoCLR  constructs the positive sets beyond instance lavel  by treating semantically related clips as positive pairs</mark>  when updating the networks with contrastive loss.  Intuitively, for a given clip, semantically  related clips that are very <strong>hard</strong> to discover  in the view of RGB frames can often be easily determined through the view of optical flows, and vice versa.  This motivates the choice of <strong>determining the positive points for a sample in one view  by the network  in other view</strong>. 
+
+In addition, in this stage, both networks are updated with <a href="https://arxiv.org/pdf/1912.06430" target="_blank">multi-instance InfoNCE</a> loss which handles the case of multiple positives for a given sample. For view $v\in\{1,2\}$ :
+
+$$\begin{equation}\mathcal{L}_v = -\frac{1}{N}\sum_{i=1}^{N}\left[\log \frac{\sum_{p\in\mathcal{P}_{vi}}\exp(z_{vi}^Tz_{vp}/\tau)}{\sum_{p\in\mathcal{P}_{vi}}\exp(z_{vi}^Tz_{vp}/\tau)+\sum_{n\in\mathcal{N}_{vi}}\exp(z_{vi}^Tz_{vn}/\tau)}  \right]\end{equation}$$
+
+where $\tau$ is the temperature parameter, $\mathcal{P}_{vi}$ and $\mathcal{N}_{vi}$ denote the <strong>positive</strong> and <strong>negative</strong> set for the view sample $x_{vi}$, respectively.<br>
+Take, for example,   RGB frames (view 1). The positive set $\mathcal{P}_{1i}$ is constructed as follows:
+
+$$\begin{equation} \mathcal{P}_{1i} = \{\psi_a(x_{1i})\} \cup \{x_{1k} \mid k \in \operatorname{topK}(\{z_{2i}^T z_{2j} \mid j \in \{1,\dots,N\}\})\} \end{equation}$$
+where $\psi_a(\cdot)$ denote a <strong>data augmentation function</strong>, and $\operatorname{topK}(\cdot)$ operator returns the <strong>indices</strong> corresponding to the top-$K$ values in the given set. (i.e., $k\in\{1,\cdots,N\}$).
+<br>
+The negative set $\mathcal{N}_{vi}$ is simply the <strong>complement</strong> of the positive set $\mathcal{P}_{vi}$.<br>
+The co-training procedure proceeds as follows:</p>
+</div>
+<div id="id_j9ocvxxu9">
+<ol>
+<li>Use $f_2$  to determine positive sets $\mathcal{P}_{1i}$ for each clip  in the RGB view by running <code>Eq.(2)</code>.</li>
+<li>Update $f_1$ by optimizing $\mathcal{L}_1$ in <code>Eq.(1)</code>.</li>
+<li>Use $f_1$  to determine positive sets $\mathcal{P}_{2i}$ for each clip  in the optical flow view by running <code>Eq.(2)</code>.</li>
+<li>Update $f_2$ by optimizing $\mathcal{L}_2$ in <code>Eq.(1)</code>.</li>
+<li>Return  $f_1$ and $f_2$ if a stopping criterion is met ( for example, when the performance of both networks stops improving); else go back to step <code>1.</code>.</li>
+</ol>
+</div>
+<div id="id_whkw6d7jj">
+<p>As this alternation repeats, both networks improve, and the representations become stronger because harder positives are determined for each other. No class labels are used in any stage, and at inference either network or both can be used.</p>
+</div>
+<div id="id_9p9vps91j">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post16-CoCLR.jpg')"><img src="images/post16-CoCLR.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_45oudh3e8">
+<h3>Co-Regularization</h3>
+</div>
+<div id="id_zwbf9v6z3">
+<p> Given two modalities $X_1$ and $X_2$, co-regularization  simply adds a loss term to ensure the  predictions generated by individual unimodal models are similar: 
+$$L = (f_1(X_1) - f_2(X_2))^2$$
+
+This loss term pushes the unimodal classifiers toward consistent outputs. </p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title"> Transfer via Pretrained Models usually choose language models </div><p style="margin-bottom:0;">The powerful capability in large language models (LLMs) make them the most common choice for  transference. Many of the techniques for conditional generative modeling are also applicable for transference.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Co-Learning shares representation spaces between both modalities</div><p style="margin-bottom:0;">Many of the techniques for Representation Coordination and Representation Fusion are also applicable for co-learning. However, co-learning may not always work even on tasks that are seemingly multimodal, it may yield only marginal gains.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Model Induction trains individual unimodal models</div><p style="margin-bottom:0;">Input consistency regularization is important for both self-training and co-training. In addition, for co-training to work well, each view/modality alone should be sufficient to predict the labels and that there should be examples where one unimodal model is highly confident while the other is not, and  vice versa.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post15-multimodal_generation_part2.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Generation - Part 2 (VAE &amp; Diffusion)</span>
+                    </div>
+                </a>
+<div style="flex:1;"></div>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Notes: Multimodal Transference","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang \u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_vrzbt5ct3","text":"Lecture Video","url":"https://youtu.be/GbgOqFcbgfc?si=HpoZ7YcfHelcFZJ_","icon":"paper"},{"id":"id_vjeqaju4g","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_zk0u4nclt","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ar4tf937t","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_viu7fetho","type":"paragraph","content":"Multimodal Transference is the fifth challenge in  multimodal machine learning, and is defined as follows:"},{"id":"id_x9x2m069u","type":"callout","content":"\"Transfer knowledge between modalities, usually to help the primary modality which may be noisy or with limited resources.\""},{"id":"id_wt1ttt6xk","type":"paragraph","content":"This challenge breaks into three sub-challenges:"},{"id":"id_wemch6ukx","type":"list","items":["\u003cstrong>Transfer (via Pretrained Models):\u003c/strong> transfers the knowledge encoded in a \u003cstrong>model that was trained on  secondary modalities\u003c/strong>  into a \u003cstrong>model for the primary modality\u003c/strong>. ","\u003cstrong>Co-Learning:\u003c/strong> shares the \u003cstrong>representation spaces or targets\u003c/strong> between the  primary modality  and  secondary modalities during training.","\u003cstrong>Model Induction:\u003c/strong> keeps the \u003cstrong>two modalities' models entirely separate\u003c/strong> but pushes them toward making \u003cstrong>compatible predictions\u003c/strong> via co-training or co-regularization so that knowledge from  different views of the data is transferred across the different modalities' models through \u003cstrong>model predictions\u003c/strong> rather than shared representation spaces."]},{"id":"id_2sddd0knj","type":"data-grid","cards":[{"id":"id_tv4rtck0c","type":"image","url":"images/post16-transference.jpg"}]}]},{"id":"id_4oynfuihc","navTitle":"Transfer via Pretrained Models","title":"Transfer via Pretrained Models","blocks":[{"id":"id_8f6yjloyf","type":"paragraph","content":"The definition of the first subchallenge, Transfer via Pretrained Models, is as follows:"},{"id":"id_w6m3wjf4t","type":"callout","content":"\"Transferring knowledge from large-scale pretrained models to downstream tasks involving the primary modality.\""},{"id":"id_ykuwfu820","type":"paragraph","content":" The most straightforward approach is to use  data from the primary modality to \u003cstrong>fine-tune\u003c/strong> the parameters of a \u003cstrong>large-scale pretrained network\u003c/strong> that was trained on  data from the secondary modalities. By doing so, the  knowledge that the network learned from the secondary modalities, encoded in the form of network parameters,  can be adapted to the \u003cmark>new task involving the primary modality\u003c/mark>."},{"id":"id_selsmyyzw","type":"paragraph","content":"Because of the advancements in \u003cstrong>Large Language Models (LLMs)\u003c/strong>,  the pretrained models used for transference are typically  LLMs. As a result,  many of the techniques for \u003cstrong>conditional generation modeling\u003c/strong> are also applicable for transference.\u003cbr>\n\n\u003cstrong>Transfer via Prefix Tuning\u003c/strong> technique, for example,  can be achieved through \u003cstrong>Conditioning via Prefix Tuning for autoregressive models\u003c/strong>, where multiple  related techniques are explained  in detail  in the \u003ca href=\"post14-multimodal_generation_part1.html\" target=\"_blank\">Multimodal Generation - Part 1 \u003c/a>  post. (Readers can refer to  the section \"Conditioning via Prefix Tuning\" in that post.)\u003cbr>\n\n\u003cstrong>Transfer via Representation Tuning\u003c/strong> also can be achieved through \u003cstrong>Conditioning via Representation Tuning  for autoregressive models\u003c/strong>, where  multiple  related techniques are  explained  in detail   in the \u003ca href=\"post14-multimodal_generation_part1.html\" target=\"_blank\">Multimodal Generation - Part 1 \u003c/a>  post.  (Readers can refer to  the section \"Conditioning via Representation Tuning\" in that post.)\u003cbr>"},{"id":"id_a2bxigcv3","type":"paragraph","content":"Below is a summary of the techniques  for \u003cstrong>conditional generative modeling\u003c/strong> that are also applicable for transference, including for autoregressive models and diffusion models,  and  multimodal transference.  Readers can refer to the following two posts : \u003ca href=\"post14-multimodal_generation_part1.html\" target=\"_blank\">Multimodal Generation - Part 1 \u003c/a> and \u003ca href=\"post14-multimodal_generation_part2.html\" target=\"_blank\">Multimodal Generation - Part 2 \u003c/a> for  the theoretical and practical  details  of each technique."},{"id":"id_s9bf1tdgp","type":"list","items":["\u003cstrong>Conditioning\u003c/strong>: generates outputs  by conditioning directly on  the  primary modality in the input space for diffusion models: $p_\\theta(x_{0:T}\\mid y) = p(x_T)\\prod_{t=1}^{T}p_\\theta(x_{t-1}\\mid x_{t},y)$","\u003cstrong>\u003ca href=\"https://aclanthology.org/2021.emnlp-main.243.pdf\" target=\"_blank\">Prompt Tuning\u003c/a>\u003c/strong>: keeps the pretrained  LLM \u003cstrong>frozen\u003c/strong> and trains only a small set of \u003cstrong>continuous prompt embeddings\u003c/strong>, known as \u003cmark>soft prompts\u003c/mark>, per downstream tasks. The soft prompts are \u003cstrong>prepended\u003c/strong> to the input text embeddings to steer the model toward the desired output for tasks involving the primary modality.","\u003cstrong>Representation Tuning\u003c/strong>:  shifts the representations of data from the primary modality  based on signals from the secondary modalities.","\u003cstrong>Classifier gradient tuning\u003c/strong>: guides the samples generated by an \u003cstrong>unconditional\u003c/strong> diffusion models toward a target label by using the \u003cstrong>gradient of a separate classifier\u003c/strong> to  shift the model's mean at each diffusion step.","\u003cstrong>Classifier-free tuning\u003c/strong>: guides the samples toward a target label by \u003cstrong>jointly\u003c/strong> training an unconditional diffusion model and a conditional diffusion model using a \u003cstrong>single diffusion network\u003c/strong> without any classifier at all."]},{"id":"id_d66f9ge0q","type":"subsection","content":"Multitask and Transfer Learning"},{"id":"id_5b85y55bi","type":"paragraph","content":"In the \u003ca href=\"post5-multimodal_representation_fusion.html\" target=\"_blank\">Multimodal Representation Fusion\u003c/a> post,  \u003ca href=\"https://arxiv.org/pdf/2203.01311\" target=\"_blank\">HighMMT\u003c/a> was introduced as an \u003cmark>efficient representation learning approach for  high-modality settings\u003c/mark> where a large number of diverse modalities are involved. \u003cbr>\n\nThe authors estimate how \u003cmark>heterogeneous\u003c/mark> between different \u003cstrong>modalities\u003c/strong> and their \u003cstrong>pairwise interactions \u003c/strong>are by using transfer-learning performance to build a \u003cmark>modality heterogeneity matrix\u003c/mark> and an \u003cmark>interaction heterogeneity matrix\u003c/mark>. These matrices then guide which model parameters can be clustered and shared across modalities versus which need to stay separate, enabling more efficient fusion as the number of modalities increases. This yields a single  \u003cstrong>heterogeneity-aware\u003c/strong> network, HighMMT,   that scales up to 10 modalities, such as text, image, audio, video, sensors, etc., and  that dynamically shares parameters based on modality heterogeneity and interaction heterogeneity, improving \u003cstrong>scalability\u003c/strong> across multiple modalities and tasks. HighMMT also shows \u003cstrong>the ability to transfer\u003c/strong> to completely new modalities and tasks through \u003cstrong>few-shot fine-tuning\u003c/strong> which  requires only a few labeled training examples."}]},{"id":"id_bv4nv44lk","navTitle":"Co-Learning","title":"Co-Learning","blocks":[{"id":"id_sv2hgqmch","type":"paragraph","content":"The definition of the second subchallenge, Co-Learning, is as follows:"},{"id":"id_qo795s8an","type":"callout","content":"\"Transferring information from secondary to primary modality by sharing representation spaces between both modalities.\""},{"id":"id_8tdv1b6ub","type":"subsection","content":"Co-Learning via Representation"},{"id":"id_ssh1ybu63","type":"paragraph","content":"Recall that in the \u003ca href=\"post6-multimodal_representation_coordination_fission.html\" target=\"_blank\">Multimodal Coordination and Fission\u003c/a> post, \u003cmark>Representation Coordination\u003c/mark> is a sub-challenge for\u003cstrong> representation learning\u003c/strong> in multimodal machine learning. Representation coordination \u003cmark>maps input modalities to an equal number of aligned representations\u003c/mark> by using \u003cstrong>separate encoders for each modality\u003c/strong>, resulting in \u003cstrong>one output representation per input modality\u003c/strong>. The idea is to coordinate modality encoders so that their output representations stay connected. (Readers can refer to the section \"Representation Coordination\" in that post.)\n\u003cbr>\n"},{"id":"id_dy7tng6dd","type":"paragraph","content":"Many of the ideas for  coordinating representations are also applicable for transference.  \u003ca href=\"https://arxiv.org/pdf/1301.3666\" target=\"_blank\">Zero-Shot Learning Through Cross-Modal Transfer\u003c/a> proposes a \u003cstrong>classification\u003c/strong> model for \u003cmark>zero-shot learning\u003c/mark> which  requires the model to  classify instances whose classes have \u003cmark>zero training instances\u003c/mark>. \u003cbr>\n\nThe zero-shot model first represents each training image  $x^{(i)}$ with an $F$-dimensional image feature vector $x\\in\\mathbb{R}^F$ and represents  each class name $y$ with a $50$-dimensional \u003ca href=\"https://aclanthology.org/P12-1092.pdf\" target=\"_blank\">word vector\u003c/a>  $w_y\\in\\mathbb{R}^{50}$. The \u003ca href=\"https://aclanthology.org/P12-1092.pdf\" target=\"_blank\">word vectors\u003c/a> $w_y$ are obtained from a pretrained vector-space neural network model that \u003cstrong>captures the syntactic and semantic information of words\u003c/strong> from unsupervised  large text corpora. Then, the  model learns a linear projection layer, parameterized by $\\theta\\in\\mathbb{R}^{50\\times F}$, to \u003cmark>map an image feature vector $x$ to the word vector $w_y$ of its belonging class\u003c/mark>, where $\\theta$ is trained to minimize the sum of squared Euclidean distances $\\sum\\|w_y-\\theta x\\|^2$ over all labeled training pairs $(x^{(i)}, y)$. This image-to-word mapping implicitly performs \u003cstrong>visual grounding on the word vectors\u003c/strong>.\n\n\n"},{"id":"id_31j5xybwn","type":"paragraph","content":"To tackle the problem of learning classifiers for classes with zero training instances, the zero-shot model first uses an \u003cstrong>outlier detector\u003c/strong> to determine whether  an instance comes from one of the seen classes or unseen classes. Based on the output of the outlier detector, the model then uses one of \u003cstrong>two classifiers, one for the seen case and one for the unseen case\u003c/strong>, to generate the final prediction. In the \u003cstrong>seen case\u003c/strong>, the final prediction is generated by  an ordinary classifier that is trained on  the original image feature vectors $x$ to predict one of the seen classes, while in the \u003cstrong>unseen case\u003c/strong>, the final prediction is the unseen class $y'$ whose word vector $w_{y'}$ is closest to $\\theta x$."},{"id":"id_qey4mg9s3","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2102.05918\" target=\"_blank\">ALIGN (A Large-scale ImaGe andNoisy-text embedding)\u003c/a>  scales up the idea of representation coordination by  using the \u003cstrong>\u003cmark>contrastive loss\u003c/mark>, essentially the same one used in \u003ca href=\"https://pdf.stafforini.com/radford-2021-learning-transferable-visual.pdf\" target=\"_blank\">CLIP\u003c/a>\u003c/strong>,  to train an image encoder and  a text encoder on \u003cstrong>large, noisy \u003cmark>image-text pairs\u003c/mark>\u003c/strong>. This yields coordinated image and text encoders that generate \u003cmark>aligned visual and language representations\u003c/mark>, enabling zero-shot image classification. The contrastive loss pulls together the representations of matching (\"positive\") pairs while pushing apart mismatched (\"negative\") pairs. \u003cstrong>The key difference between ALIGN and \u003ca href=\"https://pdf.stafforini.com/radford-2021-learning-transferable-visual.pdf\" target=\"_blank\">CLIP\u003c/a> lies in the  training data\u003c/strong>. CLIP was trained on  $400$ million image-text pairs that require more complex filtering and cleaning steps during the data collection process, while ALIGN was trained on \u003cstrong>$1.8$ billion noisy pairs of image and  alt-text (short for alternative text)\u003c/strong> with only a minimal filtering process.  (To see how CLIP works, readers can refer to the section \"Coordination with Contrastive Learning\" in  the \u003ca href=\"post6-multimodal_representation_coordination_fission.html\" target=\"_blank\">Multimodal Coordination and Fission\u003c/a> post.)"},{"id":"id_c6ydmkq77","type":"paragraph","content":"In addition to Representation Coordination, \u003cmark>Representation Fusion\u003c/mark> which is another sub-challenge for \u003cstrong>representation learning\u003c/strong> in multimodal machine learning  can also be extended to transference. (Readers can refer to the \u003ca href=\"post5-multimodal_representation_fusion.html\" target=\"_blank\">Multimodal Representation Fusion\u003c/a> post for more details and related techniques.) For multimodal co-learning, representation fusion approaches can be used  to fuse the representations of the primary modality and  secondary modality during training, and then \u003cmark>at test time, fill  the representation of the secondary modality with zeros\u003c/mark>.  Studies have shown that a model trained by fusing both modalities together and then dropping the secondary modality at test time can outperform a model trained on the primary modality alone."},{"id":"id_dol6xrigt","type":"data-grid","cards":[{"id":"id_am38ffmmt","type":"image","url":"images/post16-transference_via_representation_fusion.jpg"}]},{"id":"id_2ai7wbkt9","type":"subsection","content":"Co-Learning via Generation"},{"id":"id_uj7gsrfmd","type":"paragraph","content":"Co-learning can also be achieved through generation, which is defined as:"},{"id":"id_qbszt23l7","type":"callout","content":"\"Transferring information from secondary to primary modality by using the secondary modality as a generation target.\""},{"id":"id_1vnd7p4p8","type":"data-grid","cards":[{"id":"id_vz64hv1bj","type":"image","url":"images/post16-colearning_via_generation.jpg"}]},{"id":"id_j75q9l09r","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1911.02683\" target=\"_blank\">Language-Shaped Learning (LSL)\u003c/a> is a model that uses  \u003cstrong>language to guide visual representations\u003c/strong> in order to improve image classification performance in few-shot settings where \u003cstrong>class descriptions are available during training but not at test time\u003c/strong>. LSL trains a classifier and a language model  \u003cstrong>together\u003c/strong> with an objective function that encourages the classifier  not only to  predict  well but also to encode the images in representations  that are \u003cstrong>informative\u003c/strong> enough for the language model to generate the class descriptions. At test time, the language model is simply discarded, and \u003cmark>only the classifier is used for classification\u003c/mark>.\n\n"},{"id":"id_mv1g7h6tz","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1812.07809\" target=\"_blank\">Multimodal Cyclic Translation Network (MCTN)\u003c/a> is a model for multimodal sentiment prediction and is composed of a  \u003cstrong>sequence to sequence (Seq2Seq) model\u003c/strong> and a predictor.\nThe Seq2Seq model  \u003cmark> learns joint multimodal representations by  translating between a source modality and a target modality\u003c/mark>, and the  predictor  learns to \u003cstrong>predict sentiment based on the  joint representations\u003c/strong>. The whole MCTN model is trained \u003cstrong>end-to-end\u003c/strong>. After training is complete, \u003cmark>only the source modality is needed at test time.\u003c/mark>\n\n\u003cbr>\n\nMCTN is trained with \u003cstrong>paired\u003c/strong> samples ($\\mathbf{X}^S, \\mathbf{X}^T$) from the source and target modalities, such as the text transcript and the corresponding video segment, through  cyclic translation. The encoder of the Seq2Seq first takes as input the source sample $\\mathbf{X}^S$  and generates a  \u003cstrong>forward\u003c/strong> representation $\\mathcal{E}_{S\\to T}$, which is fed to the decoder  to generate  the predicted target sample $ \\hat{\\mathbf{X}}^T$, and then the encoder  takes as input the \u003cstrong>predicted\u003c/strong> target sample $ \\hat{\\mathbf{X}}^T$ and generates a  \u003cstrong>backward\u003c/strong> representation $\\mathcal{E}_{T\\to S}$, which is fed to the decoder to \u003cstrong>reconstruct\u003c/strong> the original source  sample $ \\hat{\\mathbf{X}}^S$. \u003cmark>Only the forward representation $\\mathcal{E}_{S\\to T}$ is used  as the joint representation\u003c/mark> and fed to the predictor for sentiment prediction so that the target modality is not needed at test time.  "},{"id":"id_f9eek1jq2","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2010.06775\" target=\"_blank\">Vokenization\u003c/a> is a method for \u003cmark>learning contextualized language representations grounded in visual information\u003c/mark> by training a \u003cstrong>visually-supervised\u003c/strong> language \u003ca href=\"https://aclanthology.org/N19-1423.pdf\" target=\"_blank\">BERT\u003c/a> model. \n\n\nThe BERT model takes text tokens as input and generates a  feature vector for each text token. To \u003cstrong>visually-supervise\u003c/strong> the BERT model,  the feature vector of each text token generated by the BERT model is fed to a linear layer followed by a softmax layer that predicts \u003cstrong>a related image  (called a visualized token, or voken)\u003c/strong>. This \u003cmark>grounds the representations learned by BERT in visual information\u003c/mark>, so that the model can perform better on downstream \u003cstrong>language-only tasks\u003c/strong>.\n\n\u003cbr> However, instead of relying on a large aligned token-voken dataset, which is also unavailable at the time, the paper first pre-trains a  \u003cmark>vokenization processor (i.e., vokenizer)\u003c/mark> on a relatively small image-captioning dataset. The vokenizer \u003cstrong>maps each text token to its most related image (i.e., its voken) by retrieving\u003c/strong> from a set of images using a token-image relevance scoring function.\u003cbr>\n\n\nOnce the vokenizer is trained, it is used to \u003cstrong>annotate large language corpora with vokens\u003c/strong>, which serve as the labels for the BERT model. The BERT model is then trained \u003cstrong>simultaneously\u003c/strong> with the following two objectives\n\n"},{"id":"id_28j93yg0o","type":"ordered-list","items":["\u003cstrong>Masked Language Model (MLM):\u003c/strong> randomly replace input text tokens with a \u003ccode>[MASK]\u003c/code> token, and the BERT model is trained to predict the original tokens.","\u003cstrong>Voken Classification:\u003c/strong> a linear layer followed by a softmax layer on top of the BERT model predicts the voken of every input text token, where the vokens  are annotated by the pretrained vokenizer."]},{"id":"id_0hn0kcya1","type":"data-grid","cards":[{"id":"id_qki2okl9i","type":"image","url":"images/post16-MCNT.jpg"},{"id":"id_iq1t6sf8w","type":"image","url":"images/post16-vokenization.jpg"}]},{"id":"id_qqsy5hpkp","type":"paragraph","content":"However, co-learning may not always work.  \u003ca href=\"https://arxiv.org/pdf/2109.10246\" target=\"_blank\">Does Vision-and-Language Pretraining Improve Lexical Grounding?\u003c/a> finds that on language-only tasks, vision-and-language (VL) models fail to significantly outperform its text-only variants. For sentence-level tasks such as semantic role labeling and entity coreference, when trained on the same text data, the two VL pretrained BERT, such as  VisualBERT and  \u003ca href=\"https://arxiv.org/html/1904.01766v2\" target=\"_blank\">VideoBERT\u003c/a>,  show \u003cstrong>little to no improvement\u003c/strong> over the text-only \u003ca href=\"https://arxiv.org/pdf/1810.04805\" target=\"_blank\">BERT\u003c/a> model. Even on tasks that are seemingly multimodal such as Physical commonsense question answering task,  the visual signal  added  through \u003cstrong>co-learning \u003c/strong>  yields only \u003cstrong>marginal gains\u003c/strong>."}]},{"id":"id_ung0vkhtk","navTitle":"Model Induction","title":"Model Induction","blocks":[{"id":"id_auro8p8lk","type":"paragraph","content":"The definition of the third  subchallenge, Model Induction, is as follows:"},{"id":"id_gzy9js07g","type":"callout","content":"\"Keeping individual unimodal models separate but inducing common behavior across separate models.\""},{"id":"id_517yz4f6v","type":"subsection","content":"Self-Training"},{"id":"id_ti0z4nqe1","type":"paragraph","content":"Self-training is a semi-supervised approach for a dataset that contains both labeled data and unlabeled data. For a classification problem,  the self-training procedure is as follows:\n\n\n\n\n"},{"id":"id_hsctyl3nh","type":"ordered-list","items":["Train a classifier on the labeled data.","Run the learned classifier on the unlabeled data and select the pseudo-labels for those the classifier is most confident about.","Move the selected pseudo-labeled  data to the labeled set.","If a stopping criterion is met ( for example, when no unlabeled data remain ), then return the classifier for testing; else, go back to \u003ccode>1.\u003c/code>  to train the classifier on the enlarged labeled set."]},{"id":"id_zipbr9k7v","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2010.03622\" target=\"_blank\">Theoretical Analysis of Self-Training with Deep Networks on Unlabeled Data\u003c/a> shows that  under the \u003cmark>expansion assumption\u003c/mark> and \u003cmark>separation assumption\u003c/mark> on the data, \u003cmark>self-training with input consistency regularization  can achieve high accuracy in predicting true classes.\u003c/mark> \u003cstrong>Input consistency regularization\u003c/strong> encourages a model to make \u003cstrong>consistent\u003c/strong> predictions for a data point and  its transformed versions, where the transformations are obtained via  \u003cstrong>data augmentations\u003c/strong> or \u003cstrong>adversarial perturbations\u003c/strong>.\n\n\u003cbr >\n\nThe \u003cmark>expansion\u003c/mark> assumption  says that the data distribution has good \u003cmark>continuity within each class\u003c/mark>.  Let $k$ denote a ground-truth class, $S$ denote a subset of data points in class $k$, $P(S\\mid k)$ denote the probability mass carried by $S$ conditioned on class $k$, and $\\mathcal{N}(S)$ denote the neighborhood of $S$.  $\\mathcal{N}(S)$ can be intuitively thought of as the collection of  data points within a small $\\ell_2$ distance from $S$. The expansion assumption states that for every subset $S$ such that $P(S\\mid k) \\leq a$,  $P(\\mathcal{N}(S)\\mid k)$ is large relative to $P(S\\mid k)$. Formally, \n$$P(\\mathcal{N}(S)\\mid k) \\geq c P(S\\mid k) \\qquad \\forall S \\text{ s.t.  } P(S\\mid k) \\leq a$$\nwhere $c > 1$ is the expansion factor, and $a\\in (0,1)$ is a small constant that limits how large the set $S$ can be.\n\n\u003cbr>\n\n\u003cstrong>Input consistency regularization\u003c/strong> ensures that the model has good continuity \u003cstrong>locally within each class\u003c/strong>, and the \u003cstrong>expansion property\u003c/strong> pushes this continuity \u003cstrong>globally within each class\u003c/strong>. Together, within each  ground-truth class, any set of incorrectly pseudo-labeled data points is \u003cstrong>gradually denoised\u003c/strong> by its correctly pseudo-labeled neighborhood, whose probability mass is large compared to that of the wrong pseudo-labeled set.\n\n\n\u003cbr>\n\n The \u003cmark>separation\u003c/mark> assumption states that the neighborhoods of data points across different classes \u003cmark>barely overlap\u003c/mark>. Therefore, nearby data points \u003cstrong>rarely\u003c/strong> have different ground-truth labels. The separation assumption keeps different classes sufficiently apart so that the transformation of $x$ \u003cstrong>rarely\u003c/strong> crosses a class boundary, i.e.,  true labels are consistent under input transformations."},{"id":"id_kgqrsd0ic","type":"paragraph","content":"In summary, for self-training to work well, don't label all the unlabeled data at once, and use it with input consistency regularization via data augmentations or adversarial perturbations."},{"id":"id_34eunmyyv","type":"subsection","content":"Co-Training"},{"id":"id_d80kzh8ju","type":"paragraph","content":"Let $X_1$ and $X_2$ denote two different modalities/views and $Y$ denote the labels to predict. For datasets contain few labeled data $\\{x_1^L, x_2^L, y\\}$ and a lot of  unlabeled data $\\{x_1^U, x_2^U\\}$, the  co-training procedure is as follows: \n"},{"id":"id_aa1faglwp","type":"ordered-list","items":["Train two separate  unimodal classifiers, $f_1$ on $\\{x_1^L, y\\}$ and $f_2$ on $\\{x_2^L, y\\}$.","Run $f_1$ on $\\{x_1^U\\}$ and select the pseudo-labels for those that $f_1$ is most confident about.","Add  the selected  pseudo-labels $\\{x_1^U, x_2^U, y=f_1(x_1^U)\\}$ to the current labeled set.","Train $f_2$ on the enlarged labeled set.","Run $f_2$ on $\\{x_2^U\\}$ and select the pseudo-labels for those that $f_2$ is most confident about.","Add  the selected  pseudo-labels $\\{x_1^U, x_2^U, y=f_2(x_2^U)\\}$ to the current labeled set.","If a stopping criterion is met ( for example, when no unlabeled data remain ), then return $f_1$ and $f_2$ for testing; else, go back to \u003ccode>1.\u003c/code>  to train $f_1$ and $f_2$ on the enlarged labeled set.\u003cbr>\n▶ At test time, ensemble $f_1$ and $f_2$ to produce the final predictions."]},{"id":"id_f0vidu16o","type":"paragraph","content":"There are two assumptions  needed for co-training to work well:"},{"id":"id_8krob2as9","type":"ordered-list","items":["\u003cstrong>View Sufficiency:\u003c/strong> Each modality/view alone is sufficient to predict the labels.","\u003cstrong>Conditional Independence ($X_1 \\perp X_2 \\mid Y$ or equivalently $I(X_1; X_2 \\mid Y) = 0$):\u003c/strong>  Given the  true labels $Y$, $X_1$ and $X_2$ should be as independent  as possible.  Or equivalently, there is no task-\u003cstrong>irrelevant\u003c/strong> information shared  between $X_1$ and $X_2$. \nThis assumption says that there are examples where $f_1$ is highly confident while $f_2$ is uncertain (and vice-versa), which allows one model to generate informative pseudo-labels for the other.\n","\u003cstrong>Label consistency:\u003c/strong> Similar data points have similar labels, and this property can be improved by Input consistency regularization."]},{"id":"id_h001faq1v","type":"paragraph","content":"\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/2010.09709v2\" target=\"_blank\">Co-training Contrastive Learning of Visual Representation (CoCLR)\u003c/a>\u003c/strong> is a \u003cmark>self-supervised co-training\u003c/mark> method for visual-only \u003cstrong>video representation\u003c/strong> learning that uses \u003cstrong>two views of the same video\u003c/strong>, RGB frames and optical flow, to improve the \u003ca href=\"https://arxiv.org/pdf/1807.03748\" target=\"_blank\">InfoNCE\u003c/a> loss. \u003cbr>\nFor a given data point,  InfoNCE is an objective that \u003cstrong>discriminates\u003c/strong> the data point's \u003cmark>matching (\"positive\")\u003c/mark> counterpart against other \u003cmark>mismatched  (\"negative\")\u003c/mark> data points.  In video representation learning,  a data point is a \u003cstrong>video clip\u003c/strong>, and  a video clip's  positive points are typically its transformed  versions obtained via \u003cstrong>data augmentation\u003c/strong>. Therefore, \u003cmark>InfoNCE  focuses on instance discrimination\u003c/mark>, irrespective of the semantic relationships between clips. InfoNCE treats different clips that are semantically related, such as two clips of the same action, as negatives.  Since  InfoNCE  encourages the model to pull together the representations of positive pairs while pushing apart those of negative pairs, this causes the representations of semantically related clips being pushed apart, even though they should be close.\u003cbr>\n\n\nGiven a dataset with $N$ video clips, let $x_i = \\{x_{1i},x_{2i}\\}$ denote a video clip, where $x_{1i}$ refer to \u003cstrong>RGB frames\u003c/strong> of the clip, and $x_{2i}$ refer to \u003cstrong>optical  flows\u003c/strong> of the clip. The goal of self-supervised video representation learning is to \u003cmark>co-train  the RGB network $f_1$ and flow network $f_2$, so $z_{1i}=f_1(x_{1i})$\u003c/mark> and  $z_{2i}=f_2(x_{2i})$, the representations of the RGB frames and optical flows of a clip can be effectively used for downstream tasks.\n\u003cstrong>The training has two stages\u003c/strong>:  In the first stage, the RGB network $f_1$ and the flow network $f_2$ are trained independently with the \u003cstrong>original  InfoNCE\u003c/strong>. \u003cbr>\n\n\n\u003cmark>In the second stage (the co-training stage)\u003c/mark>,  training \u003cstrong>alternates\u003c/strong> between the two networks. \u003cbr> \nIn this stage, \u003cmark>CoCLR  constructs the positive sets beyond instance lavel  by treating semantically related clips as positive pairs\u003c/mark>  when updating the networks with contrastive loss.  Intuitively, for a given clip, semantically  related clips that are very \u003cstrong>hard\u003c/strong> to discover  in the view of RGB frames can often be easily determined through the view of optical flows, and vice versa.  This motivates the choice of \u003cstrong>determining the positive points for a sample in one view  by the network  in other view\u003c/strong>. \n\nIn addition, in this stage, both networks are updated with \u003ca href=\"https://arxiv.org/pdf/1912.06430\" target=\"_blank\">multi-instance InfoNCE\u003c/a> loss which handles the case of multiple positives for a given sample. For view $v\\in\\{1,2\\}$ :\n\n$$\\begin{equation}\\mathcal{L}_v = -\\frac{1}{N}\\sum_{i=1}^{N}\\left[\\log \\frac{\\sum_{p\\in\\mathcal{P}_{vi}}\\exp(z_{vi}^Tz_{vp}/\\tau)}{\\sum_{p\\in\\mathcal{P}_{vi}}\\exp(z_{vi}^Tz_{vp}/\\tau)+\\sum_{n\\in\\mathcal{N}_{vi}}\\exp(z_{vi}^Tz_{vn}/\\tau)}  \\right]\\end{equation}$$\n\nwhere $\\tau$ is the temperature parameter, $\\mathcal{P}_{vi}$ and $\\mathcal{N}_{vi}$ denote the \u003cstrong>positive\u003c/strong> and \u003cstrong>negative\u003c/strong> set for the view sample $x_{vi}$, respectively.\u003cbr>\nTake, for example,   RGB frames (view 1). The positive set $\\mathcal{P}_{1i}$ is constructed as follows:\n\n$$\\begin{equation} \\mathcal{P}_{1i} = \\{\\psi_a(x_{1i})\\} \\cup \\{x_{1k} \\mid k \\in \\operatorname{topK}(\\{z_{2i}^T z_{2j} \\mid j \\in \\{1,\\dots,N\\}\\})\\} \\end{equation}$$\nwhere $\\psi_a(\\cdot)$ denote a \u003cstrong>data augmentation function\u003c/strong>, and $\\operatorname{topK}(\\cdot)$ operator returns the \u003cstrong>indices\u003c/strong> corresponding to the top-$K$ values in the given set. (i.e., $k\\in\\{1,\\cdots,N\\}$).\n\u003cbr>\nThe negative set $\\mathcal{N}_{vi}$ is simply the \u003cstrong>complement\u003c/strong> of the positive set $\\mathcal{P}_{vi}$.\u003cbr>\nThe co-training procedure proceeds as follows:"},{"id":"id_j9ocvxxu9","type":"ordered-list","items":["Use $f_2$  to determine positive sets $\\mathcal{P}_{1i}$ for each clip  in the RGB view by running \u003ccode>Eq.(2)\u003c/code>.","Update $f_1$ by optimizing $\\mathcal{L}_1$ in \u003ccode>Eq.(1)\u003c/code>.","Use $f_1$  to determine positive sets $\\mathcal{P}_{2i}$ for each clip  in the optical flow view by running \u003ccode>Eq.(2)\u003c/code>.","Update $f_2$ by optimizing $\\mathcal{L}_2$ in \u003ccode>Eq.(1)\u003c/code>.","Return  $f_1$ and $f_2$ if a stopping criterion is met ( for example, when the performance of both networks stops improving); else go back to step \u003ccode>1.\u003c/code>."]},{"id":"id_whkw6d7jj","type":"paragraph","content":"As this alternation repeats, both networks improve, and the representations become stronger because harder positives are determined for each other. No class labels are used in any stage, and at inference either network or both can be used."},{"id":"id_9p9vps91j","type":"data-grid","cards":[{"id":"id_pzwga8yq8","type":"image","url":"images/post16-CoCLR.jpg"}]},{"id":"id_45oudh3e8","type":"subsection","content":"Co-Regularization"},{"id":"id_zwbf9v6z3","type":"paragraph","content":" Given two modalities $X_1$ and $X_2$, co-regularization  simply adds a loss term to ensure the  predictions generated by individual unimodal models are similar: \n$$L = (f_1(X_1) - f_2(X_2))^2$$\n\nThis loss term pushes the unimodal classifiers toward consistent outputs. "}]}],"takeaways":[{"id":"id_18eo62naz","title":" Transfer via Pretrained Models usually choose language models ","content":"The powerful capability in large language models (LLMs) make them the most common choice for  transference. Many of the techniques for conditional generative modeling are also applicable for transference."},{"id":"id_so12lcnme","title":"Co-Learning shares representation spaces between both modalities","content":"Many of the techniques for Representation Coordination and Representation Fusion are also applicable for co-learning. However, co-learning may not always work even on tasks that are seemingly multimodal, it may yield only marginal gains."},{"id":"id_z5aq4v6bp","title":"Model Induction trains individual unimodal models","content":"Input consistency regularization is important for both self-training and co-training. In addition, for co-training to work well, each view/modality alone should be sufficient to predict the labels and that there should be examples where one unimodal model is highly confident while the other is not, and  vice versa."}],"links":{"prev":{"title":"Multimodal Generation - Part 2 (VAE & Diffusion)","url":"post15-multimodal_generation_part2.html"},"next":{"title":"","url":""}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Alignment 1 | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_nlv2j4hso" onclick="const el=document.getElementById('id_nlv2j4hso'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_ud66dk7a1" onclick="const el=document.getElementById('id_ud66dk7a1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Discrete Alignment</a><a href="#id_z084ip9v6" onclick="const el=document.getElementById('id_z084ip9v6'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Continuous Alignment</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Alignment 1</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/iSz0WAzyFHE?si=Hwe8e-qj_ONO8RD_" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video - Part 1</a>
+<a href="https://youtu.be/9XPG0s7IzKg?si=Bh17wGmt42hZ9rs3" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video - Part 2</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_nlv2j4hso">
+<h2>Overview</h2>
+<div id="id_hljey3abr">
+<p>Multimodal Alignment is the second major challenge following representation  in multimodal machine learning, and it is defined as:</p>
+</div>
+<div id="id_392gpozv2">
+<div class="callout"><p>Identifying and modeling cross-modal connections between "all elements" of multiple modalities, building from the data structure</p></div>
+</div>
+<div id="id_35y3rrd7m">
+<p>Unlike <strong>representation coordination</strong> that only  considers the <strong>corresponding counterpart</strong> in the other modality, <mark>multimodal alignment</mark> focuses on identifying correspondences by <mark>jointly considering all elements across modalities</mark>.</p>
+</div>
+<div id="id_vvweuqohj">
+<p>The challenge splits into three sub-challenges:</p>
+</div>
+<div id="id_zij80qkbv">
+<ul>
+<li><strong>Discrete Alignment:</strong> aligns distinct elements across modalities</li>
+<li><strong>Continuous Alignment</strong>: happens when the signals have no explicit elements and must instead be warped or segmented before they can be compared.</li>
+<li><strong>Contextualized Representation:</strong> combines alignment with representation learning, unifying the two processes into one.</li>
+</ul>
+</div>
+<div id="id_pv3vslx48">
+<p>This post covers the first two sub-challenges: discrete alignment and continuous alignment.</p>
+</div>
+</section>
+<section id="id_ud66dk7a1">
+<h2>Discrete Alignment</h2>
+<div id="id_qskatkm15">
+<p>Discrete alignment is the task of identifying and modeling connections between <strong>discrete  elements</strong> of multiple modalities. It can be described along two axes: </p>
+</div>
+<div id="id_fnrbjwrcj">
+<ul>
+<li><strong>Local  vs. Global:</strong>Are the matching pair of elements across modalities given or learned?</li>
+<li><strong>Directed  vs. Undirected:</strong> Does the connection flow one way or is it symmetric?</li>
+</ul>
+</div>
+<div id="id_ot2dlsa85">
+<p> A classic example is <mark>language grounding</mark>: tying words or phrases to non-linguistic elements such as objects in an image, for instance linking the words "woman" and "newspaper" in a caption to their corresponding regions in a photo.</p>
+</div>
+<div id="id_4ce8flsei">
+<h3>Local Alignment: Coordinated Representations</h3>
+</div>
+<div id="id_w1k4f4xoq">
+<p>Local alignment models connections between a <mark>given matching
+pair</mark> of modality elements.
+<strong>Representation Coordination</strong> learns coordinated embeddings for a given matching
+pair in a shared  representation space. Therefore, many methods for representation coordination are also applicable for local alignment. ( Readers can refer to  the <a href="post6-multimodal_representation_coordination_fission.html" target="_blank">previous post</a> for representation coordination-related approaches.)</p>
+</div>
+<div id="id_amrjpmgrc">
+<h3>Directed Alignment</h3>
+</div>
+<div id="id_4mhe3zsal">
+<p>In directed alignment, one modality acts as the query and the other as the key, then <mark>attention</mark> is used to connect them, and the <strong>connection direction is from query to key</strong> element.<br><strong>Soft attention</strong> produces a weighted distribution over all elements of the key modality when connecting to a query element, while <strong>hard attention</strong> connects a single key element to the query. </p>
+</div>
+<div id="id_sty0qotw4">
+<h3>Global Alignment</h3>
+</div>
+<div id="id_5v2pv59vk">
+<p>Global alignment, unlike local alignment,  is performed globally to
+<mark>learn the matchings</mark> and connections.<br>
+There are two ways to achieve global alignment:</p>
+</div>
+<div id="id_2n4er5s5s">
+<ul>
+<li><strong>Linear Programming:</strong> is used when both modalities have the same number of elements and a strict one-to-one mapping is required, and all the elements must be assigned.</li>
+<li><strong>Optimal Transport:</strong>  is used when the modalities have different numbers of elements and a many-to-many "soft" alignment is allowed.</li>
+</ul>
+</div>
+</section>
+<section id="id_z084ip9v6">
+<h2>Continuous Alignment</h2>
+<div id="id_ex7h0en64">
+<p>Continuous alignment addresses modalities that lack clearly defined discrete elements, such as time-series signals. There are two general strategies: <strong>continuous warping</strong>, which stretches and compresses the signals directly, and <strong>discretization (segmentation)</strong>, which first breaks the signals into elements and then aligns those.</p>
+</div>
+<div id="id_ialldgeyz">
+<h3>Dynamic Time Warping & Canonical Time Warping</h3>
+</div>
+<div id="id_bsdf3qjxe">
+<p>Given two unaligned temporal unimodal signals, <strong>Dynamic Time Warping (DTW)</strong> finds the index vectors that minimize the total distance between aligned points (alignment difference), subject to constraints such as monotonicity (no going backward in time), continuity (no gaps), fixed start/end points, etc., using dynamic programming.<br> Building on this, <strong>Canonical Time Warping (CTW)</strong> combines DTW with Canonical Correlation Analysis, jointly learning temporal alignment and cross-modal spatial alignment, which can allign signals from different modalities or from different viewpoints of the same modality.</p>
+</div>
+<div id="id_g9qokrfg0">
+<h3>Temporal Cycle-Consistency Learning</h3>
+</div>
+<div id="id_3ix9p2dc1">
+<p><a href="https://arxiv.org/pdf/1904.07846" target="_blank">Temporal Cycle-Consistency Learning</a> builds on the premise that there are paired video sequences which can be temporally aligned and jointly aligns those video sequences while learning good representation at the same time via enforcing <strong>Cycle Consistency</strong>.</p>
+</div>
+<div id="id_sromkmfci">
+<p>The idea behind cycle consistency is that, for each frame in one sequence,  <strong>a single "soft"/"weighted" nearest neighbor is found in the other sequence</strong> based on similarity distribution. That found soft nearest neighbor is then used to <strong>find back</strong> a soft nearest neighbor in the original sequence. The encoder model for video sequence representation is penalized whenever this round trip does not land back near the starting frame.<br>
+The core idea behind cycle consistency: <mark>a frame's closest neighbor in another sequence should, in turn, view me as its own closest neighbor</mark>.</p>
+</div>
+<div id="id_c3hvwkii3">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post7-alignment_temporal_cycle_consistency_learning.jpg')"><img src="images/post7-alignment_temporal_cycle_consistency_learning.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_tej4qyw0o">
+<h3>Discretization (Segmentation)</h3>
+</div>
+<div id="id_uo1p108fn">
+<p>Continuous signals can also be aligned by first discretizing them into elements:</p>
+</div>
+<div id="id_ns43kk3mr">
+<ul>
+<li><strong><a href="https://www.cs.toronto.edu/~graves/icml_2006.pdf" target="_blank">Connectionist Temporal Classification (CTC)</a>: </strong> is a classification-based solution where a network outputs a label distribution (including a <mark>"blank"</mark> option) at every time step to derive the most probable label sequence.</li>
+<li><strong>Cluster-based Discretization:</strong> <a href="https://arxiv.org/pdf/2106.07447" target="_blank">Hidden-Unit BERT (HuBERT)</a> trains a self-attention transformer to predict cluster identities (via k-means) for masked segments of speech, jointly learning discretization and representation from raw audio.</li>
+</ul>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Multimodal Alignment</div><p style="margin-bottom:0;">The goal is to identify and model multimodal  connections by jointly considering <strong>all elements</strong> across modalities.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title"> Discrete Alignment & Continuous Alignment</div><p style="margin-bottom:0;">Discrete alignment applies when modalities have well-defined discrete elements to connect (words, objects, etc.), while continuous alignment applies when the signals are unsegmented. The right technique depends heavily on which of these two situations a problem falls into.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post6-multimodal_representation_coordination_fission.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Coordination and Fission</span>
+                    </div>
+                </a>
+<a href="post8-multimodal_alignment_contextualized_representation.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Alignment 2 - Contextualized Representation</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Alignment 1","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_pgw0gvzp3","text":"Lecture Video - Part 1","url":"https://youtu.be/iSz0WAzyFHE?si=Hwe8e-qj_ONO8RD_","icon":"paper"},{"id":"id_qxsepebnm","text":"Lecture Video - Part 2","url":"https://youtu.be/9XPG0s7IzKg?si=Bh17wGmt42hZ9rs3"},{"id":"id_zigodgg0e","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/"},{"id":"id_jrhoqy4vk","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_nlv2j4hso","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_hljey3abr","type":"paragraph","content":"Multimodal Alignment is the second major challenge following representation  in multimodal machine learning, and it is defined as:"},{"id":"id_392gpozv2","type":"callout","content":"Identifying and modeling cross-modal connections between \"all elements\" of multiple modalities, building from the data structure"},{"id":"id_35y3rrd7m","type":"paragraph","content":"Unlike \u003cstrong>representation coordination\u003c/strong> that only  considers the \u003cstrong>corresponding counterpart\u003c/strong> in the other modality, \u003cmark>multimodal alignment\u003c/mark> focuses on identifying correspondences by \u003cmark>jointly considering all elements across modalities\u003c/mark>."},{"id":"id_vvweuqohj","type":"paragraph","content":"The challenge splits into three sub-challenges:"},{"id":"id_zij80qkbv","type":"list","items":["\u003cstrong>Discrete Alignment:\u003c/strong> aligns distinct elements across modalities","\u003cstrong>Continuous Alignment\u003c/strong>: happens when the signals have no explicit elements and must instead be warped or segmented before they can be compared.","\u003cstrong>Contextualized Representation:\u003c/strong> combines alignment with representation learning, unifying the two processes into one."]},{"id":"id_pv3vslx48","type":"paragraph","content":"This post covers the first two sub-challenges: discrete alignment and continuous alignment."}]},{"id":"id_ud66dk7a1","navTitle":"Discrete Alignment","title":"Discrete Alignment","blocks":[{"id":"id_qskatkm15","type":"paragraph","content":"Discrete alignment is the task of identifying and modeling connections between \u003cstrong>discrete  elements\u003c/strong> of multiple modalities. It can be described along two axes: "},{"id":"id_fnrbjwrcj","type":"list","items":["\u003cstrong>Local  vs. Global:\u003c/strong>Are the matching pair of elements across modalities given or learned?","\u003cstrong>Directed  vs. Undirected:\u003c/strong> Does the connection flow one way or is it symmetric?"]},{"id":"id_ot2dlsa85","type":"paragraph","content":" A classic example is \u003cmark>language grounding\u003c/mark>: tying words or phrases to non-linguistic elements such as objects in an image, for instance linking the words \"woman\" and \"newspaper\" in a caption to their corresponding regions in a photo."},{"id":"id_4ce8flsei","type":"subsection","content":"Local Alignment: Coordinated Representations"},{"id":"id_w1k4f4xoq","type":"paragraph","content":"Local alignment models connections between a \u003cmark>given matching\npair\u003c/mark> of modality elements.\n\u003cstrong>Representation Coordination\u003c/strong> learns coordinated embeddings for a given matching\npair in a shared  representation space. Therefore, many methods for representation coordination are also applicable for local alignment. ( Readers can refer to  the \u003ca href=\"post6-multimodal_representation_coordination_fission.html\" target=\"_blank\">previous post\u003c/a> for representation coordination-related approaches.)"},{"id":"id_amrjpmgrc","type":"subsection","content":"Directed Alignment"},{"id":"id_4mhe3zsal","type":"paragraph","content":"In directed alignment, one modality acts as the query and the other as the key, then \u003cmark>attention\u003c/mark> is used to connect them, and the \u003cstrong>connection direction is from query to key\u003c/strong> element.\u003cbr>\u003cstrong>Soft attention\u003c/strong> produces a weighted distribution over all elements of the key modality when connecting to a query element, while \u003cstrong>hard attention\u003c/strong> connects a single key element to the query. "},{"id":"id_sty0qotw4","type":"subsection","content":"Global Alignment"},{"id":"id_5v2pv59vk","type":"paragraph","content":"Global alignment, unlike local alignment,  is performed globally to\n\u003cmark>learn the matchings\u003c/mark> and connections.\u003cbr>\nThere are two ways to achieve global alignment:"},{"id":"id_2n4er5s5s","type":"list","items":["\u003cstrong>Linear Programming:\u003c/strong> is used when both modalities have the same number of elements and a strict one-to-one mapping is required, and all the elements must be assigned.","\u003cstrong>Optimal Transport:\u003c/strong>  is used when the modalities have different numbers of elements and a many-to-many \"soft\" alignment is allowed."]}]},{"id":"id_z084ip9v6","navTitle":"Continuous Alignment","title":"Continuous Alignment","blocks":[{"id":"id_ex7h0en64","type":"paragraph","content":"Continuous alignment addresses modalities that lack clearly defined discrete elements, such as time-series signals. There are two general strategies: \u003cstrong>continuous warping\u003c/strong>, which stretches and compresses the signals directly, and \u003cstrong>discretization (segmentation)\u003c/strong>, which first breaks the signals into elements and then aligns those."},{"id":"id_ialldgeyz","type":"subsection","content":"Dynamic Time Warping & Canonical Time Warping"},{"id":"id_bsdf3qjxe","type":"paragraph","content":"Given two unaligned temporal unimodal signals, \u003cstrong>Dynamic Time Warping (DTW)\u003c/strong> finds the index vectors that minimize the total distance between aligned points (alignment difference), subject to constraints such as monotonicity (no going backward in time), continuity (no gaps), fixed start/end points, etc., using dynamic programming.\u003cbr> Building on this, \u003cstrong>Canonical Time Warping (CTW)\u003c/strong> combines DTW with Canonical Correlation Analysis, jointly learning temporal alignment and cross-modal spatial alignment, which can allign signals from different modalities or from different viewpoints of the same modality."},{"id":"id_g9qokrfg0","type":"subsection","content":"Temporal Cycle-Consistency Learning"},{"id":"id_3ix9p2dc1","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1904.07846\" target=\"_blank\">Temporal Cycle-Consistency Learning\u003c/a> builds on the premise that there are paired video sequences which can be temporally aligned and jointly aligns those video sequences while learning good representation at the same time via enforcing \u003cstrong>Cycle Consistency\u003c/strong>."},{"id":"id_sromkmfci","type":"paragraph","content":"The idea behind cycle consistency is that, for each frame in one sequence,  \u003cstrong>a single \"soft\"/\"weighted\" nearest neighbor is found in the other sequence\u003c/strong> based on similarity distribution. That found soft nearest neighbor is then used to \u003cstrong>find back\u003c/strong> a soft nearest neighbor in the original sequence. The encoder model for video sequence representation is penalized whenever this round trip does not land back near the starting frame.\u003cbr>\nThe core idea behind cycle consistency: \u003cmark>a frame's closest neighbor in another sequence should, in turn, view me as its own closest neighbor\u003c/mark>."},{"id":"id_c3hvwkii3","type":"data-grid","cards":[{"id":"id_4zu7hh8t6","type":"image","url":"images/post7-alignment_temporal_cycle_consistency_learning.jpg"}]},{"id":"id_tej4qyw0o","type":"subsection","content":"Discretization (Segmentation)"},{"id":"id_uo1p108fn","type":"paragraph","content":"Continuous signals can also be aligned by first discretizing them into elements:"},{"id":"id_ns43kk3mr","type":"list","items":["\u003cstrong>\u003ca href=\"https://www.cs.toronto.edu/~graves/icml_2006.pdf\" target=\"_blank\">Connectionist Temporal Classification (CTC)\u003c/a>: \u003c/strong> is a classification-based solution where a network outputs a label distribution (including a \u003cmark>\"blank\"\u003c/mark> option) at every time step to derive the most probable label sequence.","\u003cstrong>Cluster-based Discretization:\u003c/strong> \u003ca href=\"https://arxiv.org/pdf/2106.07447\" target=\"_blank\">Hidden-Unit BERT (HuBERT)\u003c/a> trains a self-attention transformer to predict cluster identities (via k-means) for masked segments of speech, jointly learning discretization and representation from raw audio."]}]}],"takeaways":[{"id":"id_7b4e8eakz","title":"Multimodal Alignment","content":"The goal is to identify and model multimodal  connections by jointly considering \u003cstrong>all elements\u003c/strong> across modalities."},{"id":"id_xwgj4e41h","title":" Discrete Alignment & Continuous Alignment","content":"Discrete alignment applies when modalities have well-defined discrete elements to connect (words, objects, etc.), while continuous alignment applies when the signals are unsegmented. The right technique depends heavily on which of these two situations a problem falls into."}],"links":{"prev":{"title":"Multimodal Coordination and Fission","url":"post6-multimodal_representation_coordination_fission.html"},"next":{"title":"Multimodal Alignment 2 - Contextualized Representation","url":"post8-multimodal_alignment_contextualized_representation.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

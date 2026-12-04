@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yi-Jing Sie</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/fontawesome-free-6.4.0-web/css/all.min.css" />
+
+  <style>
+    :root {
+      --color-cream: #FAF4D3;
+      --color-lightyellow: #fffdf1;
+      --color-olive: #4b5b4b;
+      --color-softgreen: #94a294;
+      --color-lightgreen: #95ce95;
+
+      /* UI Backgrounds & Typography */
+      --bg-main: #FFFFFF;
+      --text-main: #36332B;
+      --text-muted: #5e5a4d;
+
+      /* Visual Accents */
+      --border-light: rgba(150, 147, 155, 0.25);
+      --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+      --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+
+      /* Fonts */
+      --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-serif: Georgia, serif;
+      --font-mono: monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-softgreen);
+      color: var(--text-main);
+      line-height: 1.8;
+      font-size: 1.0rem;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Core Typography */
+    h1,
+    h2,
+    h3 {
+      font-family: var(--font-serif);
+      color: var(--color-olive);
+    }
+
+    h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    h2 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.2px;
+      position: relative;
+      padding-bottom: 0.75rem;
+      display: inline-block;
+      border-bottom: none;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 55px;
+      background-color: var(--color-olive);
+      border-radius: 2px;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    h4 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-lightyellow);
+      background: var(--color-olive);
+      margin-bottom: 1rem;
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    p {
+      margin-bottom: 1.8rem;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    a {
+      color: var(--color-olive);
+      text-decoration: underline;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: var(--color-lightgreen);
+    }
+
+    /* Overriding original inline styles without touching HTML texts */
+    a[style*="color"] {
+      color: var(--color-olive) !important;
+      text-decoration: underline !important;
+      font-weight: 700 !important;
+    }
+
+    p[style*="color"] {
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background-color: rgba(150, 147, 155, 0.12);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: var(--color-olive);
+      border: 1px solid rgba(150, 147, 155, 0.2);
+    }
+
+    b,
+    strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    em {
+      color: var(--color-olive);
+      font-weight: 700;
+    }
+
+    /* Header Styling */
+    header {
+      background: var(--bg-main);
+      padding: 5rem 1rem 3rem;
+      text-align: center;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      background-color: var(--color-olive);
+      border-bottom: 1.5px solid rgba(250, 244, 211, 0.2);
+      padding: 1.2rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    nav button:hover,
+    nav button.active-btn {
+      color: var(--color-cream);
+      transform: none;
+      box-shadow: none;
+    }
+
+    nav button::after {
+      content: '';
+      position: absolute;
+      width: 0%;
+      height: 2px;
+      bottom: -6px;
+      left: 0;
+      background-color: var(--color-cream);
+      transition: width 0.25s ease;
+    }
+
+    nav button:hover::after,
+    nav button.active-btn::after {
+      width: 100%;
+    }
+
+    /* Sections */
+    section {
+      display: none;
+      max-width: 900px;
+      margin: 3rem auto 6rem auto;
+      padding: 2rem;
+      border-radius: 20px;
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cards */
+    .card {
+      background-color: #ffffff;
+      border: 1.5px solid rgba(150, 147, 155, 0.2);
+      padding: 2.5rem;
+      border-radius: 20px;
+      margin-bottom: 2.4rem;
+      box-shadow: var(--shadow-cozy);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18);
+      border-color: var(--color-olive);
+    }
+
+    .video-container video {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      margin-top: 1.5rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-light);
+      box-shadow: var(--shadow-button);
+    }
+
+    /* List Styling (Incorporating the custom ✦ bullet) */
+    .card ul {
+      list-style: none;
+      padding-left: 1.5rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .card ul li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .card ul li::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      top: 0px;
+      color: var(--color-olive);
+      font-size: 1.1rem;
+    }
+
+    .card ul.noContent {
+      margin-bottom: 0;
+      list-style: none;
+      padding-left: 0.8rem;
+    }
+
+    .card ul li.noContent::before {
+      content: none;
+    }
+
+    .card ul ul {
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card ul ul li::before {
+      content: '■';
+      position: absolute;
+      font-size: 0.9rem;
+      top: 2px;
+    }
+
+    /* Blog Foldable Styles */
+    .blog-category {
+      margin-bottom: 2rem;
+    }
+
+    .blog-category summary {
+      cursor: pointer;
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-serif);
+      color: var(--color-olive);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border-light);
+      transition: color 0.2s ease;
+      outline: none;
+    }
+
+    .blog-category summary:hover {
+      color: var(--color-lightgreen);
+    }
+
+    /* Hide default marker in Safari/Chrome */
+    .blog-category summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .blog-category summary::before {
+      content: '\f054';
+      /* FontAwesome angle-right */
+      font-family: 'Font Awesome 6 Free', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      transition: transform 0.3s ease;
+    }
+
+    .blog-category[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .blog-list {
+      margin-top: 1.5rem;
+    }
+
+    .blog-list a {
+      color: var(--text-main);
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .blog-list a:hover {
+      color: var(--color-lightgreen);
+    }
+
+    /* Blog Section Specifics */
+    #blog .card {
+      height: 40vw;
+      /* Strictly fixed height */
+      min-height: 40vw;
+      max-height: 40vw;
+      min-width: 50vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #blog .card .card-scroll {
+      padding-left: 3px;
+      /*for the triangle*/
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .blog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 1rem;
+    }
+
+    .blog-header h2 {
+      margin-bottom: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .blog-header h2::after {
+      display: none;
+    }
+
+    .search-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dummy-search-bar {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: text;
+      width: 300px;
+      background-color: #f9f9f9;
+      display: flex;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .dummy-search-bar:hover {
+      border-color: var(--color-olive);
+    }
+
+    .search-btn {
+      background-color: var(--color-olive);
+      color: var(--color-cream);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .search-btn:hover {
+      background-color: var(--color-softgreen);
+      transform: scale(1.05);
+    }
+
+    /* Search Modal Styles */
+    .search-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      /* Hidden by default */
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 10vh;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .search-modal-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .search-modal-content {
+      background-color: var(--bg-main);
+      width: 90%;
+      max-width: 600px;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+    }
+
+    .search-modal-overlay.active .search-modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-search-header {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .real-search-input {
+      flex-grow: 1;
+      padding: 0.8rem 1.2rem;
+      font-size: 1.1rem;
+      border: 2px solid var(--color-olive);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+
+    .real-search-btn {
+      padding: 0 1.5rem;
+      background-color: var(--color-olive);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .real-search-btn:hover {
+      background-color: var(--color-softgreen);
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 1.0rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .search-results-container {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .search-result-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      display: block;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: background-color 0.2s;
+      border-radius: 4px;
+    }
+
+    .search-result-item:hover {
+      background-color: #f0f0f0;
+      color: var(--color-olive);
+    }
+
+    .search-result-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .search-result-category {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      height: 24px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .badge-hot { width: 54px; }
+    .badge-new { width: 56px; }
+
+
+
+    .no-results {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 2rem 0;
+      font-style: italic;
+    }
+
+    /* Footer */
+    footer {
+      background-color: var(--color-olive);
+      border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+      padding: 5rem 2rem;
+      text-align: center;
+      color: #ffffff;
+      margin-top: auto;
+    }
+
+    footer p {
+      margin-bottom: 0.6rem;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Social Links / Badges */
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .social-links a {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--color-cream);
+      color: var(--color-olive);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 2px solid transparent;
+    }
+
+    .social-links a:hover,
+    .social-links a:focus {
+      background-color: #ffffff;
+      color: var(--color-olive);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      border-color: var(--color-olive);
+      outline: none;
+    }
+
+    /* Ensure CV text matches the badge style */
+    .social-links a[download] {
+      font-family: var(--font-sans);
+      font-size: 1.5rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      header {
+        padding: 4rem 1rem 2rem;
+      }
+
+      h1 {
+        font-size: 2.4rem;
+      }
+
+      nav {
+        gap: 1rem;
+        padding: 1rem;
+      }
+
+      nav button {
+        font-size: 0.75rem;
+      }
+
+      .card {
+        padding: 1.8rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg style="display: none;">
+    <symbol id="icon-hot" viewBox="0 0 54 24">
+      <rect x="1" y="1" width="52" height="22" rx="5" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+      <path d="M12.5 5.5c.3 2.1-1.1 3.3-2.1 4.4-1.1 1.2-1.9 2.2-1.9 3.9 0 2.3 1.8 4.2 4.1 4.2s4.1-1.9 4.1-4.2c0-2.5-1.7-4.5-4.2-8.3zm.2 11.3c-1.1 0-2-.9-2-2 0-.8.4-1.4 1.1-2 .5-.5 1.1-1.1 1.1-2 1.1 1.6 1.8 2.6 1.8 4 0 1.1-.9 2-2 2z" fill="#DC2626"/>
+      <text x="21" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" fill="#DC2626" letter-spacing="0.4">HOT</text>
+    </symbol>
+  
+    <symbol id="icon-new" viewBox="0 0 56 24">
+      <rect x="1" y="1" width="54" height="22" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+      <path d="M12.5 5.5l1.8 3.7 4.1.6-3 2.9.7 4.1-3.6-1.9-3.6 1.9.7-4.1-3-2.9 4.1-.6 1.8-3.7z" fill="#059669"/>
+      <text x="21" y="16" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="800" fill="#059669" letter-spacing="0.4">NEW</text>
+    </symbol>
+  </svg>
+  
+ 
+  <header>
+    <h1>Yi-Jing Sie 謝宜靜</h1>
+  </header>
+
+  <nav>
+    <button onclick="showSection('about')" aria-label="About Me Section">About Me</button>
+    <button onclick="showSection('blog')" aria-label="Blog Section">Blog</button>
+    <button onclick="showSection('experience')" aria-label="Work Experience Section">Work Experience</button>
+    <button onclick="showSection('personal')" aria-label="Personal Projects Section">Personal Projects</button>
+    <button onclick="showSection('research')" aria-label="Academic Research Section">Academic Research</button>
+    <button onclick="showSection('academic')" aria-label="Academic Foundations Section">Academic Foundations</button>
+  </nav>
+
+  <section id="about" class="active" tabindex="0" aria-live="polite" aria-label="About Me Section">
+    <div class="card">
+      <p>
+        Hi, I'm a <b>Senior Deep Learning Algorithm Engineer</b> at Neuchips (an AI ASIC startup), bridging the gap
+        between deep learning research and production-scale AI solutions.
+      </p>
+      <p>
+        I hold a Master's degree in Electrical and Computer Engineering from Carnegie Mellon University and a Bachelor's
+        degree in Electrical Engineering from National Taiwan Ocean University.
+      </p>
+      <p>
+        Expertise in <b>designing & training custom deep learning models for complex, large-scale, real-time industrial anomaly detection settings, especially in
+          computer vision applications</b>. Passionate about research and innovation !
+      </p>
+      <h4>Highlights of my work</h4>
+      <p>
+        Pioneered and translated a proof-of-concept project (<b>lead engineer</b>) into <a
+          href="assets\NeuSight Brochure.pdf" target="_blank">NeuSight™,<br> an official industrial anomaly detection
+          company product</a>.
+      </p>
+      <p>
+        In that  proof-of-concept project, I developed, built, trained, and deployed deep learning solutions that achieve a
+        <b>36% higher accuracy</b> and <b>reduce 70% operational costs</b> compared to a world-leading semiconductor
+        foundry's internal AI defect detection systems.
+      </p>
+    </div>
+  </section>
+
+  <!-- New Blog Section -->
+  <section id="blog" tabindex="0" aria-live="polite" aria-label="Blog Section">
+    <div class="card">
+      <div class="card-scroll">
+        <div class="blog-header">
+          <div class="search-container">
+            <div class="dummy-search-bar" onclick="openSearchModal()">
+              <span style="color: #ccc; margin-right: 8px;"><i class="fas fa-search"></i></span>
+              Enter keywords to search posts ...
+            </div>
+            <button class="search-btn" onclick="openSearchModal()" aria-label="Search Blog Posts">
+              <i class="fas fa-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="blog-content-wrapper">
+          <details class="blog-category" open>
+            <summary>Multimodal Machine Learning</summary>
+            <ul class="blog-list">
+              <p>This section is dedicated to sharing my notes developed through my independent study of 
+                <a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank"> 11-777 Multimodal Machine Learning (Fall 2023)</a>, taught at Carnegie Mellon University by Prof. Louis-Philippe Morency.
+                The lectures are publicly available on <a
+                  href="https://www.youtube.com/playlist?list=PL-Fhd_vrvisMYs8A5j7sj8YW1wHhoJSmW"
+                  target="_blank">Professor Morency's YouTube channel</a>.
+              <li>
+                <a href="posts/MMML_class_notes/post1-introduction.html" target="_blank">
+                  Lecture 1 : Introduction to Multimodal Machine Learning (and my story behind this project)
+                </a>
+              </li>
+              <li>
+                <a href="posts/MMML_class_notes/post2-multimodal_research.html" target="_blank">
+                  Lecture 2 : Multimodal Research - A Historical Review
+                </a>
+              </li>
+              <li>
+                <a href="posts/MMML_class_notes/post3-unimodal_representations_part1.html" target="_blank">
+                  Lecture 3 : Unimodal Representation - Part 1 (CNNs)
+                </a>
+              </li>
+              <li>
+                <a href="posts/MMML_class_notes/post4-unimodal_representations_part2.html" target="_blank">
+                  Lecture 4 : Unimodal Representation - Part 2 (Language)
+                </a>
+              </li>         
+              <li>
+                <a href="posts/MMML_class_notes/post5-multimodal_representation_fusion.html" target="_blank">
+                  Lecture 5 : Multimodal Representation Fusion
+                </a>
+              </li>
+              <li>
+                <a href="posts/MMML_class_notes/post6-multimodal_representation_coordination_fission.html" target="_blank">
+                  Lecture 6 : Multimodal Coordination and Fission
+                </a>
+              </li>
+              <li>
+                <a href="posts/MMML_class_notes/post7-multimodal_alignment.html" target="_blank">
+                  Lecture 7 : Multimodal Alignment 1
+                </a>
+              </li>       
+              <li>
+                <a href="posts/MMML_class_notes/post8-multimodal_alignment_contextualized_representation.html" target="_blank">
+                  Lecture 8 : Multimodal Alignment 2 - Contextualized Representation
+                </a>
+              </li>    
+              <li>
+                <a href="posts/MMML_class_notes/post9-multimodal_transformers_part1.html" target="_blank">
+                  Lecture 9 : Multimodal Transformers - Part 1
+                </a>
+              </li>   
+              <li>
+                <a href="posts/MMML_class_notes/post10-multimodal_transformers_part2.html" target="_blank">
+                  Lecture 10 : Multimodal Transformer - Part 2
+                </a>
+              </li>      
+              <li>
+                <a href="posts/MMML_class_notes/post11-structured_representations_and_reasoning.html" target="_blank">
+                  Lecture 11 : Structured Representations & Reasoning
+                </a>
+              </li> 
+              <li>
+                <a href="posts/MMML_class_notes/post12-multimodal_reasoning_interactive_structure.html" target="_blank">
+                  Lecture 12 : Multimodal Reasoning - Interactive structure
+                </a>
+              </li>    
+              <li>
+                <a href="posts/MMML_class_notes/post13-multimodal_reasoning_part2.html" target="_blank">
+                  Lecture 13 : Multimodal Reasoning - Part 2
+                </a>
+              </li>       
+              <li>
+                <a href="posts/MMML_class_notes/post14-multimodal_generation_part1.html" target="_blank">
+                  Lecture 14 : Multimodal Generation - Part 1                  
+                </a>
+              </li>   
+              <li>
+                <a  href="posts/MMML_class_notes/post15-multimodal_generation_part2.html" target="_blank">
+                  Lecture 15 : Multimodal Generation - Part 2 (VAE & Diffusion) 
+                  <svg class="badge badge-hot"><use href="#icon-hot"/></svg>
+                </a>
+              </li>                         
+              <li>
+                <a href="posts/MMML_class_notes/post16-multimodal_transference.html" target="_blank">
+                  Lecture 16 : Multimodal Transference
+                </a>
+              </li>                                                                                                                
+            </ul>
+          </details>
+
+          <details class="blog-category">
+            <summary>Others</summary>
+            <ul class="blog-list">
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search Modal Overlay -->
+  <div id="searchModal" class="search-modal-overlay" onclick="closeSearchModal(event)">
+    <div class="search-modal-content" onclick="event.stopPropagation()">
+      <button class="close-modal-btn" onclick="closeSearchModal()">&times;</button>
+      <div class="modal-search-header">
+        <input type="text" id="realSearchInput" class="real-search-input" placeholder="Type keywords to search posts"
+          onkeypress="handleSearchKeyPress(event)">
+        <button class="real-search-btn" onclick="performSearch()">Search</button>
+      </div>
+      <div id="searchResults" class="search-results-container">
+        <!-- Results will be injected here by JS -->
+      </div>
+    </div>
+  </div>
+
+  <section id="experience" tabindex="0" aria-live="polite" aria-label="Work Experience Section">
+    <div class="card">
+      <h2>Neuchips</h2>
+      <h4>Senior Deep Learning Algorithm Engineer ( Jan 2025 - July 2026 )</h4>
+      <ul>
+        <li>Established a <b>new client</b> relationship in the semiconductor market, resulting in <b>3 consecutive
+            enterprise contracts</b> for various semiconductor defect applications <b>within 1 year</b>.</li>
+        <li>Shipped a customized <b><a href="https://www.docker.com/" target="_blank"></a>Docker-containerized AI
+            service</b> to process <b>production-scale real-time</b> manufacturing data in semiconductor fabs.</li>
+        <li>Maintained performance of <b>commercially licensed</b> proprietary AI models for clients through
+          <b>data-efficient fine-tuning</b>, requiring < 100 new data points to recover accuracy in 10 business days,
+            minimizing data collection and retraining costs.</li>
+      </ul>
+      <h4>Deep Learning Algorithm Engineer ( Dec 2022 - Dec 2024 )</h4>
+      <p
+        style="text-align: center; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+        <em style="margin-bottom: 1px;">Promoted 1 year ahead of schedule due to significant organizational revenue
+          contributions</em>
+      </p>
+      <ul>
+        <li>Developed a <b>tailored AI solution</b> for rare lithography-stage wafer defects in <b>6 months</b> that
+          surpassed a world-leading semiconductor foundry’s in-house AI defect detection systems. Achieved a <b>6x
+            inference speedup</b> and a <b>36% accuracy increase</b> and <b>70% decrease in power and server space</b>
+          by optimizing the network architecture for target defects and hardware constraints.</li>
+        <li>Pioneered and translated a one-off anomaly detection project (<b>lead engineer</b>) into the flagship
+          company product, <a href="https://www.neuchips.ai/neusight01" target="_blank">NeuSight™</a>, by securing <b>3
+            subsequent enterprise contracts with a world-leading semiconductor foundry</b> in a year and expanding
+          foundational partnerships across the semiconductor market.</li>
+        <li>Developed high-throughput production inference pipelines utilizing parallelism, multithreading, and <b><a
+              href="https://developer.nvidia.com/tensorrt" target="_blank">NVIDIA® TensorRT™</a></b>, maximizing
+          hardware utilization for extreme inference speedup with zero accuracy degradation.</li>
+        <li>Built highly concurrent web APIs for scalable model deployment, enabling <b>real-time defect monitoring
+            systems</b> capable of processing <b>35k+ wafer videos daily</b> using 6 GPU cards only with sustained peak
+          throughputs across distributed fab nodes.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Carnegie Mellon University</h2>
+      <h4>Research Assistant - Internship ( June 2021 - Aug 2021 )</h4>
+      <p><strong>Advisor: Dr. Kun Zhang</strong></p>
+      <ul>
+        <li>Investigated <b>causal machine learning</b> methodologies, focusing on extracting causal representation from
+          high-dimensional data to improve model generalization and out-of-distribution robustness.</li>
+        <li>Composed an <a href="https://github.com/yijing-sie/Multimodal-Data-and-Causal-Representation-Learning"
+            target="_blank">introduction to multimodal fusion and multi-task learning</a> as a means of learning causal
+          representation for multimodal data.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="personal" tabindex="0" aria-live="polite" aria-label="Personal Projects Section">
+    <div class="card">
+      <h3>Decoupling LLM from HuggingFace's Transformers Library</h3>
+      <p>Demonstrated deep structural knowledge of Large Language Models by reverse-engineering and decoupling <a
+          href="https://huggingface.co/Qwen/Qwen-1_8B" target="_blank">Qwen 1.8B</a> model to eliminate its <a
+          href="https://github.com/huggingface/transformers" target="_blank">HuggingFace's Transformers</a>
+        dependency.<br>This project required a granular understanding of tensor operations, attention mechanisms,
+        transformer architecture, and framework-agnostic forward passes. <a
+          href="https://github.com/yijing-sie/Pure_Qwen-1.8B/tree/main" target="_blank">[Link]</a></p>
+    </div>
+
+    <div class="card">
+      <h3>From-Scratch Tokenization Algorithm Implementation</h3>
+      <p>Built a step-by-step tutorial on explaining <a href="https://en.wikipedia.org/wiki/Byte-pair_encoding"
+          target="_blank">Byte-Pair Encoding (BPE)</a> algorithm, highlighting a deep understanding of LLM's subword
+        tokenization process. <a
+          href="https://colab.research.google.com/drive/1_MQeI2bkznpctBNx1LnmdzCuBhGDBRV3?usp=sharing"
+          target="_blank">[Link]</a></p>
+    </div>
+
+    <div class="card">
+      <h3>Pytorch Model Compilation - ONNX & TensorRT™</h3>
+      <p>Built a step-by-step tutorial on compiling PyTorch models into ONNX and TensorRT computational graphs for
+        extreme inference acceleration. <a
+          href="https://colab.research.google.com/drive/1R3EjvHe86OFxSf3IYM2xj6U3xNl1-HWG?usp=sharing"
+          target="_blank">[Link]</a></p>
+    </div>
+  </section>
+
+  <section id="research" tabindex="0" aria-live="polite" aria-label="Academic Research Section">
+    <div class="card">
+      <h3>On Detecting Rare Patterns</h3>
+      <p><strong>Advisor: Dr. Christino Tamon - Clarkson University</strong> ( Sep 2018 - Jun 2019 )</p>
+      <ul>
+        <li>Implemented algorithms in <a href="https://dl.acm.org/doi/10.5555/3020948.3021019" target="_blank">Finite
+            Sample Complexity of Rare Pattern Anomaly Detection</a> from scratch.</li>
+        <li>Diagnosed <b>algorithm limitations</b> when scaling to <b>highly imbalanced</b> categorical distributions;
+          designed an improved algorithm that outperforms established outlier detection baselines (GMM, PPCA, LSA, LOF,
+          and Isolation Forests).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Automatic Fish Detection and Tracking in Underwater Videos</h3>
+      <p><strong>Advisor: Dr. Jung-Hua Wang - National Taiwan Ocean University</strong> ( Sep 2017 - Aug 2018 )</p>
+      <ul>
+        <li>Conducted research for a government-subsidized project, <a
+            href="https://www.futuretech.org.tw/futuretech/index.php?action=product_detail&prod_no=P0008700001299"
+            target="_blank">Applying Artificial Intelligence (AI) Techniques to Implement a Practical Smart Cage
+            Aquaculture Management System (AI技術應用於智慧化養殖系統的建置)</a>, funded by the Ministry of Science and Technology of
+          Taiwan</li>
+        <li>Trained a Faster R-CNN model with an Inception-V2 backbone to detect fishes in highly volatile underwater
+          footage</li>
+        <li>Designed a robust tracking system to continuously <b>track target fish in real-time</b></li>
+      </ul>
+      <div class="video-container">
+        <video class="responsive-video" autoplay loop muted playsinline>
+          <source src="assets/fish_detection_and_tracking.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section id="academic" tabindex="0" aria-live="polite" aria-label="Academic Foundations Section">
+    <div class="card">
+      <h3><a href="https://deeplearning.cs.cmu.edu/F21/index.html" target="_blank">Introduction to Deep Learning (CMU
+          ECE-18786)</a></h3>
+      <ul>
+        <li>Built a <b>pure-NumPy PyTorch-like deep learning library</b> that implements from scratch <b>forward and
+            backward passes</b> with complex gradients, including:</li>
+        <li class="noContent">
+          <ul class="noContent">
+            <li>CTCLoss (Connectionist Temporal Classification loss) <a
+                href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/mytorch/ctc.py" target="_blank">[Part 1]</a>
+              + <a href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/mytorch/ctc_loss.py"
+                target="_blank">[Part2]</a></li>
+            <li>GRUCell (gated recurrent unit cell) <a
+                href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/mytorch/gru_cell.py"
+                target="_blank">[Link]</a></li>
+            <li>RNNCell <a href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/mytorch/rnn_cell.py"
+                target="_blank">[Link]</a> and a RNN classifier <a
+                href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/hw3/rnn_classifier.py"
+                target="_blank">[Link]</a></li>
+            <li>Conv1d & Conv2d layers <a href="https://github.com/yijing-sie/ResNet50/blob/main/mytorch/conv.py"
+                target="_blank">[Link]</a> and a CNN classifier <a
+                href="https://github.com/yijing-sie/ResNet50/blob/main/hw2/cnn.py" target="_blank">[Link]</a></li>
+            <li>Softmax Cross-Entropy Loss <a
+                href="https://github.com/yijing-sie/RNN-and-LSTM/blob/main/mytorch/loss.py" target="_blank">[Link]</a>
+            </li>
+            <li>Diverse activation functions (ReLU, Tanh, Sigmoid) <a
+                href="https://github.com/yijing-sie/Neural-Network/blob/main/mytorch/activation.py"
+                target="_blank">[Link]</a></li>
+            <li>Batch Normalization <a href="https://github.com/yijing-sie/ResNet50/blob/main/mytorch/batchnorm.py"
+                target="_blank">[Link]</a></li>
+            <li>Linear Layer <a href="https://github.com/yijing-sie/Neural-Network/blob/main/mytorch/linear.py"
+                target="_blank">[Link]</a></li>
+          </ul>
+        </li>
+        <li>Kaggle Competitions:</li>
+        <li class="noContent">
+          <ul class="noContent">
+            <li>Ranked in the <b>top 1%</b> (5/300+): train a custom-built Neural Network to predict a sequence of
+              phonemes on <b>variable-length</b> features for <b>speech recognition</b> competition <a
+                href="https://github.com/yijing-sie/Neural-Network#neural-network-for-speech-recognition-problem"
+                target="_blank">[Link]</a></li>
+            <li>Ranked in the top 4% (14/300+): train a from-scratch implementation of <b>ResNet50</b> model for <b>face
+                classification</b> and <b>face verification</b> competition <a
+                href="https://github.com/yijing-sie/ResNet50#resnet-50" target="_blank">[Link]</a></li>
+            <li>Ranked in the top 4% (14/300+): train a <b>stacked LSTM model</b> with a <b>CTC beam search decoder</b>
+              and <b>CTCLoss</b> for <b>speech recognition</b> competition <a
+                href="https://github.com/yijing-sie/RNN-and-LSTM#stacked-lstm-with-a-ctc-beam-search-decoder"
+                target="_blank">[Link]</a></li>
+          </ul>
+        </li>
+        <li>Built a <a href="https://arxiv.org/pdf/1708.02182" target="_blank">regularized LSTM language model</a> for
+          <b>next word prediction</b> and <b>text generation</b> <a
+            href="https://github.com/yijing-sie/Regularized_lstm-and-Attention#regularized-lstm"
+            target="_blank">[Link]</a>
+        </li>
+        <li>Built a character-level <b>Seq2Seq</b> LSTM model with <b>attention</b> mechanism and applied <b>teacher
+            forcing</b> technique to achieve sharp diagonal alignment plots on validation sets. <a
+            href="https://github.com/yijing-sie/Regularized_lstm-and-Attention#attention-plot"
+            target="_blank">[Link]</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/CMU-HKN/CMU-ECE-CS-Guide/blob/master/electives/18661.md"
+          target="_blank">Introduction to Machine Learning (CMU ECE-18661)</a></h3>
+      <ul>
+        <li>Studied extensive machine learning theories and algorithms, including:</li>
+        <li class="noContent">
+          <ul class="noContent">
+            <li><b>Supervised Learning</b>: linear models, kernel methods, decision trees, neural networks, etc.</li>
+            <li><b>Unsupervised Learning</b>: clustering, dimensionality reduction</li>
+          </ul>
+        <li>Implemented classical Machine Learning algorithms from scratch, including:</li>
+        <li class="noContent">
+          <ul class="noContent">
+            <li>Support Vector Machines</li>
+            <li>Hidden Markov Models</li>
+            <li>Principal Component Analysis</li>
+            <li>Gaussian Mixture Models</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><a href="https://github.com/CMU-HKN/CMU-ECE-CS-Guide/blob/master/electives/18660.md"
+          target="_blank">Optimization (CMU ECE-18660)</a></h3>
+      <ul>
+        <li>Studied extensive theories and algorithms for <b>convex</b> optimization problems </li>
+        <li>Implemented a class of <b>iterative thresholding algorithms</b> for sparse optimization problems and
+          restored heavily corrupted visual data with <b>
+            < 0.015 Normalized Mean Squared Error (NMSE)</b>. <a
+                href="https://github.com/yijing-sie/Sparse_Image_Reconstruction?tab=readme-ov-file"
+                target="_blank">[Link]</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="social-links" role="navigation" aria-label="Social media links and document download">
+      <a href="assets/Resume-Yi.pdf" download="Resume-Yi.pdf" aria-label="Download Yi-Jing Curriculum Vitae (CV)">CV</a>
+      <a href="https://www.linkedin.com/in/yijing-sie" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <i class="fab fa-linkedin" aria-hidden="true"></i>
+      </a>
+      <a href="https://github.com/yijing-sie" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <i class="fab fa-github" aria-hidden="true"></i>
+      </a>
+      <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="email">
+        <i class="fas fa-envelope" aria-hidden="true"></i>
+      </a>
+    </div>
+    <p><br></p>
+    <p>Thanks for visiting — Wishing you a great day : D </p>
+  </footer>
+
+  <script>
+    function showSection(id) {
+      // Hide all sections
+      document.querySelectorAll('section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      // Display targeted section
+      const section = document.getElementById(id);
+      section.classList.add('active');
+      section.focus({ preventScroll: true });
+
+      // Highlight the matching navigation button (replaces old button logic)
+      document.querySelectorAll('nav button').forEach(btn => {
+        if (btn.getAttribute('onclick').includes(id)) {
+          btn.classList.add('active-btn');
+        } else {
+          btn.classList.remove('active-btn');
+        }
+      });
+
+      // Scroll smoothly to just above the first card, accounting for sticky nav
+      setTimeout(() => {
+        const navHeight = document.querySelector('nav').offsetHeight;
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+
+        window.scrollTo({
+          top: sectionTop - navHeight,
+          behavior: 'smooth'
+        });
+      }, 10);
+    }
+
+    // Initialize Active State
+    window.onload = function () {
+      document.querySelectorAll('nav button').forEach(btn => {
+        if (btn.getAttribute('onclick').includes('about')) {
+          btn.classList.add('active-btn');
+        }
+      });
+    }
+
+    // Search Modal Logic
+    const searchModal = document.getElementById('searchModal');
+    const searchInput = document.getElementById('realSearchInput');
+    const searchResultsContainer = document.getElementById('searchResults');
+
+    function openSearchModal() {
+      searchModal.classList.add('active');
+      searchInput.value = ''; // Clear previous input
+      searchResultsContainer.innerHTML = ''; // Clear previous results
+      setTimeout(() => searchInput.focus(), 100); // Focus input after animation
+    }
+
+    function closeSearchModal(event) {
+      // If event is undefined, it was called by the close button.
+      // If event is defined, ensure clicking outside the content closes it.
+      if (!event || event.target === searchModal) {
+        searchModal.classList.remove('active');
+      }
+    }
+
+    function handleSearchKeyPress(event) {
+      if (event.key === 'Enter') {
+        performSearch();
+      }
+    }
+
+    async function performSearch() {
+      const query = searchInput.value.toLowerCase().trim();
+      searchResultsContainer.innerHTML = ''; // Clear current results
+
+      if (query === '') {
+        return; // Don't search if empty
+      }
+
+      // Show loading state since fetching files might take a brief moment
+      searchResultsContainer.innerHTML = '<div class="no-results" style="color: var(--color-olive);">Searching posts and contents... <i class="fas fa-spinner fa-spin"></i></div>';
+
+      const allPostCats = document.querySelectorAll('.blog-category');
+      const searchPromises = [];
+      const searchDetails = [];
+
+      var allPosts;
+      var category;
+      allPostCats.forEach(categoryBox => {
+        category = categoryBox.querySelector('summary').textContent;
+        allPosts = categoryBox.querySelectorAll('a');
+        allPosts.forEach(post => {
+          const title = post.textContent.trim();
+          const url = post.getAttribute('href');
+          // Fetch the external HTML file to parse its content
+          const fetchPromise = fetch(url)
+            .then(response => {
+              if (!response.ok) throw new Error("File not reachable");
+              return response.text();
+            })
+            .then(html => {
+              // Parse the fetched HTML into a temporary DOM to extract clean text
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(html, 'text/html');
+              const bodyText = doc.body ? doc.body.textContent.toLowerCase() : "";
+
+              // Check if query is in title OR in the content
+              if (title.toLowerCase().includes(query) || bodyText.includes(query)) {
+                const matchedInContent = !title.toLowerCase().includes(query);
+                return { matchedInContent };
+              }
+              return null; // No match
+            })
+            .catch(err => {
+              // Fallback to title-only search if fetching fails (e.g. testing locally via file:// protocol)
+              console.warn(`Could not fetch ${url} to search content. Falling back to title search.`, err);
+              if (title.toLowerCase().includes(query)) {
+                return { matchedInContent: false };
+              }
+              return null; // No match
+            });
+          searchPromises.push(fetchPromise);
+          searchDetails.push({ title, category, url });
+        });
+      });
+
+      try {
+        // Wait for all files to be fetched and parsed
+        const results = await Promise.all(searchPromises);
+        const validResults = results.filter(res => res !== null);
+
+        searchResultsContainer.innerHTML = ''; // Clear loading text
+
+        if (validResults.length === 0) {
+          searchResultsContainer.innerHTML = '<div class="no-results">No posts found matching "' + query + '".</div>';
+          return;
+        }
+
+        var result;
+        for (let i = 0; i < results.length; i++) {
+          result = results[i];
+          if (result === null) {
+            continue;
+          }
+          const { title, category, url } = searchDetails[i];
+          const { matchedInContent } = result;
+
+          // Create result item
+          const resultLink = document.createElement('a');
+          resultLink.href = url;
+          resultLink.target = '_blank';
+          resultLink.className = 'search-result-item';
+
+          const titleSpan = document.createElement('div');
+          titleSpan.className = 'search-result-title';
+
+          // Highlight query in title if it matched there
+          if (!matchedInContent) {
+            const regex = new RegExp(`(${query})`, 'gi');
+            titleSpan.innerHTML = title.replace(regex, '<mark style="background-color: var(--color-cream); color: var(--color-olive);">$1</mark>');
+          } else {
+            titleSpan.textContent = title;
+          }
+
+          const catSpan = document.createElement('div');
+          catSpan.className = 'search-result-category';
+          catSpan.textContent = category;
+
+          // Add a visual indicator if the match was found inside the post's content and not the title
+          if (matchedInContent) {
+            const contentBadge = document.createElement('span');
+            contentBadge.style.fontSize = '0.75rem';
+            contentBadge.style.backgroundColor = 'var(--color-cream)';
+            contentBadge.style.color = 'var(--color-olive)';
+            contentBadge.style.padding = '2px 6px';
+            contentBadge.style.borderRadius = '4px';
+            contentBadge.style.marginLeft = '8px';
+            contentBadge.style.textTransform = 'none';
+            contentBadge.textContent = 'Match found in content';
+            catSpan.appendChild(contentBadge);
+          }
+
+          resultLink.appendChild(titleSpan);
+          resultLink.appendChild(catSpan);
+          searchResultsContainer.appendChild(resultLink);
+        };
+
+      } catch (error) {
+        searchResultsContainer.innerHTML = '<div class="no-results" style="color: red;">An error occurred while searching.</div>';
+        console.error("Search error:", error);
+      }
+    }
+  </script>
+</body>
+
+</html>

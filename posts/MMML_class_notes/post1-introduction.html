@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Notes: Introduction | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_3sljqs9nf" onclick="const el=document.getElementById('id_3sljqs9nf'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Motivation</a><a href="#id_ar4tf937t" onclick="const el=document.getElementById('id_ar4tf937t'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_xnshkraei" onclick="const el=document.getElementById('id_xnshkraei'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality</a><a href="#id_eq6og8ohp" onclick="const el=document.getElementById('id_eq6og8ohp'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Principles of Modality</a><a href="#id_pye1cyoj8" onclick="const el=document.getElementById('id_pye1cyoj8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">MMML Challenges</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Notes: Introduction</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang <br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://www.youtube.com/watch?v=DPkwjgaRvyI" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_3sljqs9nf">
+<h2>Motivation</h2>
+<div id="id_vz8dz1c0z">
+<p>Hi. I am using this section to share a little background story behind my notes for the course, <mark>11-777 Multimodal Machine Learning (Fall 2023)</mark>,  taught at Carnegie Mellon University.<strong> If you're mainly interested in the lecture notes themselves, feel free to skip this section.</strong></p>
+</div>
+<div id="id_rf4sbplhb">
+<p><strong>I pursued my Master's degree in Electrical and Computer Engineering at CMU from January 2021 to June 2022</strong>. Before my final semester began, I discovered this course and immediately wanted to take it. Unfortunately, no matter how strongly I wanted to enroll,  I couldn't. <br>
+Because this course wouldn't count towards my degree, and I had no extra money to delay graduation by another semester, nor did I have enough room in my final semester to take another<strong> intermediate-to-hard course</strong> (I was already taking three). The M.S. in ECE is a three-semester program, and students typically take 3 courses per semester to graduate on time.</p>
+</div>
+<div id="id_hee7szbm7">
+<p>Thankfully, I later discovered that Prof. Louis-Philippe Morency had made the lecture videos available on YouTube! ( That was really generous  of him :D ) I saved the playlist, <strong>watched every lecture video, studied the lecture slides and the research papers covered in the course materials, along with the accompanying survey paper,</strong> <a href="https://arxiv.org/pdf/2209.03430" target="_blank" style="color: var(--color-olive); font-weight: 700;">Foundations & Trends in Multimodal Machine Learning: Principles, Challenges, and Open Questions</a>.</p>
+</div>
+<div id="id_glgjry3kg">
+<p>I was genuinely inspired by Prof. Morency's generosity in making the entire course and its materials publicly available to everyone. His decision to share his knowledge motivated me to do the same! 
+<br> If you have any questions, suggestions, or would simply like to discuss the notes, I'd be happy to hear from you. <strong>Feel free to reach out via email using the address in the footer of this website.</strong></p>
+</div>
+<div id="id_cukqnv315">
+<p><em>**<strong> Note: These technical posts do not strictly follow the order of the recorded lectures.</strong> I actually wrote them after completing the entire lecture series,  the course materials, and all the papers, so I rearranged some of the topics in the order that made the most sense to me. I hope this organization also makes the materials easier for others to follow. **</em></p>
+</div>
+</section>
+<section id="id_ar4tf937t">
+<h2>Overview</h2>
+<div id="id_omy54kfhx">
+<p>This post begins by defining <strong>modality</strong> and introducing 3 key principles of modality. It then presents 6 core technical challenges in <strong>Multimodal Machine Learning</strong>.</p>
+</div>
+</section>
+<section id="id_xnshkraei">
+<h2>What is Modality</h2>
+<div id="id_25lnuvnd5">
+<div class="callout"><p>"Modality refers to the way in which something expressed or perceived."</p></div>
+</div>
+<div id="id_mdl9m0ssz">
+<p>Modalities can be viewed as lying on a spectrum that ranges from <strong>raw</strong> to <strong>abstract</strong>. <br>
+Raw modalities are closer to the output of a sensor, such as images captured by a camera or speech signals recorded on a tape, while abstract modalities are farther away from a sensor, such as texts transcribed from speech recordings or objects detected in an image.</p>
+</div>
+<div id="id_qpo8kh0uf">
+<p><strong>Multimodal</strong> is then characterized by  multiple modalities. A research-oriented definition is:</p>
+</div>
+<div id="id_ufl7etmu0">
+<div class="callout"><p>"Multimodal is the scientific study of heterogeneous and interconnected (connected + interacting) data."</p></div>
+</div>
+</section>
+<section id="id_eq6og8ohp">
+<h2>3  Key Principles of Modality</h2>
+<div id="id_x00on2n9e">
+<h3>Principle 1: Heterogeneity</h3>
+</div>
+<div id="id_9rud94rpl">
+<p>Information present in different modalities will often show 
+diverse qualities, structures and representations, and heterogeneity should be seen as a spectrum. There are 6 dimensions of heterogeneity:</p>
+</div>
+<div id="id_keo8bht0s">
+<ul>
+<li><strong>Element Representations:</strong> A modality can typically be represented as a collection of elements, where an element is the most basic unit of data that cannot (or is intentionally not) be broken down into further units. For example, a text consists of a sequence of characters, and a video consists of a sequence of frames.</li>
+<li><strong>Element Distributions:</strong> The elements of a modality typically follow a unique distribution. For example, word frequencies in natural language texts often follow Zipf's law, which states that the most frequent word appears approximately twice as often as the second most frequent word, three times as often as the third most frequent word, and so on.</li>
+<li><strong>Structure:</strong> The elements of a modality are often organized into meaningful structures. For example, images exhibit spatial structure among pixels or objects, language exhibits hierarchical structure from words to phrases and sentences, and signals exhibit temporal structure.</li>
+<li><strong> Information:</strong> Each modality captures information about the underlying data, which can be formally measured by information theoretic metrics.</li>
+<li><strong>Noise:</strong> The noise present in a modality typically follows a characteristic distribution. Different modalities can exhibit different distributions of noise.</li>
+<li><strong>Relevance:</strong> Each modality shows different relevance towards specific tasks and contexts. Some modalities may provide more useful information than others for a given application.</li>
+</ul>
+</div>
+<div id="id_yojjph2ed">
+<h3>Principle 2: Connected Modalities</h3>
+</div>
+<div id="id_o17mgjm18">
+<p>Modalities are connected due to shared information among them.</p>
+</div>
+<div id="id_ramp6aug1">
+<h3>Principle 3: Interacting Modalities</h3>
+</div>
+<div id="id_sylgy35l9">
+<p>Modalities interact together during task inference to produce a response. <mark>Interactions happen during inference</mark>, such as representation fusion, and task prediction.</p>
+</div>
+<div id="id_p1oy4257a">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post1-taxonomy_of_interaction_responses.png')"><img src="images/post1-taxonomy_of_interaction_responses.png" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_o75txdx9b">
+<div class="callout"><p>"Connections exist within multimodal data itself, whereas interactions
+only arise when modalities are integrated and processed together to bring a new response."</p></div>
+</div>
+</section>
+<section id="id_pye1cyoj8">
+<h2>6 Challenges in Multimodal Machine Learning</h2>
+<div id="id_gzkd8zmg9">
+<div class="callout"><p>"Multimodal Machine Learning is the study of computer algorithms that learn and improve through the use and experience of data from multiple modalities"</p></div>
+</div>
+<div id="id_z9d8zu21f">
+<ul>
+<li><strong>Representation:</strong> Learning representations that reflect  heterogeneity and interconnections (interactions + connections) between modality elements.<br><em>Representation coordination</em> is one of the most popular approachs, and <em>representation fission</em> is usually used to analyze multimodal data.</li>
+<li><strong>Alignment:</strong> Grounding. Identifying the connections and interactions between modality elements. This is challenging because most modalities have inherent structures.</li>
+<li><strong>Reasoning: </strong> Combining knowledge, usually through multiple inferential steps, exploiting the problem structure and multimodal alignment for a specific task.</li>
+<li><strong>Generation: </strong>  Learning a generative process to produce raw modalities that reflects cross-modal interactions, structure and coherence.</li>
+<li><strong>Transference: </strong> Modulation. Transfer knowledge between modalities, usually to help the target modality, which may be noisy or have limited resources.</li>
+<li><strong>Quantification: </strong> Empirical and theoretical study to better understand heterogeneity, cross-modal interactions and the multimodal learning process.</li>
+</ul>
+</div>
+<div id="id_h0altmo32">
+<p>Representation and Alignment are the most core building blocks for Multimodal Machine Learning.</p>
+</div>
+<div id="id_qzyywy2l2">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post1-challenges_in_mmml.png')"><img src="images/post1-challenges_in_mmml.png" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">MultiModal</div><p style="margin-bottom:0;">Modality refers to the way in which something expressed or perceived.<br>
+Multimodal is the scientific study of heterogeneous and interconnected (connected + interacting) data.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">3 Key Principles of Modality</div><p style="margin-bottom:0;">Different dimensions of heterogeneity, multimodal data connection (shared information), modalities interact during task inference to give a response.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">6 Challenges in Multimodal ML</div><p style="margin-bottom:0;">Representation, Alignment, Reasoning, Generation, Transference, and Quatification.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<div style="flex:1;"></div>
+<a href="post2-multimodal_research.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Research - Historical Review</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Notes: Introduction","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang \u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_vrzbt5ct3","text":"Lecture Video","url":"https://www.youtube.com/watch?v=DPkwjgaRvyI","icon":"paper"},{"id":"id_vjeqaju4g","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_zk0u4nclt","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_3sljqs9nf","navTitle":"Motivation","title":"Motivation","blocks":[{"id":"id_vz8dz1c0z","type":"paragraph","content":"Hi. I am using this section to share a little background story behind my notes for the course, \u003cmark>11-777 Multimodal Machine Learning (Fall 2023)\u003c/mark>,  taught at Carnegie Mellon University.\u003cstrong> If you're mainly interested in the lecture notes themselves, feel free to skip this section.\u003c/strong>"},{"id":"id_rf4sbplhb","type":"paragraph","content":"\u003cstrong>I pursued my Master's degree in Electrical and Computer Engineering at CMU from January 2021 to June 2022\u003c/strong>. Before my final semester began, I discovered this course and immediately wanted to take it. Unfortunately, no matter how strongly I wanted to enroll,  I couldn't. \u003cbr>\nBecause this course wouldn't count towards my degree, and I had no extra money to delay graduation by another semester, nor did I have enough room in my final semester to take another\u003cstrong> intermediate-to-hard course\u003c/strong> (I was already taking three). The M.S. in ECE is a three-semester program, and students typically take 3 courses per semester to graduate on time."},{"id":"id_hee7szbm7","type":"paragraph","content":"Thankfully, I later discovered that Prof. Louis-Philippe Morency had made the lecture videos available on YouTube! ( That was really generous  of him :D ) I saved the playlist, \u003cstrong>watched every lecture video, studied the lecture slides and the research papers covered in the course materials, along with the accompanying survey paper,\u003c/strong> \u003ca href=\"https://arxiv.org/pdf/2209.03430\" target=\"_blank\" style=\"color: var(--color-olive); font-weight: 700;\">Foundations & Trends in Multimodal Machine Learning: Principles, Challenges, and Open Questions\u003c/a>."},{"id":"id_glgjry3kg","type":"paragraph","content":"I was genuinely inspired by Prof. Morency's generosity in making the entire course and its materials publicly available to everyone. His decision to share his knowledge motivated me to do the same! \n\u003cbr> If you have any questions, suggestions, or would simply like to discuss the notes, I'd be happy to hear from you. \u003cstrong>Feel free to reach out via email using the address in the footer of this website.\u003c/strong>"},{"id":"id_cukqnv315","type":"paragraph","content":"\u003cem>**\u003cstrong> Note: These technical posts do not strictly follow the order of the recorded lectures.\u003c/strong> I actually wrote them after completing the entire lecture series,  the course materials, and all the papers, so I rearranged some of the topics in the order that made the most sense to me. I hope this organization also makes the materials easier for others to follow. **\u003c/em>"}]},{"id":"id_ar4tf937t","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_omy54kfhx","type":"paragraph","content":"This post begins by defining \u003cstrong>modality\u003c/strong> and introducing 3 key principles of modality. It then presents 6 core technical challenges in \u003cstrong>Multimodal Machine Learning\u003c/strong>."}]},{"id":"id_xnshkraei","navTitle":"Modality","title":"What is Modality","blocks":[{"id":"id_25lnuvnd5","type":"callout","content":"\"Modality refers to the way in which something expressed or perceived.\""},{"id":"id_mdl9m0ssz","type":"paragraph","content":"Modalities can be viewed as lying on a spectrum that ranges from \u003cstrong>raw\u003c/strong> to \u003cstrong>abstract\u003c/strong>. \u003cbr>\nRaw modalities are closer to the output of a sensor, such as images captured by a camera or speech signals recorded on a tape, while abstract modalities are farther away from a sensor, such as texts transcribed from speech recordings or objects detected in an image."},{"id":"id_qpo8kh0uf","type":"paragraph","content":"\u003cstrong>Multimodal\u003c/strong> is then characterized by  multiple modalities. A research-oriented definition is:"},{"id":"id_ufl7etmu0","type":"callout","content":"\"Multimodal is the scientific study of heterogeneous and interconnected (connected + interacting) data.\""}]},{"id":"id_eq6og8ohp","navTitle":"Principles of Modality","title":"3  Key Principles of Modality","blocks":[{"id":"id_x00on2n9e","type":"subsection","content":"Principle 1: Heterogeneity"},{"id":"id_9rud94rpl","type":"paragraph","content":"Information present in different modalities will often show \ndiverse qualities, structures and representations, and heterogeneity should be seen as a spectrum. There are 6 dimensions of heterogeneity:"},{"id":"id_keo8bht0s","type":"list","items":["\u003cstrong>Element Representations:\u003c/strong> A modality can typically be represented as a collection of elements, where an element is the most basic unit of data that cannot (or is intentionally not) be broken down into further units. For example, a text consists of a sequence of characters, and a video consists of a sequence of frames.","\u003cstrong>Element Distributions:\u003c/strong> The elements of a modality typically follow a unique distribution. For example, word frequencies in natural language texts often follow Zipf's law, which states that the most frequent word appears approximately twice as often as the second most frequent word, three times as often as the third most frequent word, and so on.","\u003cstrong>Structure:\u003c/strong> The elements of a modality are often organized into meaningful structures. For example, images exhibit spatial structure among pixels or objects, language exhibits hierarchical structure from words to phrases and sentences, and signals exhibit temporal structure.","\u003cstrong> Information:\u003c/strong> Each modality captures information about the underlying data, which can be formally measured by information theoretic metrics.","\u003cstrong>Noise:\u003c/strong> The noise present in a modality typically follows a characteristic distribution. Different modalities can exhibit different distributions of noise.","\u003cstrong>Relevance:\u003c/strong> Each modality shows different relevance towards specific tasks and contexts. Some modalities may provide more useful information than others for a given application."]},{"id":"id_yojjph2ed","type":"subsection","content":"Principle 2: Connected Modalities"},{"id":"id_o17mgjm18","type":"paragraph","content":"Modalities are connected due to shared information among them."},{"id":"id_ramp6aug1","type":"subsection","content":"Principle 3: Interacting Modalities"},{"id":"id_sylgy35l9","type":"paragraph","content":"Modalities interact together during task inference to produce a response. \u003cmark>Interactions happen during inference\u003c/mark>, such as representation fusion, and task prediction."},{"id":"id_p1oy4257a","type":"data-grid","cards":[{"id":"id_43215qnm7","type":"image","url":"images/post1-taxonomy_of_interaction_responses.png"}]},{"id":"id_o75txdx9b","type":"callout","content":"\"Connections exist within multimodal data itself, whereas interactions\nonly arise when modalities are integrated and processed together to bring a new response.\""}]},{"id":"id_pye1cyoj8","navTitle":"MMML Challenges","title":"6 Challenges in Multimodal Machine Learning","blocks":[{"id":"id_gzkd8zmg9","type":"callout","content":"\"Multimodal Machine Learning is the study of computer algorithms that learn and improve through the use and experience of data from multiple modalities\""},{"id":"id_z9d8zu21f","type":"list","items":["\u003cstrong>Representation:\u003c/strong> Learning representations that reflect  heterogeneity and interconnections (interactions + connections) between modality elements.\u003cbr>\u003cem>Representation coordination\u003c/em> is one of the most popular approachs, and \u003cem>representation fission\u003c/em> is usually used to analyze multimodal data.","\u003cstrong>Alignment:\u003c/strong> Grounding. Identifying the connections and interactions between modality elements. This is challenging because most modalities have inherent structures.","\u003cstrong>Reasoning: \u003c/strong> Combining knowledge, usually through multiple inferential steps, exploiting the problem structure and multimodal alignment for a specific task.","\u003cstrong>Generation: \u003c/strong>  Learning a generative process to produce raw modalities that reflects cross-modal interactions, structure and coherence.","\u003cstrong>Transference: \u003c/strong> Modulation. Transfer knowledge between modalities, usually to help the target modality, which may be noisy or have limited resources.","\u003cstrong>Quantification: \u003c/strong> Empirical and theoretical study to better understand heterogeneity, cross-modal interactions and the multimodal learning process."]},{"id":"id_h0altmo32","type":"paragraph","content":"Representation and Alignment are the most core building blocks for Multimodal Machine Learning."},{"id":"id_qzyywy2l2","type":"data-grid","cards":[{"id":"id_r580ptlcg","type":"image","url":"images/post1-challenges_in_mmml.png"}]}]}],"takeaways":[{"id":"id_bbu70yz6b","title":"MultiModal","content":"Modality refers to the way in which something expressed or perceived.\u003cbr>\nMultimodal is the scientific study of heterogeneous and interconnected (connected + interacting) data."},{"id":"id_ai4sgre4y","title":"3 Key Principles of Modality","content":"Different dimensions of heterogeneity, multimodal data connection (shared information), modalities interact during task inference to give a response."},{"id":"id_wnttlex67","title":"6 Challenges in Multimodal ML","content":"Representation, Alignment, Reasoning, Generation, Transference, and Quatification."}],"links":{"prev":{"title":"","url":""},"next":{"title":"Multimodal Research - Historical Review","url":"post2-multimodal_research.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

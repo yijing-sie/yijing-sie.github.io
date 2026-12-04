@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Coordination and Fission | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_nlv2j4hso" onclick="const el=document.getElementById('id_nlv2j4hso'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_dzogl1x74" onclick="const el=document.getElementById('id_dzogl1x74'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Representation Coordination</a><a href="#id_ujxgl9cw1" onclick="const el=document.getElementById('id_ujxgl9cw1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Contrastive Learning &amp;  Information Theory</a><a href="#id_lbkanqm23" onclick="const el=document.getElementById('id_lbkanqm23'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Representation Fission</a><a href="#id_vj6ocvlo4" onclick="const el=document.getElementById('id_vj6ocvlo4'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality-Level Fission</a><a href="#id_9eyr4gzbp" onclick="const el=document.getElementById('id_9eyr4gzbp'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Fine-Grained Fission</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Coordination and Fission</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/8sQDq5XzXDA?si=2RlqC6l8zP8vKv2n" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_nlv2j4hso">
+<h2>Overview</h2>
+<div id="id_u994vxx3o">
+<p>This post continues the previous discussion on  <mark>Multimodal Representation</mark> , where the key challenge can further be split into 3 sub-challenges, depending on how the number of input modalities compares to the number of output representations: <br>
+
+</p>
+</div>
+<div id="id_d9hw5eov4">
+<ul>
+<li><strong>Fusion:</strong> input modalities collapse into fewer representations.</li>
+<li><strong>Coordination:</strong> input modalities map to an equal number of aligned/contextualized representations.</li>
+<li><strong>Fission:</strong> input modalities are expanded into more representations than the number of input modalities.</li>
+</ul>
+</div>
+<div id="id_qpbkcdqwi">
+<p>In this post, we focus on the latter two challenges: <strong>coordination</strong>, which coordinates encoders such as $f_A$ and $f_B$ so that their outputs $z_A$ and $z_B$ stay connected, and <strong>fission</strong>, which learns a set of representations to reflect multimodal internal structure.</p>
+</div>
+</section>
+<section id="id_dzogl1x74">
+<h2>Representation Coordination</h2>
+<div id="id_4bgbjpawv">
+<p>Coordination preserves <strong>separate encoders</strong> for each modality, resulting in one output representation per input modality. Rather than merging the modalities, it introduces a learning objective that <mark>aligns their representations through cross-modal interactions</mark>.<br>
+Coordination can be viewed as a spectrum:</p>
+</div>
+<div id="id_zx1w1cdzw">
+<ul>
+<li><strong>Strong Coordination</strong> pulls the two representations very close together</li>
+<li><strong>Partial Coordination</strong> keeps them related but lets them stay farther apart, preserving more modality-specific detail.</li>
+</ul>
+</div>
+<div id="id_qz45x82df">
+<p>Regardless of strong or partial coordination, all coordination methods rely on having <mark>paired data</mark> across modalities for training.</p>
+</div>
+<div id="id_isi0csi5w">
+<h3>Coordination Functions</h3>
+</div>
+<div id="id_upa1fnazr">
+<p>A coordination function, $g(z_A, z_B)$, scores how related two output representations $z_A$ and $z_B$ are,  generated by their respective encoders $f_A(\cdot)$ and $f_B(\cdot)$.</p>
+</div>
+<div id="id_xuptuqp6b">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_coordination_function.jpg')"><img src="images/post6-representation_coordination_function.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_cp33qtsqs">
+<p>Learning with different coordination functions results in different degrees of alignment between the learned representations:</p>
+</div>
+<div id="id_szkn13dmy">
+<ul>
+<li><strong>Cosine Similarity</strong> measures the angle between $z_A$</code> and $z_B$,  and it produces relatively strong coordination.</li>
+<li><strong>Kernel Similarity ( $g(z_A, z_B) = k(z_A, z_B)$)</strong> uses a kernel function $k(\cdot)$, such as  linear, polynomial, exponential, and so on, to implicitly compare representations in a <strong>higher-dimensional </strong>feature space. This still produces fairly strong coordination.</li>
+<li><strong>Canonical Correlation Analysis (CCA)</strong> learns two linear projections, one per modality, to maximize the correlation between the projected representations. This results in partial coordination.<br><strong><a href="https://arxiv.org/pdf/1602.01024" target="_blank">Deep Canonically Correlated Autoencoders (DCCAE)</a></strong> adds 2 <strong>autoencoders</strong> for modality $A$ and $B$ respectively and jointly optimizes their <strong>reconstruction loss</strong> with the original correlation objective over the projected representations. As noted in the paper, "<em>minimizing reconstruction error amounts to maximizing a lower bound on the mutual information between the input data and the learned representation features</em>".<br><strong><a href="https://arxiv.org/pdf/1904.02340" target="_blank">Multi-View Latent Intact Space</a> </strong> assumes that each object  has an "<strong>intact (complete and not damaged)</strong>" latent representation $x$ and that each view $z^v$ is a particular reflection that provides only a partial, and possibly degraded, view of it. The relationship between $x$ and $z^v$ is defined as: $z^v=f^v(x)+\epsilon^v$, where $f^v$ is the view generation on $x$ for view $v$ and $\epsilon^v$ is the view-dependent noise.<br><strong><a href="https://openaccess.thecvf.com/content_CVPR_2019/papers/Zhang_AE2-Nets_Autoencoder_in_Autoencoder_Networks_CVPR_2019_paper.pdf" target="_blank">Auto-Encoder in Auto-Encoder Network</a></strong> follows the one complete latent intact space idea and employs separate autoencoders for each modality along with a shared autoencoder for learning the intact latent representation.</li>
+<li><strong>Gated Coordination</strong> replaces a fixed similarity score with learned modality-specific gates, $g_A$ and $g_B$, that reweight each modality's raw features based on both modalities jointly ($z_A = g_A(x_A, x_B)\circ  x_A$), a mechanism closely related to attention modules in transformers.</li>
+</ul>
+</div>
+<div id="id_cl1x64jd1">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_coordination_DCCAE.jpg')"><img src="images/post6-representation_coordination_DCCAE.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post6-multiview_latent_space.jpg')"><img src="images/post6-multiview_latent_space.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_coordination_AEinAE.jpg')"><img src="images/post6-representation_coordination_AEinAE.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_ngvgfp592">
+<h3>Coordination with Contrastive Learning</h3>
+</div>
+<div id="id_vm7vhin7x">
+<p>Contrastive Learning coordinates modalities by pulling together the representations of <strong>matching ("positive") pairs</strong> (e.g., an image and its corresponding text caption)  while pushing apart <strong>mismatched ("negative") pairs</strong>, commonly through a  loss function based on the <strong>cosine similarity</strong> between the two representations in each pair.<br>
+ Let $z_A$ and $z_B$ denote the representations for modality $A $ and modality $B$, respectively. Let $(z_A, z_B^+)$ denote a matching pair and  $(z_A, z_B^-)$  a mismatched pair. In this case, $z_A$ is known as the anchor point, $z_B+$ as the  positive point, and $z_B^-$ as a negative point.  The <a href="https://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Schroff_FaceNet_A_Unified_2015_CVPR_paper.pdf" target="_blank">triplet loss</a> for contrastive learning is defined as:
+
+$$L = \max\{0, \alpha - \text{sim}(z_A,z_B^+) + \text{sim}(z_A,z_B^-)\}$$
+where $\text{sim}(\cdot,\cdot)$ is a <mark>similarity function</mark> (e.g., cosine similarity)  that measures the <strong>similarity score of the input pair</strong>, and $\alpha$ is a hyperparameter called the margin, which sets the minimum amount by which the similarity score of the matching pair must exceed that of the mismatched pair for the loss to be zero.<br>
+
+
+<a href="https://arxiv.org/pdf/1411.2539" target="_blank">Unifying Visual-Semantic Embeddings with Multimodal Neural Language Models</a> trains a separate image encoder and sentence encoder and learns a <strong> joint image-sentence embedding space</strong> by <strong>minimizing</strong> the triplet-style<strong> pairwise</strong> loss:
+$$\max\{0, \alpha - \text{sim}(z_L,z_V^+) + \text{sim}(z_L,z_V^-)\} + \max\{0, \alpha - \text{sim}(z_V,z_L^+) + \text{sim}(z_V,z_L^-)\}$$
+where $z_L$ denotes the sentence embedding, $z_V$ denotes the image embedding, and the paper uses cosine similarity for $\text{sim}(\cdot,\cdot)$. The loss is computed over all matching image-sentence pairs in the training set, with mismatched pairs  sampled at random and resampled every epoch. The paper showed that the resulting joint embedding space supports simple vector arithmetic between input modalities.
+
+</p>
+</div>
+<div id="id_vnxjxyq2e">
+<p><mark><a href="https://arxiv.org/pdf/1807.03748" target="_blank">InfoNCE</a></mark> is one of the most popular contrastive loss.  Given a batch of $N$ paired samples  $\{(z_A^{(i)}, z_B^{(i)})\}_{i=1}^N$,  and  let every pair  $(z_A^{(i)}, z_B^{(j)})$ with $j\neq i$  be a mismatched pair, so there are $N^2-N$ mismatched pairs in total. The InfoNCE for this batch is :
+
+
+$$L =  -\frac{1}{N}\sum_{i=1}^{N}\log \frac{  \exp\left(\text{sim}(z_A^{(i)}, z_B^{(i)})\right)   }{     \sum_{j=1}^N \exp\left( \text{sim}(z_A^{(i)}, z_B^{(j)}) \right) }$$
+This is the <strong>categorical cross-entropy loss</strong> for classifying the matching pair correctly   with $\frac{  \exp\left(\text{sim}(z_A^{(i)}, z_B^{(i)})\right)   }{     \sum_{j=1}^N \exp\left( \text{sim}(z_A^{(i)}, z_B^{(j)}) \right) } $ being the model's predicted probability that $z_B^{(i)}$ is the match for $z_A^{(i)}$.
+
+ <br>
+
+
+
+<mark><a href="https://arxiv.org/pdf/2103.00020" target="_blank">Contrastive Language–Image Pre-training (CLIP)</a></mark> scales the idea of <strong>joint image-text embedding space</strong> up by also training a <strong>separate  image encoder  and text encoder</strong> but using <mark>InfoNCE</mark>-style loss as the contrastive loss on a <strong>large dataset of image–text pairs</strong>.  Specifically, CLIP uses an InfoNCE-style  <strong>pairwise</strong> loss with <mark>cosine similarity</mark> for $\text{sim}(\cdot,\cdot)$:
+
+$$\begin{align*} 
+L_{V2L} &=  -\frac{1}{N}\sum_{i=1}^{N}\log \frac{  \exp\left(  z_V^{(i)\top} z_L^{(i)}/\sigma   \right)   }{     \sum_{j=1}^N \exp\left(  z_V^{(i)\top} z_L^{(j)}/\sigma   \right) } \\  
+
+
+L_{L2V} &=  -\frac{1}{N}\sum_{i=1}^{N}\log \frac{  \exp\left(  z_L^{(i)\top} z_V^{(i)}/\sigma\right)   }{     \sum_{j=1}^N \exp\left( z_L^{(i)\top} z_V^{(j)}/\sigma \right) }   \\ 
+
+L &= \frac{L_{V2L} + L_{L2V} }{2}
+\end{align*}$$ 
+where $\sigma$ is the <mark>temperature</mark> parameter that is <strong>learnable</strong>  and is used to control the range of the logits in the softmax.</p>
+</div>
+</section>
+<section id="id_ujxgl9cw1">
+<h2>Contrastive Learning &  Information Theory</h2>
+<div id="id_cm7nmdpjs">
+<p>To reason about how much information is in a modality $X$, it helps to borrow from classical information theory.<br>
+The information content $I $ of a random variable $X \sim p(X)$ is defined as :
+$$I(X)=-\log p(X)$$
+
+The information content associated with an outcome grows as its probability shrinks. The  entropy $H$ of a random variable $X \sim p(X)$ is defined as the expectation of $I(X)$. That is:
+
+$$H(X)=\mathbb{E}_{X\sim p(X)}[I(X)] = \mathbb{E}_{X\sim p(X)}[-\log p(X)]$$
+
+
+
+Considering two modalities $X_1$ and $X_2$, the 
+conditional entropy $H(X_2\mid X_1)$, defined as:
+$$H(X_2\mid X_1) =  -\mathbb{E}_{X_1\sim p(X_1), X_2 \sim p(X_2)}\left[\log\frac{p(X_1,X_2)}{p(X_1)} \right]$$ 
+
+measures how much information remains in modality $X_2$ after observing modality $X_1$, falling to zero when $X_1$ fully determines $X_2$. Their mutual information, defined as: 
+
+$$I(X_1 ; X_2) = I(X_2 ; X_1) = \mathbb{E}_{X_1\sim p(X_1), X_2 \sim p(X_2)}\left[\log\frac{p(X_1,X_2)}{p(X_1)p(X_2)} \right]$$ 
+captures the overlap information between the two, falling to zero when $X_1$ and $X_2$ are independent.<br>
+
+
+Assuming the information in both input modalities $X_1$ and $X_2$ is most important for the downstream task $Y$, information theory helps to explain why <mark>contrastive learning works so well for coordination</mark> because <a href="https://arxiv.org/pdf/1807.03748" target="_blank">minimizing the  InfoNCE  loss equivalently maximizes a lower bound on mutual information</a> between input modalities, encouraging the model to capture the information they share rather than modality-specific information.</p>
+</div>
+<div id="id_u6rbh9ip9">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-infoNCE_and_mutual_info.jpg')"><img src="images/post6-infoNCE_and_mutual_info.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_u72y3gsvm">
+<h3>Multiview Redundancy and Contrastive Learning</h3>
+</div>
+<div id="id_rwnl80x2j">
+<p>Consider the <mark>multi-view setting</mark> with three random variables $(V_1, V_2, Y)$, where $V_1$ and $V_2$ are two <mark>separate views (or modalities)</mark>  of the input data $X$, and $Y$ is the label of the <strong>downstream task</strong> to be predicted. <br>
+
+The views $V_1$ and $V_2$  are said to satisfy <a href="https://arxiv.org/pdf/2306.05268" target="_blank">multi-view redundancy</a>  if they <mark>share redundant information about the downstream task $Y$</mark> such that, for some small $\epsilon>0$:
+
+$$I(V_1;Y\mid V_2)\le\epsilon \quad\text{and}\quad I(V_2;Y\mid V_1)\le\epsilon$$
+
+That is, the <strong>unique task-relevant information</strong> that either view holds  is <strong>at most a small $\epsilon$</strong>. In other words, <mark>the task-relevant information  for downstream task $Y$ is mostly shared  between $V_1$ and $V_2$.</mark>
+<br>
+
+Since <strong>contrastive learning</strong> learns  representations of the two views, $V_1$ and $V_2$,  by maximizing  a lower bound on  their mutual information $I(V_1;V_2)$, <strong>under the multi-view redundancy assumption</strong>, the learned representations <strong>transfer well  to the downstream task $Y$.</strong><br>
+
+<a href="https://arxiv.org/pdf/2008.10150" target="_blank">Contrastive learning, multi-view redundancy, and linear models</a> shows that  under the multi-view redundancy assumption,  applying <strong>simple linear functions</strong> to the representations learned with contrastive learning  achieves <strong>near-optimal</strong> performance on downstream prediction tasks.</p>
+</div>
+<div id="id_zv08sl8iv">
+<p><a href="https://arxiv.org/pdf/2005.10243" target="_blank">What makes for good views for contrastive learning?
+</a> analyzes how the mutual information shared between two views ( i.e., $I(V_1;V_2)$ ) affects how well the representations learned by <strong>contrastive learning</strong>  transfer  to the downstream task $Y$.  The mutual information between the input data and the downstream task, <strong>$I(X;Y)$, represents the task-relevant  information</strong>. As the mutual information $I(V_1;V_2)$  increases, the transfer performance of the learned representations on downstream task $Y$ goes through three regions, depending on how $I(V_1;V_2)$ compares with $I(X;Y)$:
+</p>
+</div>
+<div id="id_qi1fm1dp8">
+<ul>
+<li><strong>Missing Information $I(V_1;V_2) < I(X;Y)$:</strong> The mutual information  is too small to cover all the task-relevant information. Contrastive learning captures only the information that the views share, so transferring the learned representations to the downstream task degrades performance.</li>
+<li><strong>Sweet Spot $I(V_1;V_2) = I(X;Y)$: </strong> The mutual information  captures all of the task-relevant information and nothing else, so the learned representation is both <strong>sufficient and complete</strong> for  transferring to the downstream task. (This pushes multi-view redundancy to its extreme, where neither view contains <strong>unique</strong> task-relevant information ($\epsilon=0$), and additionally requires the shared information to contain nothing irrelevant to the downstream task.)</li>
+<li><strong>Excess Noise $I(V_1;V_2) > I(X;Y)$: </strong>  The mutual information  includes irrelevant information (i.e., noise) to the downstream task,  and the included noise hurts the generalizability of  the learned representations.</li>
+</ul>
+</div>
+<div id="id_sumsz9lk8">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-mutual_info_and_transfer.jpg')"><img src="images/post6-mutual_info_and_transfer.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_lbkanqm23">
+<h2>Representation Fission</h2>
+<div id="id_4kip5chjd">
+<p>Fission is coordination's counterpart: instead of aligning separate encoders, it learns a new set of representations that exposes the internal structure hiding inside multimodal data, whether through explicit factorization or through clustering. Fission methods range from coarse modality-level to fine-grained fission.</p>
+</div>
+<div id="id_yzghvh9l8">
+<h3>Representation Fission via Information Theory</h3>
+</div>
+<div id="id_nb8nj981j">
+<p>Classical information theory allows us to use mutual information to quantify the information shared between two modalities. However, once a third variable, task label $Y$, is introduced, it cannot fully capture the synergistic information that emerges from multimodal interactions. In addition,  the three-way mutual information term $ I(X_1; X_2; Y)$ can potentially go negative, a sign that something is missing from the picture.
+</p>
+</div>
+<div id="id_3osjhrbr8">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_fission_information_theory.jpg')"><img src="images/post6-representation_fission_information_theory.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_fission_negative_redundancy.jpg')"><img src="images/post6-representation_fission_negative_redundancy.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_d9akqgwem">
+<h3>Partial Information Decomposition</h3>
+</div>
+<div id="id_95jxu9r8f">
+<p><a href="https://arxiv.org/pdf/1004.2515" target="_blank">Partial Information Decomposition</a>  resolves this by splitting the <mark>joint mutual information</mark>   $I(X_1,X_2;Y)$ between two modalities $X_1$,  $X_2$ and task label $Y$ into four <strong>non-negative</strong> quantities: information unique to one modality $U_1$,  information unique to the other modality $U_2$, redundant information $R$, and <mark>synergistic information</mark> $S$ that only emerges once the two modalities are combined:
+$$I(X_1,X_2;Y) = R + U_1 + U_2 + S$$</p>
+</div>
+</section>
+<section id="id_vj6ocvlo4">
+<h2>Modality-Level Fission</h2>
+<div id="id_0wtabgizj">
+<p>Turning this decomposition into a practical training framework, a generative-discriminative approach, <a href="https://arxiv.org/pdf/1806.06176" target="_blank">Learning Factorized Multimodal Representations</a>, trains separate encoder-decoder pairs for modality $A$ and $B$, along with another encoder that learns a joint representation $z_Y$ for downstream prediction. The model is optimized with three objectives:</p>
+</div>
+<div id="id_dmbhvqst5">
+<ul>
+<li><strong>Discriminative Loss</strong> for predicting the task label from $z_Y$.</li>
+<li><strong>Generative Loss</strong> requiring each modality-specific decoder to reconstruct its respective modality by combining its own modality-specific representation with the joint representation $z_Y$.</li>
+<li><strong>No-Overlap Loss</strong> encouraging encoders to keep the three representations  $z_A$,  $z_B$, $z_Y$ statistically independent, preventing them from collapsing into redundant copies of one another.</li>
+</ul>
+</div>
+<div id="id_l4p04qyo7">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post6-representation_fission_factorized_representations.jpg')"><img src="images/post6-representation_fission_factorized_representations.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_itqtay8fk">
+<p>In terms of information theory, this amounts to maximizing <strong>task-relevant unique information</strong> and <strong>task-relevant shared information</strong>. Building on this idea,  <a href="https://arxiv.org/pdf/2306.05268" target="_blank">Factorized Contrastive Learning: Going Beyond Multi-view Redundancy</a> maximizes task-relevant unique information via <strong>self contrastive learning</strong> and task-relevant shared information via <strong>cross-modal contrastive learning</strong>, maximizing both shared and unique information that is relevant to the downstream label while minimizing upper bounds on task-irrelevant information to remove noise.</p>
+</div>
+</section>
+<section id="id_9eyr4gzbp">
+<h2>Fine-Grained Fission</h2>
+<div id="id_cm7mtxnso">
+<p>Modality-level fission only produces one shared piece and one unique piece per modality. Fine-grained fission goes further by <strong>automatically</strong> discovering multiple internal clusters or factors without being told in advance what they should be.<br>  <a href="https://dtaoo.github.io/papers/2019_DMC.pdf" target="_blank">Deep Multimodal Clustering for Unsupervised Audiovisual Learning</a>  trains unimodal convolutional encoders for images and audio first to produce <strong>localized activations</strong> tied to different objects in a scene, and a <strong>shared clustering module</strong> then groups these localized unimodal feature vectors into several audio-visual correspondence clusters, entirely without supervision for what those clusters should represent.</p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Representation Coordination</div><p style="margin-bottom:0;">Representation coordination methods span the spectrum from <strong>strong coordination</strong>, which pull contextualized representations very close together, to <strong>partial coordination</strong>, which keeps them related and preserve more modality-specific detail. However, all methods rely on having paired data across modalities for training.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Information Theory & Partial Information Decomposition</div><p style="margin-bottom:0;">Mutual information from classical information theory explains why <strong>contrastive learning</strong> succeed at representation coordination, since they optimize a <strong>lower-bound on the mutual information</strong> between modalities. Partial Information Decomposition extends this framework to representation fission by explicitly separating redundant, unique, and synergistic information, resolving the cases where mutual information alone becomes negative or is insufficient for modeling synergy once a task label is involved.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Representation Fission</div><p style="margin-bottom:0;">Because representation coordination focuses on mutual information between modalities, representation fission complements it by creating <strong>a set of decoupled representations</strong> that reflects knowledge about<strong> internal multimodal structure</strong>. Fission methods also span a spectrum, ranging from modality-level fission to fine-grained fission.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post5-multimodal_representation_fusion.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Representation Fusion</span>
+                    </div>
+                </a>
+<a href="post7-multimodal_alignment.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Alignment 1</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Coordination and Fission","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_pgw0gvzp3","text":"Lecture Video","url":"https://youtu.be/8sQDq5XzXDA?si=2RlqC6l8zP8vKv2n","icon":"paper"},{"id":"id_i33cv7r1h","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_u2n5dx16b","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_nlv2j4hso","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_u994vxx3o","type":"paragraph","content":"This post continues the previous discussion on  \u003cmark>Multimodal Representation\u003c/mark> , where the key challenge can further be split into 3 sub-challenges, depending on how the number of input modalities compares to the number of output representations: \u003cbr>\n\n"},{"id":"id_d9hw5eov4","type":"list","items":["\u003cstrong>Fusion:\u003c/strong> input modalities collapse into fewer representations.","\u003cstrong>Coordination:\u003c/strong> input modalities map to an equal number of aligned/contextualized representations.","\u003cstrong>Fission:\u003c/strong> input modalities are expanded into more representations than the number of input modalities."]},{"id":"id_qpbkcdqwi","type":"paragraph","content":"In this post, we focus on the latter two challenges: \u003cstrong>coordination\u003c/strong>, which coordinates encoders such as $f_A$ and $f_B$ so that their outputs $z_A$ and $z_B$ stay connected, and \u003cstrong>fission\u003c/strong>, which learns a set of representations to reflect multimodal internal structure."}]},{"id":"id_dzogl1x74","navTitle":"Representation Coordination","title":"Representation Coordination","blocks":[{"id":"id_4bgbjpawv","type":"paragraph","content":"Coordination preserves \u003cstrong>separate encoders\u003c/strong> for each modality, resulting in one output representation per input modality. Rather than merging the modalities, it introduces a learning objective that \u003cmark>aligns their representations through cross-modal interactions\u003c/mark>.\u003cbr>\nCoordination can be viewed as a spectrum:"},{"id":"id_zx1w1cdzw","type":"list","items":["\u003cstrong>Strong Coordination\u003c/strong> pulls the two representations very close together","\u003cstrong>Partial Coordination\u003c/strong> keeps them related but lets them stay farther apart, preserving more modality-specific detail."]},{"id":"id_qz45x82df","type":"paragraph","content":"Regardless of strong or partial coordination, all coordination methods rely on having \u003cmark>paired data\u003c/mark> across modalities for training."},{"id":"id_isi0csi5w","type":"subsection","content":"Coordination Functions"},{"id":"id_upa1fnazr","type":"paragraph","content":"A coordination function, $g(z_A, z_B)$, scores how related two output representations $z_A$ and $z_B$ are,  generated by their respective encoders $f_A(\\cdot)$ and $f_B(\\cdot)$."},{"id":"id_xuptuqp6b","type":"data-grid","cards":[{"id":"id_3jynnxyai","type":"image","url":"images/post6-representation_coordination_function.jpg"}]},{"id":"id_cp33qtsqs","type":"paragraph","content":"Learning with different coordination functions results in different degrees of alignment between the learned representations:"},{"id":"id_szkn13dmy","type":"list","items":["\u003cstrong>Cosine Similarity\u003c/strong> measures the angle between $z_A$\u003c/code> and $z_B$,  and it produces relatively strong coordination.","\u003cstrong>Kernel Similarity ( $g(z_A, z_B) = k(z_A, z_B)$)\u003c/strong> uses a kernel function $k(\\cdot)$, such as  linear, polynomial, exponential, and so on, to implicitly compare representations in a \u003cstrong>higher-dimensional \u003c/strong>feature space. This still produces fairly strong coordination.","\u003cstrong>Canonical Correlation Analysis (CCA)\u003c/strong> learns two linear projections, one per modality, to maximize the correlation between the projected representations. This results in partial coordination.\u003cbr>\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1602.01024\" target=\"_blank\">Deep Canonically Correlated Autoencoders (DCCAE)\u003c/a>\u003c/strong> adds 2 \u003cstrong>autoencoders\u003c/strong> for modality $A$ and $B$ respectively and jointly optimizes their \u003cstrong>reconstruction loss\u003c/strong> with the original correlation objective over the projected representations. As noted in the paper, \"\u003cem>minimizing reconstruction error amounts to maximizing a lower bound on the mutual information between the input data and the learned representation features\u003c/em>\".\u003cbr>\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1904.02340\" target=\"_blank\">Multi-View Latent Intact Space\u003c/a> \u003c/strong> assumes that each object  has an \"\u003cstrong>intact (complete and not damaged)\u003c/strong>\" latent representation $x$ and that each view $z^v$ is a particular reflection that provides only a partial, and possibly degraded, view of it. The relationship between $x$ and $z^v$ is defined as: $z^v=f^v(x)+\\epsilon^v$, where $f^v$ is the view generation on $x$ for view $v$ and $\\epsilon^v$ is the view-dependent noise.\u003cbr>\u003cstrong>\u003ca href=\"https://openaccess.thecvf.com/content_CVPR_2019/papers/Zhang_AE2-Nets_Autoencoder_in_Autoencoder_Networks_CVPR_2019_paper.pdf\" target=\"_blank\">Auto-Encoder in Auto-Encoder Network\u003c/a>\u003c/strong> follows the one complete latent intact space idea and employs separate autoencoders for each modality along with a shared autoencoder for learning the intact latent representation.","\u003cstrong>Gated Coordination\u003c/strong> replaces a fixed similarity score with learned modality-specific gates, $g_A$ and $g_B$, that reweight each modality's raw features based on both modalities jointly ($z_A = g_A(x_A, x_B)\\circ  x_A$), a mechanism closely related to attention modules in transformers."]},{"id":"id_cl1x64jd1","type":"data-grid","cards":[{"id":"id_y9s80vmji","type":"image","url":"images/post6-representation_coordination_DCCAE.jpg"},{"id":"id_2irjaed7q","type":"image","url":"images/post6-multiview_latent_space.jpg"},{"id":"id_t2jdvs55i","type":"image","url":"images/post6-representation_coordination_AEinAE.jpg"}]},{"id":"id_ngvgfp592","type":"subsection","content":"Coordination with Contrastive Learning"},{"id":"id_vm7vhin7x","type":"paragraph","content":"Contrastive Learning coordinates modalities by pulling together the representations of \u003cstrong>matching (\"positive\") pairs\u003c/strong> (e.g., an image and its corresponding text caption)  while pushing apart \u003cstrong>mismatched (\"negative\") pairs\u003c/strong>, commonly through a  loss function based on the \u003cstrong>cosine similarity\u003c/strong> between the two representations in each pair.\u003cbr>\n Let $z_A$ and $z_B$ denote the representations for modality $A $ and modality $B$, respectively. Let $(z_A, z_B^+)$ denote a matching pair and  $(z_A, z_B^-)$  a mismatched pair. In this case, $z_A$ is known as the anchor point, $z_B+$ as the  positive point, and $z_B^-$ as a negative point.  The \u003ca href=\"https://www.cv-foundation.org/openaccess/content_cvpr_2015/papers/Schroff_FaceNet_A_Unified_2015_CVPR_paper.pdf\" target=\"_blank\">triplet loss\u003c/a> for contrastive learning is defined as:\n\n$$L = \\max\\{0, \\alpha - \\text{sim}(z_A,z_B^+) + \\text{sim}(z_A,z_B^-)\\}$$\nwhere $\\text{sim}(\\cdot,\\cdot)$ is a \u003cmark>similarity function\u003c/mark> (e.g., cosine similarity)  that measures the \u003cstrong>similarity score of the input pair\u003c/strong>, and $\\alpha$ is a hyperparameter called the margin, which sets the minimum amount by which the similarity score of the matching pair must exceed that of the mismatched pair for the loss to be zero.\u003cbr>\n\n\n\u003ca href=\"https://arxiv.org/pdf/1411.2539\" target=\"_blank\">Unifying Visual-Semantic Embeddings with Multimodal Neural Language Models\u003c/a> trains a separate image encoder and sentence encoder and learns a \u003cstrong> joint image-sentence embedding space\u003c/strong> by \u003cstrong>minimizing\u003c/strong> the triplet-style\u003cstrong> pairwise\u003c/strong> loss:\n$$\\max\\{0, \\alpha - \\text{sim}(z_L,z_V^+) + \\text{sim}(z_L,z_V^-)\\} + \\max\\{0, \\alpha - \\text{sim}(z_V,z_L^+) + \\text{sim}(z_V,z_L^-)\\}$$\nwhere $z_L$ denotes the sentence embedding, $z_V$ denotes the image embedding, and the paper uses cosine similarity for $\\text{sim}(\\cdot,\\cdot)$. The loss is computed over all matching image-sentence pairs in the training set, with mismatched pairs  sampled at random and resampled every epoch. The paper showed that the resulting joint embedding space supports simple vector arithmetic between input modalities.\n\n"},{"id":"id_vnxjxyq2e","type":"paragraph","content":"\u003cmark>\u003ca href=\"https://arxiv.org/pdf/1807.03748\" target=\"_blank\">InfoNCE\u003c/a>\u003c/mark> is one of the most popular contrastive loss.  Given a batch of $N$ paired samples  $\\{(z_A^{(i)}, z_B^{(i)})\\}_{i=1}^N$,  and  let every pair  $(z_A^{(i)}, z_B^{(j)})$ with $j\\neq i$  be a mismatched pair, so there are $N^2-N$ mismatched pairs in total. The InfoNCE for this batch is :\n\n\n$$L =  -\\frac{1}{N}\\sum_{i=1}^{N}\\log \\frac{  \\exp\\left(\\text{sim}(z_A^{(i)}, z_B^{(i)})\\right)   }{     \\sum_{j=1}^N \\exp\\left( \\text{sim}(z_A^{(i)}, z_B^{(j)}) \\right) }$$\nThis is the \u003cstrong>categorical cross-entropy loss\u003c/strong> for classifying the matching pair correctly   with $\\frac{  \\exp\\left(\\text{sim}(z_A^{(i)}, z_B^{(i)})\\right)   }{     \\sum_{j=1}^N \\exp\\left( \\text{sim}(z_A^{(i)}, z_B^{(j)}) \\right) } $ being the model's predicted probability that $z_B^{(i)}$ is the match for $z_A^{(i)}$.\n\n \u003cbr>\n\n\n\n\u003cmark>\u003ca href=\"https://arxiv.org/pdf/2103.00020\" target=\"_blank\">Contrastive Language–Image Pre-training (CLIP)\u003c/a>\u003c/mark> scales the idea of \u003cstrong>joint image-text embedding space\u003c/strong> up by also training a \u003cstrong>separate  image encoder  and text encoder\u003c/strong> but using \u003cmark>InfoNCE\u003c/mark>-style loss as the contrastive loss on a \u003cstrong>large dataset of image–text pairs\u003c/strong>.  Specifically, CLIP uses an InfoNCE-style  \u003cstrong>pairwise\u003c/strong> loss with \u003cmark>cosine similarity\u003c/mark> for $\\text{sim}(\\cdot,\\cdot)$:\n\n$$\\begin{align*} \nL_{V2L} &=  -\\frac{1}{N}\\sum_{i=1}^{N}\\log \\frac{  \\exp\\left(  z_V^{(i)\\top} z_L^{(i)}/\\sigma   \\right)   }{     \\sum_{j=1}^N \\exp\\left(  z_V^{(i)\\top} z_L^{(j)}/\\sigma   \\right) } \\\\  \n\n\nL_{L2V} &=  -\\frac{1}{N}\\sum_{i=1}^{N}\\log \\frac{  \\exp\\left(  z_L^{(i)\\top} z_V^{(i)}/\\sigma\\right)   }{     \\sum_{j=1}^N \\exp\\left( z_L^{(i)\\top} z_V^{(j)}/\\sigma \\right) }   \\\\ \n\nL &= \\frac{L_{V2L} + L_{L2V} }{2}\n\\end{align*}$$ \nwhere $\\sigma$ is the \u003cmark>temperature\u003c/mark> parameter that is \u003cstrong>learnable\u003c/strong>  and is used to control the range of the logits in the softmax."}]},{"id":"id_ujxgl9cw1","navTitle":"Contrastive Learning &  Information Theory","title":"Contrastive Learning &  Information Theory","blocks":[{"id":"id_cm7nmdpjs","type":"paragraph","content":"To reason about how much information is in a modality $X$, it helps to borrow from classical information theory.\u003cbr>\nThe information content $I $ of a random variable $X \\sim p(X)$ is defined as :\n$$I(X)=-\\log p(X)$$\n\nThe information content associated with an outcome grows as its probability shrinks. The  entropy $H$ of a random variable $X \\sim p(X)$ is defined as the expectation of $I(X)$. That is:\n\n$$H(X)=\\mathbb{E}_{X\\sim p(X)}[I(X)] = \\mathbb{E}_{X\\sim p(X)}[-\\log p(X)]$$\n\n\n\nConsidering two modalities $X_1$ and $X_2$, the \nconditional entropy $H(X_2\\mid X_1)$, defined as:\n$$H(X_2\\mid X_1) =  -\\mathbb{E}_{X_1\\sim p(X_1), X_2 \\sim p(X_2)}\\left[\\log\\frac{p(X_1,X_2)}{p(X_1)} \\right]$$ \n\nmeasures how much information remains in modality $X_2$ after observing modality $X_1$, falling to zero when $X_1$ fully determines $X_2$. Their mutual information, defined as: \n\n$$I(X_1 ; X_2) = I(X_2 ; X_1) = \\mathbb{E}_{X_1\\sim p(X_1), X_2 \\sim p(X_2)}\\left[\\log\\frac{p(X_1,X_2)}{p(X_1)p(X_2)} \\right]$$ \ncaptures the overlap information between the two, falling to zero when $X_1$ and $X_2$ are independent.\u003cbr>\n\n\nAssuming the information in both input modalities $X_1$ and $X_2$ is most important for the downstream task $Y$, information theory helps to explain why \u003cmark>contrastive learning works so well for coordination\u003c/mark> because \u003ca href=\"https://arxiv.org/pdf/1807.03748\" target=\"_blank\">minimizing the  InfoNCE  loss equivalently maximizes a lower bound on mutual information\u003c/a> between input modalities, encouraging the model to capture the information they share rather than modality-specific information."},{"id":"id_u6rbh9ip9","type":"data-grid","cards":[{"id":"id_mw53e8wym","type":"image","url":"images/post6-infoNCE_and_mutual_info.jpg"}]},{"id":"id_u72y3gsvm","type":"subsection","content":"Multiview Redundancy and Contrastive Learning"},{"id":"id_rwnl80x2j","type":"paragraph","content":"Consider the \u003cmark>multi-view setting\u003c/mark> with three random variables $(V_1, V_2, Y)$, where $V_1$ and $V_2$ are two \u003cmark>separate views (or modalities)\u003c/mark>  of the input data $X$, and $Y$ is the label of the \u003cstrong>downstream task\u003c/strong> to be predicted. \u003cbr>\n\nThe views $V_1$ and $V_2$  are said to satisfy \u003ca href=\"https://arxiv.org/pdf/2306.05268\" target=\"_blank\">multi-view redundancy\u003c/a>  if they \u003cmark>share redundant information about the downstream task $Y$\u003c/mark> such that, for some small $\\epsilon>0$:\n\n$$I(V_1;Y\\mid V_2)\\le\\epsilon \\quad\\text{and}\\quad I(V_2;Y\\mid V_1)\\le\\epsilon$$\n\nThat is, the \u003cstrong>unique task-relevant information\u003c/strong> that either view holds  is \u003cstrong>at most a small $\\epsilon$\u003c/strong>. In other words, \u003cmark>the task-relevant information  for downstream task $Y$ is mostly shared  between $V_1$ and $V_2$.\u003c/mark>\n\u003cbr>\n\nSince \u003cstrong>contrastive learning\u003c/strong> learns  representations of the two views, $V_1$ and $V_2$,  by maximizing  a lower bound on  their mutual information $I(V_1;V_2)$, \u003cstrong>under the multi-view redundancy assumption\u003c/strong>, the learned representations \u003cstrong>transfer well  to the downstream task $Y$.\u003c/strong>\u003cbr>\n\n\u003ca href=\"https://arxiv.org/pdf/2008.10150\" target=\"_blank\">Contrastive learning, multi-view redundancy, and linear models\u003c/a> shows that  under the multi-view redundancy assumption,  applying \u003cstrong>simple linear functions\u003c/strong> to the representations learned with contrastive learning  achieves \u003cstrong>near-optimal\u003c/strong> performance on downstream prediction tasks."},{"id":"id_zv08sl8iv","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/2005.10243\" target=\"_blank\">What makes for good views for contrastive learning?\n\u003c/a> analyzes how the mutual information shared between two views ( i.e., $I(V_1;V_2)$ ) affects how well the representations learned by \u003cstrong>contrastive learning\u003c/strong>  transfer  to the downstream task $Y$.  The mutual information between the input data and the downstream task, \u003cstrong>$I(X;Y)$, represents the task-relevant  information\u003c/strong>. As the mutual information $I(V_1;V_2)$  increases, the transfer performance of the learned representations on downstream task $Y$ goes through three regions, depending on how $I(V_1;V_2)$ compares with $I(X;Y)$:\n"},{"id":"id_qi1fm1dp8","type":"list","items":["\u003cstrong>Missing Information $I(V_1;V_2) \u003c I(X;Y)$:\u003c/strong> The mutual information  is too small to cover all the task-relevant information. Contrastive learning captures only the information that the views share, so transferring the learned representations to the downstream task degrades performance.","\u003cstrong>Sweet Spot $I(V_1;V_2) = I(X;Y)$: \u003c/strong> The mutual information  captures all of the task-relevant information and nothing else, so the learned representation is both \u003cstrong>sufficient and complete\u003c/strong> for  transferring to the downstream task. (This pushes multi-view redundancy to its extreme, where neither view contains \u003cstrong>unique\u003c/strong> task-relevant information ($\\epsilon=0$), and additionally requires the shared information to contain nothing irrelevant to the downstream task.)","\u003cstrong>Excess Noise $I(V_1;V_2) > I(X;Y)$: \u003c/strong>  The mutual information  includes irrelevant information (i.e., noise) to the downstream task,  and the included noise hurts the generalizability of  the learned representations."]},{"id":"id_sumsz9lk8","type":"data-grid","cards":[{"id":"id_d9no6wuv6","type":"image","url":"images/post6-mutual_info_and_transfer.jpg"}]}]},{"id":"id_lbkanqm23","navTitle":"Representation Fission","title":"Representation Fission","blocks":[{"id":"id_4kip5chjd","type":"paragraph","content":"Fission is coordination's counterpart: instead of aligning separate encoders, it learns a new set of representations that exposes the internal structure hiding inside multimodal data, whether through explicit factorization or through clustering. Fission methods range from coarse modality-level to fine-grained fission."},{"id":"id_yzghvh9l8","type":"subsection","content":"Representation Fission via Information Theory"},{"id":"id_nb8nj981j","type":"paragraph","content":"Classical information theory allows us to use mutual information to quantify the information shared between two modalities. However, once a third variable, task label $Y$, is introduced, it cannot fully capture the synergistic information that emerges from multimodal interactions. In addition,  the three-way mutual information term $ I(X_1; X_2; Y)$ can potentially go negative, a sign that something is missing from the picture.\n"},{"id":"id_3osjhrbr8","type":"data-grid","cards":[{"id":"id_vzz3nnt83","type":"image","url":"images/post6-representation_fission_information_theory.jpg"},{"id":"id_af0e6qmzo","type":"image","url":"images/post6-representation_fission_negative_redundancy.jpg"}]},{"id":"id_d9akqgwem","type":"subsection","content":"Partial Information Decomposition"},{"id":"id_95jxu9r8f","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1004.2515\" target=\"_blank\">Partial Information Decomposition\u003c/a>  resolves this by splitting the \u003cmark>joint mutual information\u003c/mark>   $I(X_1,X_2;Y)$ between two modalities $X_1$,  $X_2$ and task label $Y$ into four \u003cstrong>non-negative\u003c/strong> quantities: information unique to one modality $U_1$,  information unique to the other modality $U_2$, redundant information $R$, and \u003cmark>synergistic information\u003c/mark> $S$ that only emerges once the two modalities are combined:\n$$I(X_1,X_2;Y) = R + U_1 + U_2 + S$$"}]},{"id":"id_vj6ocvlo4","navTitle":"Modality-Level Fission","title":"Modality-Level Fission","blocks":[{"id":"id_0wtabgizj","type":"paragraph","content":"Turning this decomposition into a practical training framework, a generative-discriminative approach, \u003ca href=\"https://arxiv.org/pdf/1806.06176\" target=\"_blank\">Learning Factorized Multimodal Representations\u003c/a>, trains separate encoder-decoder pairs for modality $A$ and $B$, along with another encoder that learns a joint representation $z_Y$ for downstream prediction. The model is optimized with three objectives:"},{"id":"id_dmbhvqst5","type":"list","items":["\u003cstrong>Discriminative Loss\u003c/strong> for predicting the task label from $z_Y$.","\u003cstrong>Generative Loss\u003c/strong> requiring each modality-specific decoder to reconstruct its respective modality by combining its own modality-specific representation with the joint representation $z_Y$.","\u003cstrong>No-Overlap Loss\u003c/strong> encouraging encoders to keep the three representations  $z_A$,  $z_B$, $z_Y$ statistically independent, preventing them from collapsing into redundant copies of one another."]},{"id":"id_l4p04qyo7","type":"data-grid","cards":[{"id":"id_i2uqtx5hq","type":"image","url":"images/post6-representation_fission_factorized_representations.jpg"}]},{"id":"id_itqtay8fk","type":"paragraph","content":"In terms of information theory, this amounts to maximizing \u003cstrong>task-relevant unique information\u003c/strong> and \u003cstrong>task-relevant shared information\u003c/strong>. Building on this idea,  \u003ca href=\"https://arxiv.org/pdf/2306.05268\" target=\"_blank\">Factorized Contrastive Learning: Going Beyond Multi-view Redundancy\u003c/a> maximizes task-relevant unique information via \u003cstrong>self contrastive learning\u003c/strong> and task-relevant shared information via \u003cstrong>cross-modal contrastive learning\u003c/strong>, maximizing both shared and unique information that is relevant to the downstream label while minimizing upper bounds on task-irrelevant information to remove noise."}]},{"id":"id_9eyr4gzbp","navTitle":"Fine-Grained Fission","title":"Fine-Grained Fission","blocks":[{"id":"id_cm7mtxnso","type":"paragraph","content":"Modality-level fission only produces one shared piece and one unique piece per modality. Fine-grained fission goes further by \u003cstrong>automatically\u003c/strong> discovering multiple internal clusters or factors without being told in advance what they should be.\u003cbr>  \u003ca href=\"https://dtaoo.github.io/papers/2019_DMC.pdf\" target=\"_blank\">Deep Multimodal Clustering for Unsupervised Audiovisual Learning\u003c/a>  trains unimodal convolutional encoders for images and audio first to produce \u003cstrong>localized activations\u003c/strong> tied to different objects in a scene, and a \u003cstrong>shared clustering module\u003c/strong> then groups these localized unimodal feature vectors into several audio-visual correspondence clusters, entirely without supervision for what those clusters should represent."}]}],"takeaways":[{"id":"id_q9ot0m8sb","title":"Representation Coordination","content":"Representation coordination methods span the spectrum from \u003cstrong>strong coordination\u003c/strong>, which pull contextualized representations very close together, to \u003cstrong>partial coordination\u003c/strong>, which keeps them related and preserve more modality-specific detail. However, all methods rely on having paired data across modalities for training."},{"id":"id_v34ylp0gi","title":"Information Theory & Partial Information Decomposition","content":"Mutual information from classical information theory explains why \u003cstrong>contrastive learning\u003c/strong> succeed at representation coordination, since they optimize a \u003cstrong>lower-bound on the mutual information\u003c/strong> between modalities. Partial Information Decomposition extends this framework to representation fission by explicitly separating redundant, unique, and synergistic information, resolving the cases where mutual information alone becomes negative or is insufficient for modeling synergy once a task label is involved."},{"id":"id_hwjdb4nnn","title":"Representation Fission","content":"Because representation coordination focuses on mutual information between modalities, representation fission complements it by creating \u003cstrong>a set of decoupled representations\u003c/strong> that reflects knowledge about\u003cstrong> internal multimodal structure\u003c/strong>. Fission methods also span a spectrum, ranging from modality-level fission to fine-grained fission."}],"links":{"prev":{"title":"Multimodal Representation Fusion","url":"post5-multimodal_representation_fusion.html"},"next":{"title":"Multimodal Alignment 1","url":"post7-multimodal_alignment.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Structured Representations & Reasoning | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_d3ku34syb" onclick="const el=document.getElementById('id_d3ku34syb'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Graph Structure - Representation</a><a href="#id_yt5i80l1e" onclick="const el=document.getElementById('id_yt5i80l1e'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Tree Structure - Visual Grounding</a><a href="#id_pznzkxtgr" onclick="const el=document.getElementById('id_pznzkxtgr'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modular Structure - Reasoning</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Structured Representations & Reasoning</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/tiU2fcQX_9g?si=5_BjlPUeD0wqklF0&t=1262" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_ta6n9o3n8">
+<h2>Overview</h2>
+<div id="id_oqgyvbyde">
+<p>This post goes beyond sequences for representation learning and reasoning. <br>
+The multimodal Transformer models discussed in the previous 2 posts,  <a href="post9-multimodal_transformers_part1.html" target="_blank">Multimodal Transformers -part 1</a> and <a href="post10-multimodal_transformers_part2.html" target="_blank">Multimodal Transformers -part 2</a>,  all share one common characteristic: they all started out processing multimodal inputs as <strong>a flat sequence</strong> of token embeddings,  , allowing inputs from different modalities to attend to one another simultaneously.
+However, this also prompts the question <mark>whether every element in a multimodal sequence really needs to attend to every other one</mark>. 
+</p>
+</div>
+<div id="id_e4hi907ca">
+<p>This post discusses <strong>3 types of hierarchical structures: graph structure, tree structure, and modular structure</strong>, exploring how they <mark>build domain knowledge directly into the model</mark>, using tools such as graph neural networks, syntactic parse trees, and neural module networks.</p>
+</div>
+</section>
+<section id="id_d3ku34syb">
+<h2>Graph Structure - Representation</h2>
+<div id="id_gd5etqkgd">
+<p>Graphs naturally arise in many real-world domains, such as social networks, economic networks, biomedical networks, and web networks. This section focuses on <mark>representation learning on undirected graphs</mark>.</p>
+</div>
+<div id="id_xw4p2o61u">
+<h3>Supervised vs. Unsupervised Graph Representation Learning</h3>
+</div>
+<div id="id_dfx6s3t0i">
+<ul>
+<li>In the <strong>supervised</strong> setting: Make use of labels associated with some or all of the nodes in order to optimize the embeddings. </li>
+<li> In the <strong>unsupervised</strong> setting: Learn an embedding space where the similarity between two nodes is approximated by the dot product of their learned embedding vectors, i.e. $\text{similarity}(u, v) \approx z_v^T z_u$, where $z_u$ and  $z_v$  are embeddings of node $u$</code> and  node $v$, respectively.</li>
+</ul>
+</div>
+<div id="id_wvfxh1kvy">
+<h3>Graph Neural Networks - Node Representations</h3>
+</div>
+<div id="id_ia7czjery">
+<p>Formally, a graph  $G$ is described by a set of vertices  $V$, a binary adjacency matrix  $A$, a matrix of node features $X$, and an <strong>optional</strong> vector of node labels $Y$. The key idea behind  <mark>Neighborhood-aggregation Encoder Algorithm</mark> for learning node representations in an undirected   <strong>graph neural network</strong> is to <mark>recursively</mark> build each node's embedding  from its local neighborhood. In this way, <strong>each node defines its own computation graph</strong> for learning its embedding.</p>
+</div>
+<div id="id_ks8rfto84">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post11-neighborhood_aggregation_encoder_algorithm.jpg')"><img src="images/post11-neighborhood_aggregation_encoder_algorithm.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_uxc5zhpbn">
+<h3> Aggregator Functions</h3>
+</div>
+<div id="id_lm9bkrtm6">
+<ul>
+<li><strong>Average pooling (Scarselli et al., 2005):  </strong> averages the neighbors' representations from the previous layer and combines that with the node's own previous representation, using separate weight matrices for neighbors and for the node itself.</li>
+<li><strong>Graph Convolution Network (Kipf et al., 2017) :</strong> applies a different normalization factor to each neighbor node based on the number of neighbors it has.</li>
+<li><strong>Graph Attention Network (Velickovic et al., 2018):</strong>  adds <mark>attention weights</mark> between the target node and each of its neighbors to scale their respective normalized representations.</li>
+</ul>
+</div>
+<div id="id_wf8ivcyst">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post11-neighborhood_aggregation_functions.jpg')"><img src="images/post11-neighborhood_aggregation_functions.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_p52ffxhq9">
+<p>These node embeddings can then be trained <strong>end-to-end</strong> for a <mark>supervised classification task</mark>, where the loss is computed as the sum of the cross-entropy losses between each node's output embedding, passed through a linear layer, and its corresponding ground-truth class label</p>
+</div>
+<div id="id_h369b1rgp">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post11-supervised_learning_classification_task.jpg')"><img src="images/post11-supervised_learning_classification_task.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_yt5i80l1e">
+<h2>Tree Structure - Visual Grounding</h2>
+<div id="id_x0giao36v">
+<p>Language also carries its own built-in structure in the form of <strong>syntax</strong>, and that structure can guide multimodal reasoning directly. <a href="https://arxiv.org/pdf/1906.01784" target="_blank"> Learning to Compose and Reason with Language Tree Structures for Visual Grounding</a> proposes <mark>Recursive Grounding Tree (RvG-TREE)</mark> to jointly process a sentence and  an image for <mark>visual grounding</mark> tasks, which aim to <strong>localize the region in the image referred to by a natural language sentence</strong>.
+
+
+
+</p>
+</div>
+<div id="id_k2w9uuzk2">
+<p>For  natural language input, such as "<em>skis of man in red jacket</em>" , the model filters out  all the determiners such as “a, an, another, any, both, each, either, those, that” in the sentence and then learns to compose a<strong> binary tree</strong> over the remaining terms. <br>
+For visual input, the model  uses a <strong>region-based object detector</strong>  to  generate  region proposals from the image. <br>
+Finally, the nodes of the syntax binary tree are <strong>recursively grounded</strong> with the proposed image regions. This allows the model to <mark>ground language in an image by following the sentence's syntax structure</mark> rather than its raw word order.</p>
+</div>
+<div id="id_4fhh2l8qt">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post11-RvGTREE.jpg')"><img src="images/post11-RvGTREE.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_pznzkxtgr">
+<h2>Modular Structure - Reasoning</h2>
+<div id="id_7zqfakjp6">
+<p>A third way to move beyond flat sequences is to treat reasoning itself as a small, <strong>composable</strong> program. <a href="https://arxiv.org/pdf/1511.02799" target="_blank">Neural Module Networks</a> is an approach for <strong>Visual Question Answering  (VQA) </strong>  tasks that  uses a <mark>semantic parser tool</mark> to  parse a natural language question and <strong>dynamically construct</strong>  a deep network composed of <mark>reusable modules</mark>, such as an attention module <code>attend[.]</code> and a classification module <code>classify[.]</code>. 
+<br>
+For example, the question "<em>What color is the cat?</em>"  may be mapped to the network layout <code>classify[color](attend[cat])</code> by the semantic parser.</p>
+</div>
+<div id="id_syhmy8qlc">
+<p>The constructed Neural Module Network (NMN)  outputs <strong>a distribution over labels</strong>.
+In addition, the model contains a separate but jointly trained  <strong>LSTM</strong> that also processes  the question and predicts a distribution over labels. The LSTM complements NMN by capturing the information  that may get lost when the question is overly simplified by the semantic parser.<br>
+Finally, to answer the question with the associated image, the model combines the outputs of the constructed NMN and the LSTM via  <strong>geometric average</strong> of their probability distributions.</p>
+</div>
+<div id="id_x85j7eg7z">
+<p>The following contains a subset of reusable modules proposed in the paper :</p>
+</div>
+<div id="id_1wj918f5f">
+<ul>
+<li><code><strong>attend[c]</strong></code>: turn an image into an <strong>unnormalized attention  heatmap</strong> for a specific concept. For example, <code>attend[dog]</code> highlights the region of the image that likely contains a dog .</li>
+<li><code><strong>classify[c]</strong></code>: takes an attention heatmap and the input image as inputs and maps them to <strong>a distribution over labels</strong> for a concept. For example, <code>classify[color]</code> returns a distribution over colors for the attended region.</li>
+<li><code><strong>combine[c]</strong></code>: takes two attention heatmaps and merges them into a single attention heat map depends on the given concept. For example, <code>combine[and]</code> should return an attention heatmap that only highlights the regions that are active in both inputs.</li>
+</ul>
+</div>
+<div id="id_xydhlwr2p">
+<h3>Module Network V2: End-to-End Learning</h3>
+</div>
+<div id="id_fyy059fzm">
+<p><a href="https://arxiv.org/pdf/1704.05526" target="_blank">Learning to Reason: End-to-End Module Networks for Visual Question Answering</a> builds on the idea in <strong>Neural Module Network (NMN)</strong> and proposes  <mark>End-to-End Module Networks (N2NMNs)</mark>, which learns to reason by directly predicting network layouts <strong>without  relying on a semantic parser tool</strong> to parse the question first. Instead, N2NMNs use a <mark>layout policy</mark> implemented with an <a href="https://arxiv.org/pdf/1409.0473" target="_blank">attentional Recurrent Neural Network</a> to predict the network layout.<br>
+For example, the question "<em>How many other things are there of the same size as the matte ball?</em>" may be mapped to <code>count(relocate(find()))</code> by the layout policy.</p>
+</div>
+<div id="id_g385nkff7">
+<h3>Module Network V3: Neural-symbolic VQA</h3>
+</div>
+<div id="id_3v2zffyz6">
+<p><a href="https://arxiv.org/pdf/1810.02338" target="_blank">Neural-Symbolic VQA  (NS-VQA)</a> has three components:</p>
+</div>
+<div id="id_kgcf198z4">
+<ul>
+<li><strong>Scene Parser (De-Renderer):</strong>  consists of a <a href="https://openaccess.thecvf.com/content_ICCV_2017/papers/He_Mask_R-CNN_ICCV_2017_paper.pdf" target="_blank">Mask R-CNN</a> and a  <a href="https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf" target="_blank">ResNet-34</a> that <mark>de-renders the image into a structural scene representation</mark>. This representation is essentially a table of object attributes, such as size, shape, material, color, and position,  for each segment proposal generated by Mask R-CNN.</li>
+<li><strong>Question Parser (Program Generator):</strong>  is an <strong>attention-based sequence to sequence (seq2seq) model</strong> that <mark>maps a natural language  question into a program</mark> describing a series of independent operations that can be executed on the structural scene representation.</li>
+<li><strong>Program Executor:</strong> executes a series of functional modules on the structural scene representation according to the program, and  the final answer to the question is obtained from the output of the last module.</li>
+</ul>
+</div>
+<div id="id_mznc8rpp2">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post11-NS_VQA.jpg')"><img src="images/post11-NS_VQA.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_19tc79vew">
+<h3>Module Networks V4: The Neural State Machine</h3>
+</div>
+<div id="id_hxst2y73r">
+<div class="callout"><p>"A state machine is a computational model that consists of a collection of states, which it iteratively traverses while reading a sequence of inputs, as determined by a transition function."</p></div>
+</div>
+<div id="id_3fnsop9kg">
+<p><a href="https://arxiv.org/pdf/1907.03950" target="_blank">Learning by Abstraction: The Neural State Machine</a>  goes a step further by converting the whole image into a <mark>probabilistic scene graph</mark>, which specifies the objects
+and their  relations within the given image. Each <strong>node</strong> represents one of the <strong>objects</strong> (e.g. cat, apple), while each <strong>edge</strong> corresponds to the <strong>relations </strong>(e.g. behind, holding).  In addition, the model <mark>translates the question into a fixed-length sequence of reasoning instructions</mark>, which are fed  into the neural state machine to guide its traversal of the scene graph toward the answer.
+</p>
+</div>
+<div id="id_fkvm0si85">
+<p>The neural state machine starts with a <strong>uniform initial attention distribution</strong> over the states and maintains an attention distribution across object nodes. At each reasoning step, it <strong>takes a reasoning  instruction</strong> derived from the question and uses it, together with the <strong>current attention distribution</strong>, to <strong>identify the most relevant neighboring state</strong> as the next step. It then   updates the attention distribution over the states to shift the model’s attention from the current node to the next node. Finally,  a <mark>standard fully-connected softmax classifier</mark>  uses the question representation and  the machine’s final state representation to predict an answer .</p>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Hierarchical  Structures </div><p style="margin-bottom:0;">Hierarchical  structures  build domain knowledge directly into the model, and there are three types of hierarchical  structures: <strong>graph structure</strong>, <strong>tree structure</strong>, and <strong>modular structure</strong>.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post10-multimodal_transformers_part2.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Multimodal Transformer - Part 2</span>
+                    </div>
+                </a>
+<a href="post12-multimodal_reasoning_interactive_structure.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Reasoning - Interactive structure</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Structured Representations & Reasoning","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_xwray5fql","text":"Lecture Video","url":"https://youtu.be/tiU2fcQX_9g?si=5_BjlPUeD0wqklF0&t=1262","icon":"paper"},{"id":"id_5u1o9qw84","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_rjopthup5","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_ta6n9o3n8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_oqgyvbyde","type":"paragraph","content":"This post goes beyond sequences for representation learning and reasoning. \u003cbr>\nThe multimodal Transformer models discussed in the previous 2 posts,  \u003ca href=\"post9-multimodal_transformers_part1.html\" target=\"_blank\">Multimodal Transformers -part 1\u003c/a> and \u003ca href=\"post10-multimodal_transformers_part2.html\" target=\"_blank\">Multimodal Transformers -part 2\u003c/a>,  all share one common characteristic: they all started out processing multimodal inputs as \u003cstrong>a flat sequence\u003c/strong> of token embeddings,  , allowing inputs from different modalities to attend to one another simultaneously.\nHowever, this also prompts the question \u003cmark>whether every element in a multimodal sequence really needs to attend to every other one\u003c/mark>. \n"},{"id":"id_e4hi907ca","type":"paragraph","content":"This post discusses \u003cstrong>3 types of hierarchical structures: graph structure, tree structure, and modular structure\u003c/strong>, exploring how they \u003cmark>build domain knowledge directly into the model\u003c/mark>, using tools such as graph neural networks, syntactic parse trees, and neural module networks."}]},{"id":"id_d3ku34syb","navTitle":"Graph Structure - Representation","title":"Graph Structure - Representation","blocks":[{"id":"id_gd5etqkgd","type":"paragraph","content":"Graphs naturally arise in many real-world domains, such as social networks, economic networks, biomedical networks, and web networks. This section focuses on \u003cmark>representation learning on undirected graphs\u003c/mark>."},{"id":"id_xw4p2o61u","type":"subsection","content":"Supervised vs. Unsupervised Graph Representation Learning"},{"id":"id_dfx6s3t0i","type":"list","items":["In the \u003cstrong>supervised\u003c/strong> setting: Make use of labels associated with some or all of the nodes in order to optimize the embeddings. "," In the \u003cstrong>unsupervised\u003c/strong> setting: Learn an embedding space where the similarity between two nodes is approximated by the dot product of their learned embedding vectors, i.e. $\\text{similarity}(u, v) \\approx z_v^T z_u$, where $z_u$ and  $z_v$  are embeddings of node $u$\u003c/code> and  node $v$, respectively."]},{"id":"id_wvfxh1kvy","type":"subsection","content":"Graph Neural Networks - Node Representations"},{"id":"id_ia7czjery","type":"paragraph","content":"Formally, a graph  $G$ is described by a set of vertices  $V$, a binary adjacency matrix  $A$, a matrix of node features $X$, and an \u003cstrong>optional\u003c/strong> vector of node labels $Y$. The key idea behind  \u003cmark>Neighborhood-aggregation Encoder Algorithm\u003c/mark> for learning node representations in an undirected   \u003cstrong>graph neural network\u003c/strong> is to \u003cmark>recursively\u003c/mark> build each node's embedding  from its local neighborhood. In this way, \u003cstrong>each node defines its own computation graph\u003c/strong> for learning its embedding."},{"id":"id_ks8rfto84","type":"data-grid","cards":[{"id":"id_ehk0py9l2","type":"image","url":"images/post11-neighborhood_aggregation_encoder_algorithm.jpg"}]},{"id":"id_uxc5zhpbn","type":"subsection","content":" Aggregator Functions"},{"id":"id_lm9bkrtm6","type":"list","items":["\u003cstrong>Average pooling (Scarselli et al., 2005):  \u003c/strong> averages the neighbors' representations from the previous layer and combines that with the node's own previous representation, using separate weight matrices for neighbors and for the node itself.","\u003cstrong>Graph Convolution Network (Kipf et al., 2017) :\u003c/strong> applies a different normalization factor to each neighbor node based on the number of neighbors it has.","\u003cstrong>Graph Attention Network (Velickovic et al., 2018):\u003c/strong>  adds \u003cmark>attention weights\u003c/mark> between the target node and each of its neighbors to scale their respective normalized representations."]},{"id":"id_wf8ivcyst","type":"data-grid","cards":[{"id":"id_wwbkq2v9n","type":"image","url":"images/post11-neighborhood_aggregation_functions.jpg"}]},{"id":"id_p52ffxhq9","type":"paragraph","content":"These node embeddings can then be trained \u003cstrong>end-to-end\u003c/strong> for a \u003cmark>supervised classification task\u003c/mark>, where the loss is computed as the sum of the cross-entropy losses between each node's output embedding, passed through a linear layer, and its corresponding ground-truth class label"},{"id":"id_h369b1rgp","type":"data-grid","cards":[{"id":"id_ka58smjdg","type":"image","url":"images/post11-supervised_learning_classification_task.jpg"}]}]},{"id":"id_yt5i80l1e","navTitle":"Tree Structure - Visual Grounding","title":"Tree Structure - Visual Grounding","blocks":[{"id":"id_x0giao36v","type":"paragraph","content":"Language also carries its own built-in structure in the form of \u003cstrong>syntax\u003c/strong>, and that structure can guide multimodal reasoning directly. \u003ca href=\"https://arxiv.org/pdf/1906.01784\" target=\"_blank\"> Learning to Compose and Reason with Language Tree Structures for Visual Grounding\u003c/a> proposes \u003cmark>Recursive Grounding Tree (RvG-TREE)\u003c/mark> to jointly process a sentence and  an image for \u003cmark>visual grounding\u003c/mark> tasks, which aim to \u003cstrong>localize the region in the image referred to by a natural language sentence\u003c/strong>.\n\n\n\n"},{"id":"id_k2w9uuzk2","type":"paragraph","content":"For  natural language input, such as \"\u003cem>skis of man in red jacket\u003c/em>\" , the model filters out  all the determiners such as “a, an, another, any, both, each, either, those, that” in the sentence and then learns to compose a\u003cstrong> binary tree\u003c/strong> over the remaining terms. \u003cbr>\nFor visual input, the model  uses a \u003cstrong>region-based object detector\u003c/strong>  to  generate  region proposals from the image. \u003cbr>\nFinally, the nodes of the syntax binary tree are \u003cstrong>recursively grounded\u003c/strong> with the proposed image regions. This allows the model to \u003cmark>ground language in an image by following the sentence's syntax structure\u003c/mark> rather than its raw word order."},{"id":"id_4fhh2l8qt","type":"data-grid","cards":[{"id":"id_j7t53113a","type":"image","url":"images/post11-RvGTREE.jpg"}]}]},{"id":"id_pznzkxtgr","navTitle":"Modular Structure - Reasoning","title":"Modular Structure - Reasoning","blocks":[{"id":"id_7zqfakjp6","type":"paragraph","content":"A third way to move beyond flat sequences is to treat reasoning itself as a small, \u003cstrong>composable\u003c/strong> program. \u003ca href=\"https://arxiv.org/pdf/1511.02799\" target=\"_blank\">Neural Module Networks\u003c/a> is an approach for \u003cstrong>Visual Question Answering  (VQA) \u003c/strong>  tasks that  uses a \u003cmark>semantic parser tool\u003c/mark> to  parse a natural language question and \u003cstrong>dynamically construct\u003c/strong>  a deep network composed of \u003cmark>reusable modules\u003c/mark>, such as an attention module \u003ccode>attend[.]\u003c/code> and a classification module \u003ccode>classify[.]\u003c/code>. \n\u003cbr>\nFor example, the question \"\u003cem>What color is the cat?\u003c/em>\"  may be mapped to the network layout \u003ccode>classify[color](attend[cat])\u003c/code> by the semantic parser."},{"id":"id_syhmy8qlc","type":"paragraph","content":"The constructed Neural Module Network (NMN)  outputs \u003cstrong>a distribution over labels\u003c/strong>.\nIn addition, the model contains a separate but jointly trained  \u003cstrong>LSTM\u003c/strong> that also processes  the question and predicts a distribution over labels. The LSTM complements NMN by capturing the information  that may get lost when the question is overly simplified by the semantic parser.\u003cbr>\nFinally, to answer the question with the associated image, the model combines the outputs of the constructed NMN and the LSTM via  \u003cstrong>geometric average\u003c/strong> of their probability distributions."},{"id":"id_x85j7eg7z","type":"paragraph","content":"The following contains a subset of reusable modules proposed in the paper :"},{"id":"id_1wj918f5f","type":"list","items":["\u003ccode>\u003cstrong>attend[c]\u003c/strong>\u003c/code>: turn an image into an \u003cstrong>unnormalized attention  heatmap\u003c/strong> for a specific concept. For example, \u003ccode>attend[dog]\u003c/code> highlights the region of the image that likely contains a dog .","\u003ccode>\u003cstrong>classify[c]\u003c/strong>\u003c/code>: takes an attention heatmap and the input image as inputs and maps them to \u003cstrong>a distribution over labels\u003c/strong> for a concept. For example, \u003ccode>classify[color]\u003c/code> returns a distribution over colors for the attended region.","\u003ccode>\u003cstrong>combine[c]\u003c/strong>\u003c/code>: takes two attention heatmaps and merges them into a single attention heat map depends on the given concept. For example, \u003ccode>combine[and]\u003c/code> should return an attention heatmap that only highlights the regions that are active in both inputs."]},{"id":"id_xydhlwr2p","type":"subsection","content":"Module Network V2: End-to-End Learning"},{"id":"id_fyy059fzm","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1704.05526\" target=\"_blank\">Learning to Reason: End-to-End Module Networks for Visual Question Answering\u003c/a> builds on the idea in \u003cstrong>Neural Module Network (NMN)\u003c/strong> and proposes  \u003cmark>End-to-End Module Networks (N2NMNs)\u003c/mark>, which learns to reason by directly predicting network layouts \u003cstrong>without  relying on a semantic parser tool\u003c/strong> to parse the question first. Instead, N2NMNs use a \u003cmark>layout policy\u003c/mark> implemented with an \u003ca href=\"https://arxiv.org/pdf/1409.0473\" target=\"_blank\">attentional Recurrent Neural Network\u003c/a> to predict the network layout.\u003cbr>\nFor example, the question \"\u003cem>How many other things are there of the same size as the matte ball?\u003c/em>\" may be mapped to \u003ccode>count(relocate(find()))\u003c/code> by the layout policy."},{"id":"id_g385nkff7","type":"subsection","content":"Module Network V3: Neural-symbolic VQA"},{"id":"id_3v2zffyz6","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1810.02338\" target=\"_blank\">Neural-Symbolic VQA  (NS-VQA)\u003c/a> has three components:"},{"id":"id_kgcf198z4","type":"list","items":["\u003cstrong>Scene Parser (De-Renderer):\u003c/strong>  consists of a \u003ca href=\"https://openaccess.thecvf.com/content_ICCV_2017/papers/He_Mask_R-CNN_ICCV_2017_paper.pdf\" target=\"_blank\">Mask R-CNN\u003c/a> and a  \u003ca href=\"https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf\" target=\"_blank\">ResNet-34\u003c/a> that \u003cmark>de-renders the image into a structural scene representation\u003c/mark>. This representation is essentially a table of object attributes, such as size, shape, material, color, and position,  for each segment proposal generated by Mask R-CNN.","\u003cstrong>Question Parser (Program Generator):\u003c/strong>  is an \u003cstrong>attention-based sequence to sequence (seq2seq) model\u003c/strong> that \u003cmark>maps a natural language  question into a program\u003c/mark> describing a series of independent operations that can be executed on the structural scene representation.","\u003cstrong>Program Executor:\u003c/strong> executes a series of functional modules on the structural scene representation according to the program, and  the final answer to the question is obtained from the output of the last module."]},{"id":"id_mznc8rpp2","type":"data-grid","cards":[{"id":"id_8mljp7r9f","type":"image","url":"images/post11-NS_VQA.jpg"}]},{"id":"id_19tc79vew","type":"subsection","content":"Module Networks V4: The Neural State Machine"},{"id":"id_hxst2y73r","type":"callout","content":"\"A state machine is a computational model that consists of a collection of states, which it iteratively traverses while reading a sequence of inputs, as determined by a transition function.\""},{"id":"id_3fnsop9kg","type":"paragraph","content":"\u003ca href=\"https://arxiv.org/pdf/1907.03950\" target=\"_blank\">Learning by Abstraction: The Neural State Machine\u003c/a>  goes a step further by converting the whole image into a \u003cmark>probabilistic scene graph\u003c/mark>, which specifies the objects\nand their  relations within the given image. Each \u003cstrong>node\u003c/strong> represents one of the \u003cstrong>objects\u003c/strong> (e.g. cat, apple), while each \u003cstrong>edge\u003c/strong> corresponds to the \u003cstrong>relations \u003c/strong>(e.g. behind, holding).  In addition, the model \u003cmark>translates the question into a fixed-length sequence of reasoning instructions\u003c/mark>, which are fed  into the neural state machine to guide its traversal of the scene graph toward the answer.\n"},{"id":"id_fkvm0si85","type":"paragraph","content":"The neural state machine starts with a \u003cstrong>uniform initial attention distribution\u003c/strong> over the states and maintains an attention distribution across object nodes. At each reasoning step, it \u003cstrong>takes a reasoning  instruction\u003c/strong> derived from the question and uses it, together with the \u003cstrong>current attention distribution\u003c/strong>, to \u003cstrong>identify the most relevant neighboring state\u003c/strong> as the next step. It then   updates the attention distribution over the states to shift the model’s attention from the current node to the next node. Finally,  a \u003cmark>standard fully-connected softmax classifier\u003c/mark>  uses the question representation and  the machine’s final state representation to predict an answer ."}]}],"takeaways":[{"id":"id_4xyldutqd","title":"Hierarchical  Structures ","content":"Hierarchical  structures  build domain knowledge directly into the model, and there are three types of hierarchical  structures: \u003cstrong>graph structure\u003c/strong>, \u003cstrong>tree structure\u003c/strong>, and \u003cstrong>modular structure\u003c/strong>."}],"links":{"prev":{"title":"Multimodal Transformer - Part 2","url":"post10-multimodal_transformers_part2.html"},"next":{"title":"Multimodal Reasoning - Interactive structure","url":"post12-multimodal_reasoning_interactive_structure.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>

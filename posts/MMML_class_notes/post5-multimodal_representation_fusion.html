@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Note: Multimodal Representation Fusion | Yi-Jing Sie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+<style>
+
+        :root {
+            --color-cream: #FAF4D3;       
+            --color-deepgray: #96939B;    
+            --color-olive: #4b5b4b;       
+            --bg-main: #FFFFFF;           
+            --text-main: #36332B;         
+            --text-muted: #5e5a4d;        
+            --border-light: rgba(150, 147, 155, 0.25); 
+            --shadow-cozy: 0 10px 30px -15px rgba(127, 111, 67, 0.15);
+            --shadow-button: 0 4px 12px rgba(127, 111, 67, 0.08);
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+            --font-serif: 'Fraunces', Georgia, serif;
+            --font-mono: 'Fira Code', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
+        nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
+        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
+        .nav-container a:hover::after { width: 100%; }
+        .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
+        header { text-align: center; margin-bottom: 5.5rem; }
+        h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 2.5rem auto; font-weight: 500; line-height: 1.6; }
+        .meta-info { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--color-olive); background-color: var(--color-cream); display: inline-block; padding: 0.5rem 1.2rem; border-radius: 30px; border: 1px solid rgba(127, 111, 67, 0.2); margin-bottom: 2.5rem; }
+        .badges { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.4rem; background-color: #ffffff; border: 1.5px solid var(--border-light); border-radius: 30px; text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.88rem; transition: all 0.25s; box-shadow: var(--shadow-button); }
+        .badge:hover { border-color: var(--color-olive); background-color: var(--color-cream); color: var(--color-olive); transform: translateY(-2px); }
+        section { margin-bottom: 6rem; scroll-margin-top: 120px; }
+        h2 { font-family: var(--font-serif); font-size: 2.1rem; font-weight: 800; margin-bottom: 2rem; color: var(--color-olive); letter-spacing: -0.2px; position: relative; padding-bottom: 0.75rem; display: inline-block; }
+        h2::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 55px; background-color: var(--color-olive); border-radius: 2px; }
+        h3 { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: var(--color-olive); margin: 2.5rem 0 1.2rem; line-height: 1.4; }
+        p { margin-bottom: 1.8rem; font-size: 1.125rem; color: var(--text-muted); font-weight: 400; }
+        ul { list-style: none; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ul li { position: relative; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ul li::before { content: '✦'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-size: 1.2rem; }
+        ol { list-style: none; counter-reset: ordered-counter; margin-bottom: 2rem; padding-left: 1.5rem; }
+        ol li { position: relative; counter-increment: ordered-counter; margin-bottom: 0.75rem; font-size: 1.1rem; color: var(--text-muted); padding-left: 1.5rem; }
+        ol li::before { content: counter(ordered-counter) '.'; position: absolute; left: 0; top: 0px; color: var(--color-olive); font-weight: 700; font-family: var(--font-mono); font-size: 1.2rem; }
+        strong { color: var(--text-main); font-weight: 700; }
+        mark { background-color: var(--color-cream); color: var(--text-muted); padding: 0.15rem 0.5rem; font-weight: 600; }
+        code { font-family: var(--font-mono); background-color: rgba(150, 147, 155, 0.12); padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.9em; color: var(--color-olive); border: 1px solid rgba(150, 147, 155, 0.2); }
+        
+        /* Inline content link styles */
+        p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
+
+        hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
+        .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
+        .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
+        .callout:hover { transform: translateY(-4px); border-color: var(--color-olive); }
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.8rem; margin: 3.5rem 0; }
+        .data-card { background-color: var(--color-cream); border: 1.5px solid rgba(127, 111, 67, 0.15); border-radius: 18px; padding: 2.2rem; text-align: center; transition: all 0.3s; box-shadow: var(--shadow-cozy); border-top: 4px solid var(--color-olive); }
+        .data-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); border-color: var(--color-olive); background-color: var(--color-olive); }
+        .data-card:hover .metric, .data-card:hover .label { color: var(--color-cream); }
+        .data-card .metric { display: block; font-family: var(--font-serif); font-size: 3.2rem; font-weight: 900; color: var(--color-olive); margin-bottom: 0.5rem; letter-spacing: -1px; transition: color 0.3s ease; }
+        .data-card .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; color: var(--color-deepgray); transition: color 0.3s ease; }
+        
+        /* Minimalist image card inside Data Grid */
+        .data-card.image-card { background: transparent; border: none; box-shadow: none; padding: 0; cursor: zoom-in; }
+        .data-card.image-card:hover { transform: translateY(-4px); border: none; background: transparent; }
+        .data-card.image-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: var(--shadow-cozy); transition: transform 0.3s ease, box-shadow 0.3s ease; pointer-events: none; }
+        .data-card.image-card:hover img { box-shadow: 0 15px 35px rgba(127, 111, 67, 0.25); }
+        
+        .takeaway-box { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: all 0.4s; }
+        .takeaway-box:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(127, 111, 67, 0.18); border-color: var(--color-olive); }
+        .takeaway-item { margin-bottom: 2rem; }
+        .takeaway-item:last-child { margin-bottom: 0; }
+        .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
+        
+        /* Post Navigation */
+        .post-navigation {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+
+        .post-navigation a {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--color-olive);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+            border: 1.5px solid transparent;
+            min-width: 250px;
+        }
+
+        .post-navigation a:hover {
+            background-color: var(--color-cream);
+            border-color: rgba(127, 111, 67, 0.2);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-cozy);
+        }
+
+        .nav-next {
+            text-align: right;
+            justify-content: flex-end;
+        }
+
+        .nav-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-title {
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        
+        footer {
+            border-top: 1.5px solid rgba(250, 244, 211, 0.2);
+            padding: 5rem 2rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.95rem;
+            background-color: var(--color-olive);
+        }
+
+        footer p {
+            margin-bottom: 0.6rem;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Lightbox */
+        .lightbox-overlay { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(5px); }
+        .lightbox-overlay.active { display: flex; opacity: 1; }
+        .lightbox-overlay img { max-width: 90vw; max-height: 90vh; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease; object-fit: contain; }
+        .lightbox-overlay.active img { transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--zoom, 1)); }
+        .lightbox-overlay.active img.is-dragging { transition: none !important; cursor: grabbing !important; }
+        .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: 300; cursor: pointer; user-select: none; line-height: 1; transition: color 0.2s; z-index: 10001; }
+        .lightbox-close:hover { color: var(--color-cream); }
+        .lightbox-tools { position: absolute; top: 26px; right: 90px; display: flex; gap: 20px; z-index: 10001; }
+        .lightbox-tool { color: rgba(255, 255, 255, 0.7); font-size: 28px; font-weight: 400; cursor: pointer; user-select: none; line-height: 1; transition: all 0.2s; }
+        .lightbox-tool:hover { color: var(--color-cream); transform: scale(1.1); }
+    
+.katex { white-space: normal !important; word-break: break-all !important; }
+</style>
+</head>
+<body>
+<nav><div class="nav-container"><a href="#id_go1tbg1r8" onclick="const el=document.getElementById('id_go1tbg1r8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_19cdwcu2j" onclick="const el=document.getElementById('id_19cdwcu2j'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Cross-modal Interactions</a><a href="#id_xnbe9j1pi" onclick="const el=document.getElementById('id_xnbe9j1pi'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Representation Fusion</a><a href="#id_2r5xycq1j" onclick="const el=document.getElementById('id_2r5xycq1j'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Fusion with Abstract Modalities</a><a href="#id_r2tx163v3" onclick="const el=document.getElementById('id_r2tx163v3'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Fusion With Raw Modalities</a><a href="#id_sx0pk5w4n" onclick="const el=document.getElementById('id_sx0pk5w4n'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Optimization</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<div class="container">
+<header id="main-header">
+<h1>Lecture Note: Multimodal Representation Fusion</h1>
+<div class="subtitle">11-777 Multimodal Machine Learning CMU Fall 2023</div>
+<div class="meta-info">Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang<br>Author: Yi-Jing Sie</div>
+<div class="badges">
+<a href="https://youtu.be/WL2AlMIupC4?si=xv_um4AEeLuWBy2X" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Lecture Video</a>
+<a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Page</a>
+<a href="https://arxiv.org/pdf/2209.03430" target="_blank" class="badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-olive)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                Course Paper</a>
+</div>
+</header>
+<section id="id_go1tbg1r8">
+<h2>Overview</h2>
+<div id="id_ijrevoaq3">
+<p>In the final section of the first post, <a href="post1-introduction.html" target="_blank">Lecture Notes: Introduction</a>,  6 challenges in Multimodal Machine Learning are introduced. This post focuses on the first challenge: <strong>Representation</strong>.</p>
+</div>
+<div id="id_bqa5wi6nf">
+<div class="callout"><p>Representation is defined as "learning representations that reflect cross-modal interactions between individual elements, across different modalities."</p></div>
+</div>
+<div id="id_bgqv6p4cg">
+<p>Representation is the most important building block in multimodal machine learning. The challenge can further be split into 3 sub-challenges, depending on how the number of input modalities compares to the number of output representations:</p>
+</div>
+<div id="id_g5w3gz7cg">
+<ul>
+<li><strong>Fusion</strong>: input modalities collapse into fewer representations.</li>
+<li><strong>Coordination</strong>: input modalities map to an equal number of aligned representations.</li>
+<li><strong>Fission</strong>: input modalities are expanded into more representations than the number of input modalities.</li>
+</ul>
+</div>
+<div id="id_bjt7s8uyb">
+<p> This post focuses on the first and most widely used of the three: <mark>Representation Fusion</mark>.</p>
+</div>
+</section>
+<section id="id_19cdwcu2j">
+<h2>Cross-modal Interactions</h2>
+<div id="id_zkjws3jhi">
+<p>The goal of multimodal representation is modeling cross-modal interactions. When multiple modalities are combined for a <mark>response</mark>, cross-modal interactions occur, and the type of interaction between modalities depends on the task. From a behavioral science view, there are 6 types of interaction: <strong>equivalence, enhancement, independence, dominance, modulation, and emergence</strong>.</p>
+</div>
+<div id="id_w3lhi72ji">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-cross_modal_interaction_example.jpg')"><img src="images/post5-cross_modal_interaction_example.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_cenkmzfpy">
+<p>Take, for instance, a photo of a teacup and laptop on a coffee table, and a caption: "<em>A teacup on the right of a laptop in a clean room.</em>". Different types of cross-modal interactions occur when asking the following three questions:</p>
+</div>
+<div id="id_lqn1vtebg">
+<ul>
+<li><em>whether it's indoors</em> returns "yes" from either modality alone:  <strong>redundant</strong> or <strong>enhancement</strong> interaction. </li>
+<li><em>whether it's in living room </em> returns <strong>different</strong> answers per modality, the image alone suggests yes, but the text alone suggests a study room: <strong>non-redundant</strong> or <strong>dominance</strong> interaction. </li>
+<li><em>whether it's a good place to work</em> returns an answer neither modality could give alone, the image alone reveals that the table is too small, while the text alone describes the cleanliness of the environment:  <strong>emergence</strong> interaction.</li>
+</ul>
+</div>
+<div id="id_sm9oqa3f9">
+<p>Note that, even when the input data remain unchanged, the photo and the text description, interaction information can be <strong>redundant</strong> or <strong>non-redundant</strong>, depending on <em>how they relate to the problem</em>.</p>
+</div>
+<div id="id_oj7zf0cbq">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post1-taxonomy_of_interaction_responses.png')"><img src="images/post1-taxonomy_of_interaction_responses.png" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="id_xnbe9j1pi">
+<h2>Representation Fusion</h2>
+<div id="id_p6ws7wq3u">
+<p>Representation fusion approaches generally lie on a spectrum ranging from fusing <strong>homogeneous</strong> to <strong>heterogeneous</strong> data representations and can be broadly categorized into two groups:</p>
+</div>
+<div id="id_i0zn4bx2h">
+<ul>
+<li><strong>Fusion with abstract modalities (most widely used):</strong> combines already-encoded feature vectors for elements from each modality, fusing relatively homogenous representations.</li>
+<li><strong>Fusion with raw modalities:</strong> combine elements from each modality at very early stages, even directly from the heterogeneous raw inputs.</li>
+</ul>
+</div>
+</section>
+<section id="id_2r5xycq1j">
+<h2>Fusion with Abstract Modalities</h2>
+<div id="id_klhgej2jl">
+<p>The most common way to move toward homogeneity before fusing is to pass elements from each modality through its own <strong>unimodal encoder</strong> first, such as a CNN for images and word2vec for texts, so that the resulting feature vectors from different modalities are more directly comparable. These unimodal encoders can be<strong> trained jointly with the fusion network</strong> or used in a <strong>pretrained</strong> form.</p>
+</div>
+<div id="id_qyk33p9hp">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-representation_fusion.jpg')"><img src="images/post5-representation_fusion.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_v6kaoadt1">
+<h3>Early and Late Fusion – A Historical View</h3>
+</div>
+<div id="id_uh977zf84">
+<p>Historically, representation fusion with abstract modalities has been performed using much more simple strategies, which can be broadly classified into two approaches:</p>
+</div>
+<div id="id_2uue9077r">
+<ul>
+<li><strong>Early Fusion:</strong> Unimodal representations from different modalities are concatenated into a single feature vector before being passed to the model.</li>
+<li><strong>Late Fusion:</strong> An ensemble approach where predictions from separate unimodal models are combined to produce the final output.</li>
+</ul>
+</div>
+<div id="id_kqqqlqied">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-historical_representation_fusion.jpg')"><img src="images/post5-historical_representation_fusion.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_u6qt02kei">
+<h3>Linear Regression</h3>
+</div>
+<div id="id_b6xifg1s4">
+<p>The simplest way to demonstrate representation fusion of abstract modalities is with linear regression. Let $x_A$  and   $x_B$   be 2 <strong>one-dimensional</strong> feature values from different modalities, a fused output,  $z$,  can be written as an <strong>intercept (bias term)</strong>, plus <strong>additive terms</strong> for each modality, plus a <strong>multiplicative</strong> term for cross-modal interaction, plus <strong>error</strong>: </p>
+</div>
+<div id="id_b94iwgn3i">
+<p>$$z = w_0 + w_1x_A + w_2x_B +  w_3(x_A \times x_B) + \epsilon$$ 
+where $\epsilon$ is the error  term, and $w_0$ is the intercept (bias term)</p>
+</div>
+<div id="id_8em3yx1bb">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-linear_regression.jpg')"><img src="images/post5-linear_regression.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_645ddn0y0">
+<ul>
+<li><strong>$w_0$ intercept (bias term):</strong> the expected value of  $z$ when $x_A$  and $x_B$ are zero</li>
+<li><strong>$w_1$ (additive term):</strong> effect from $x_A$ only</li>
+<li><strong>$w_2$ (additive term):</strong> effect from $x_B$ only</li>
+<li><strong>$w_3$ (multiplicative term):</strong> effect from $x_A$ and $x_B$ <mark>interaction</mark> only</li>
+<li><strong>$\epsilon$ error (residual term):</strong> residual not modeled by  $w_0$,  $w_1$,  $w_2$, and $w_3$</li>
+</ul>
+</div>
+<div id="id_4pdrw3yvc">
+<h3>Fusion Operators</h3>
+</div>
+<div id="id_l679w40bv">
+<p>Let  $x_A$ and  $x_B$  be the <strong>unimodal representations</strong> of element $e_A$ and  element  $e_B$ from modalities $A$ and $B$, respectively, and both of them are <strong>row vectors $\in \mathbb{R}^{1 \times n}$</strong> :</p>
+</div>
+<div id="id_1qe177sdm">
+<ul>
+<li><strong>Additive Fusion ($z = w_1x_A + w_2x_B$):</strong> If $x_A$ and $x_B$ are produced by separate unimodal encoders (i.e., each modality has its own encoder), then the formulation can be rewritten as $z = f_A(e_A) + f_B(e_B)$, where $f_A(\cdot)$ and $f_B(\cdot)$  are <strong>unimodal encoders for  elements</strong>  in modalities $A$ and $B$, respectively. Therefore, additive fusion can be seen as an <mark>ensemble</mark> approach, and it resembles <em>late fusion</em>, which is also an ensemble approach where the final prediction is an ensemble of unimodal predictions.</li>
+<li><strong>Multiplicative and Bilinear fusion:</strong> multiply modality vectors together.<br>A simple multiplicative fusion ($z = w(x_A \circ x_B)$) scales the <strong>elementwise product</strong> of $x_A$ and $x_B$ by a single weight $w$.<br><mark>Bilinear fusion</mark> ($Z = W(x_A\otimes x_B) $) employs the <strong>outer product</strong> to capture interactions between <em>every pair of elements across the two modalities</em>.</li>
+<li><strong><a href="https://arxiv.org/pdf/1707.07250" target="_blank">Tensor Fusion</a> ($Z = W(\begin{bmatrix}x_A &    1\end{bmatrix}\otimes \begin{bmatrix}x_B    &    1\end{bmatrix})$) :</strong> takes the <strong>outer product</strong> of modality vectors, each <strong>padded with a constant $1$</strong>, to produce a tensor that simultaneously contains additive fusion and bilinear fusion. The drawback is that when more modalities  are involved, the weight  matrix $W$  can grow very large.</li>
+<li><strong><a href="https://arxiv.org/pdf/1806.00064" target="_blank">Low-Rank Fusion</a></strong> addresses the main drawback of <mark>tensor fusion</mark> by decomposing the large weight tensor $W$ into a sum of  the outer products of <strong>modality-specific low-rank vectors</strong>, and then rearranging the computation so that the full weight tensor $W$ never needs to be explicitly constructed.</li>
+</ul>
+</div>
+<div id="id_gyb6q4s1p">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-additive_fusion.jpg')"><img src="images/post5-additive_fusion.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post5-multi_binear_fusion.jpg')"><img src="images/post5-multi_binear_fusion.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post5-tensor_fusion.jpg')"><img src="images/post5-tensor_fusion.jpg" alt="Grid Image"></div>
+</div>
+</div>
+<div id="id_9bwgz0j00">
+<h3>High-order Polynomial Fusion</h3>
+</div>
+<div id="id_zqtbg1zfe">
+<p><mark>Additive fusion  ($z = w_1x_A + w_2x_B$) </mark> is a  <strong>first-order</strong> polynomial interaction, where simple <mark>multiplicative fusion ($z = w(x_A \circ x_B)$)</mark> is <strong>second-order</strong>;<br> <mark>trimodal tensor fusion  ($z=W(x_A\otimes x_B \otimes x_C$)</mark> , with its unimodal, bimodal, and trimodal terms, is <strong>third-order</strong>.<br>
+
+<strong><a href="https://proceedings.neurips.cc/paper_files/paper/2019/file/f56d8183992b6c54c92c16a8519a6e2b-Paper.pdf" target="_blank">High-order polynomial fusion</a></strong> generalizes this by concatenating modality features, computing a repeated outer (tensor) product up to a chosen order, and then using a low-rank tensor network plus tensor contraction to keep the resulting weight tensor computationally tractable.</p>
+</div>
+<div id="id_ewgb45rna">
+<h3>Other Fusion </h3>
+</div>
+<div id="id_buhghmdb9">
+<p>Polynomial Fusion weights every input the same way, but several methods let the network learn how much weight to give each modality <strong>dynamically</strong>:</p>
+</div>
+<div id="id_qao3c9ef2">
+<ul>
+<li><strong><a href="https://arxiv.org/pdf/1702.01992" target="_blank">Gated Fusion</a> ( $z = g(x_A, x_B)$ ):</strong> learns <mark>gating modules</mark> that dynamically weight each modality's contribution based on their input values. The gates function resembles <strong>attention weights</strong>, and can even collapse down to a single scalar weight value rather than per-element weights.<br>The <strong>gating module (or attention module)</strong> used in gate fusion can be framed either as masking out unwanted signal or as selecting the preferred signal to move forward. </li>
+<li><strong>Modality-shifting Fusion ( $z = x_A + g(x_A, x_B, x_C)$ ):</strong> selects one primary modality  $x_A$ (for example, language) and uses a gating module $g(\cdot)$  that can take all modalities,  $x_A$,  $x_B$ (acoustic),  and  $x_C$  (visual), to <strong>shift the primary modality representation</strong> through addition or other operations. A word like "expectations" can be shifted toward a more positive or negative representation depending on the accompanying tone of voice and facial expression.</li>
+<li><strong>Mixture of Fusions:</strong> employs multiple fusion strategies (e.g., additive, bilinear, and tensor fusion, etc.)  in parallel and adaptively combines their outputs using the attention weights generated by a gating module from the input features.</li>
+<li><strong>Nonlinear Fusion ( $y = f(x_A, x_B)$ ):</strong> simply replaces the <strong>fusion-and-prediction</strong> step with a  single <strong>general nonlinear model</strong>, such as a multi-layer perceptron (MLP). <br>This raises an open question: <em>Does the network actually learn meaningful cross-modal  nonlinear interactions?</em><br><br>▶  <strong><a href="https://aclanthology.org/2020.emnlp-main.62.pdf" target="_blank">Empirical Multimodally Additive Projection (EMAP)</a></strong> (Hessel and Lee, EMNLP 2020) projects a trained <strong>nonlinear function $f(\cdot)$</strong> onto its closest <strong>additive fusion approximation</strong> by taking expectations of the function $f(\cdot)$ over each modality in turn:<br>$f(x_A, x_B)  \approx f_A(x_A) + f_B(x_B) $ <br>Across several benchmark tasks, <mark>this additive approximation performs nearly as well as the original nonlinear model</mark>, suggesting that many nonlinear multimodal models may not be exploiting much genuine nonlinear interactions beyond what simple additive fusion already provides.<br><br>▶  A follow-up approach, <strong><a href="https://aclanthology.org/2022.findings-emnlp.344.pdf" target="_blank">Multimodal Residual Optimization (MRO)</a></strong>  (Wortwein et al., Findings-EMNLP 2022) builds upon this insight by explicitly separating unimodal, bimodal, and trimodal interaction contribution inside a multimodal model. Specifically, let  <code>y_unimodal</code> denote the unimodal (additive fusion)  contribution,   <code>y_bimodal</code>  the bimodal interaction contribution, and  <code>y_trimodal</code>  the trimodal interaction contribution. The final output <code>y</code> is then defined as:<br><code>y = y_unimodal + y_bimodal + y_trimodal</code><br>This design explicitly prioritizes simpler interactions and requires more complex, non-additive terms to explain only the residual that cannot be captured by the simpler terms.</li>
+</ul>
+</div>
+</section>
+<section id="id_r2tx163v3">
+<h2>Fusion With Raw Modalities</h2>
+<div id="id_z23zzx7ng">
+<p>This section moves towards the <strong>heterogeneous</strong> end of the spectrum, where representation fusion is done by combining elements from different modalities at very early stages:</p>
+</div>
+<div id="id_o1q5yvg00">
+<ul>
+<li><strong><a href="https://arxiv.org/pdf/1706.03762" target="_blank">Transformer Self-Attention</a>:</strong> can serve as a fusion mechanism by placing tokens from different modalities into a single sequence and letting <strong>self-attention</strong> integrate the  cross-modal information when generating responses. During <mark>masked-token prediction</mark>, the model uses context that spans multiple modalities to infer the masked tokens, encouraging it to learn cross-modal interactions to fill in the gaps.</li>
+<li><strong><a href="https://arxiv.org/pdf/2205.14204" target="_blank">Multimodal Masked Auto-Encoder (M3AE)</a>:</strong> randomly masks a large portion of an image (for example ~70% is masked)  along with its accompanying text caption,  then uses a <a href="https://arxiv.org/pdf/2010.11929" target="_blank">Vision Transformer  (ViT)</a> to encode only the unmasked image patches and text tokens. A <strong>Transformer decoder </strong>subsequently reconstructs the original image and text caption. The model is trained with a reconstruction loss computed over the masked inputs, encouraging it to infer the missing information by leveraging the remaining visual and textual context.</li>
+<li><strong>Dynamic Early Fusion:</strong> <a href="https://arxiv.org/pdf/2102.02340" target="_blank"> MUltimodal Fusion Architecture SeArch  (MUFASA)</a>  uses <mark>neural architecture search (NAS)</mark> to learn <mark>when and how</mark> to fuse multimodal data, rather than fixing it in advance. First, it defines a set of <strong>basic operations</strong>, including normalizations (e.g., layer normalization, batch normalization),  layers (e.g., convolution, self-attention, identity,  etc.),  activations (e.g., ReLU, Leaky ReLU, etc.), and so on, to <strong>process the data</strong>. Second, it defines  a set of <mark>combiner functions</mark>, including <strong>addition, concatenation, and multiplication</strong>, that can be used to <strong>combine</strong> the outputs of basic operations. Finally, it searches for the <strong>optimal architecture</strong> by composing these basic operations  with combiner functions, so the search itself decides whether fusion is early, hybrid or late.</li>
+<li><strong>Heterogeneity-aware Fusion:</strong> <a href="https://arxiv.org/pdf/2203.01311" target="_blank">High-Modality Multimodal Transformer  (HighMMT)</a>  is an efficient <strong>representation learning</strong> model for  <mark>high-modality</mark>  settings that involve a large number of diverse modalities. It estimates the <strong>heterogeneity</strong>     between different modalities and their pairwise interactions by using <mark>transfer-learning</mark> performance  to build <strong>modality heterogeneity matrix</strong> and <strong> interaction heterogeneity matrix</strong>. These matrices then guide which model parameters can be clustered and shared across modalities versus which need to stay separate, enabling more efficient fusion as the number of modalities increases. This builds a <mark>heterogeneity-aware model</mark> that dynamically shares parameters based on modality heterogeneity, improving scalability across multiple modalities and tasks.</li>
+</ul>
+</div>
+</section>
+<section id="id_sx0pk5w4n">
+<h2>Optimization</h2>
+<div id="id_mgndbsxe4">
+<p>Adding more modalities does <strong>not always</strong> improve performance.  But why? two explanations are offered: </p>
+</div>
+<div id="id_y07t7cq4f">
+<ul>
+<li>M<strong></strong>ultimodal networks are more prone to overfitting because of <strong>increased complexity</strong>.</li>
+<li>Different modalities overfit and generalize at different rates.</li>
+</ul>
+</div>
+<div id="id_xeh2x2u7r">
+<p> <strong>Overfitting-to-Generalization Ratio (OGR)</strong> measures the gap between the training and validation loss. By jointly training <strong>unimodal networks</strong> to estimate the OGR of each modality and using these unimodal OGR estimates to <strong>reweight the multimodal loss</strong> of the main multimodal model, the model can better balance the trade-off between overfitting and generalization across different modalities, addressing the second issue.</p>
+</div>
+<div id="id_r6f2h099o">
+<p>Robustness is a related but separate concern. <strong><a href="https://arxiv.org/pdf/2107.07502" target="_blank">MultiBench</a></strong> (Liang et al., NeurIPS 2021) observes that there is a strong tradeoff between performance and robustness.</p>
+</div>
+<div id="id_vadttnvh9">
+<div class="data-grid">
+<div class="data-card image-card" onclick="openLightbox('images/post5-multibench.jpg')"><img src="images/post5-multibench.jpg" alt="Grid Image"></div>
+<div class="data-card image-card" onclick="openLightbox('images/post5-representation_fusion_spectrum.jpg')"><img src="images/post5-representation_fusion_spectrum.jpg" alt="Grid Image"></div>
+</div>
+</div>
+</section>
+<section id="takeaways">
+<h2>Key Takeaways</h2>
+<div class="takeaway-box">
+<div class="takeaway-item"><div class="takeaway-title">Multimodal Representations for cross-modal interactions </div><p style="margin-bottom:0;">The goal of multimodal representation learning is to learn representations that capture <strong>cross-modal interactions</strong> among elements from different modalities.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Representation Fusion Spectrum</div><p style="margin-bottom:0;">Representation fusion approaches lie on a spectrum ranging from the fusion of <strong>homogeneous (abstract) representations</strong> to the fusion of <strong>heterogeneous (raw) representations</strong>.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Fusion with Abstract Modalities</div><p style="margin-bottom:0;">Fusion approaches with abstract modalities operate on already encoded <strong>high-level representations</strong> of elements from different modalities.</p></div>
+<hr style="margin: 1.5rem 0;">
+<div class="takeaway-item"><div class="takeaway-title">Fusion with Raw Modalities</div><p style="margin-bottom:0;">Fusion approaches with raw modalities perform fusion at a very early stage, even directly on the original heterogeneous raw input data.</p></div>
+</div>
+</section>
+<div class="post-navigation" id="post-navigation">
+<a href="post4-unimodal_representations_part2.html" target="_blank" class="nav-prev">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    <div class="nav-text">
+                        <span class="nav-label">Previous Post</span>
+                        <span class="nav-title">Unimodal Representation - Part 2 (Language)</span>
+                    </div>
+                </a>
+<a href="post6-multimodal_representation_coordination_fission.html" target="_blank" class="nav-next">
+                    <div class="nav-text">
+                        <span class="nav-label">Next Post</span>
+                        <span class="nav-title">Multimodal Coordination and Fission</span>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </a>
+</div>
+</div>
+<footer><p>© Copyright Yi-Jing Sie</p><p style="opacity: 0.65; font-size: 0.85rem;">Feel free to share your thoughts on this post via <a href="mailto:yijing319@gmail.com" target="_blank" rel="noopener noreferrer" style="color:white">yijing319@gmail.com</a></p></footer>
+
+        <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+            <div class="lightbox-tools" onclick="event.stopPropagation()">
+                <span class="lightbox-tool" onclick="zoomLightbox(0.25)" title="Zoom In">&#43;</span>
+                <span class="lightbox-tool" onclick="zoomLightbox(-0.25)" title="Zoom Out">&#8722;</span>
+            </div>
+            <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
+            <img id="lightbox-img" src="" onclick="event.stopPropagation()">
+        </div>
+        <script type="application/json" id="generator-state">
+{"header":{"title":"Lecture Note: Multimodal Representation Fusion","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_q0ripxvz6","text":"Lecture Video","url":"https://youtu.be/WL2AlMIupC4?si=xv_um4AEeLuWBy2X","icon":"paper"},{"id":"id_63bawfya1","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_3l9q8lpon","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_go1tbg1r8","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_ijrevoaq3","type":"paragraph","content":"In the final section of the first post, \u003ca href=\"post1-introduction.html\" target=\"_blank\">Lecture Notes: Introduction\u003c/a>,  6 challenges in Multimodal Machine Learning are introduced. This post focuses on the first challenge: \u003cstrong>Representation\u003c/strong>."},{"id":"id_bqa5wi6nf","type":"callout","content":"Representation is defined as \"learning representations that reflect cross-modal interactions between individual elements, across different modalities.\""},{"id":"id_bgqv6p4cg","type":"paragraph","content":"Representation is the most important building block in multimodal machine learning. The challenge can further be split into 3 sub-challenges, depending on how the number of input modalities compares to the number of output representations:"},{"id":"id_g5w3gz7cg","type":"list","items":["\u003cstrong>Fusion\u003c/strong>: input modalities collapse into fewer representations.","\u003cstrong>Coordination\u003c/strong>: input modalities map to an equal number of aligned representations.","\u003cstrong>Fission\u003c/strong>: input modalities are expanded into more representations than the number of input modalities."]},{"id":"id_bjt7s8uyb","type":"paragraph","content":" This post focuses on the first and most widely used of the three: \u003cmark>Representation Fusion\u003c/mark>."}]},{"id":"id_19cdwcu2j","navTitle":"Cross-modal Interactions","title":"Cross-modal Interactions","blocks":[{"id":"id_zkjws3jhi","type":"paragraph","content":"The goal of multimodal representation is modeling cross-modal interactions. When multiple modalities are combined for a \u003cmark>response\u003c/mark>, cross-modal interactions occur, and the type of interaction between modalities depends on the task. From a behavioral science view, there are 6 types of interaction: \u003cstrong>equivalence, enhancement, independence, dominance, modulation, and emergence\u003c/strong>."},{"id":"id_w3lhi72ji","type":"data-grid","cards":[{"id":"id_328wt2osr","type":"image","url":"images/post5-cross_modal_interaction_example.jpg"}]},{"id":"id_cenkmzfpy","type":"paragraph","content":"Take, for instance, a photo of a teacup and laptop on a coffee table, and a caption: \"\u003cem>A teacup on the right of a laptop in a clean room.\u003c/em>\". Different types of cross-modal interactions occur when asking the following three questions:"},{"id":"id_lqn1vtebg","type":"list","items":["\u003cem>whether it's indoors\u003c/em> returns \"yes\" from either modality alone:  \u003cstrong>redundant\u003c/strong> or \u003cstrong>enhancement\u003c/strong> interaction. ","\u003cem>whether it's in living room \u003c/em> returns \u003cstrong>different\u003c/strong> answers per modality, the image alone suggests yes, but the text alone suggests a study room: \u003cstrong>non-redundant\u003c/strong> or \u003cstrong>dominance\u003c/strong> interaction. ","\u003cem>whether it's a good place to work\u003c/em> returns an answer neither modality could give alone, the image alone reveals that the table is too small, while the text alone describes the cleanliness of the environment:  \u003cstrong>emergence\u003c/strong> interaction."]},{"id":"id_sm9oqa3f9","type":"paragraph","content":"Note that, even when the input data remain unchanged, the photo and the text description, interaction information can be \u003cstrong>redundant\u003c/strong> or \u003cstrong>non-redundant\u003c/strong>, depending on \u003cem>how they relate to the problem\u003c/em>."},{"id":"id_oj7zf0cbq","type":"data-grid","cards":[{"id":"id_0nhd2jx0h","type":"image","url":"images/post1-taxonomy_of_interaction_responses.png"}]}]},{"id":"id_xnbe9j1pi","navTitle":"Representation Fusion","title":"Representation Fusion","blocks":[{"id":"id_p6ws7wq3u","type":"paragraph","content":"Representation fusion approaches generally lie on a spectrum ranging from fusing \u003cstrong>homogeneous\u003c/strong> to \u003cstrong>heterogeneous\u003c/strong> data representations and can be broadly categorized into two groups:"},{"id":"id_i0zn4bx2h","type":"list","items":["\u003cstrong>Fusion with abstract modalities (most widely used):\u003c/strong> combines already-encoded feature vectors for elements from each modality, fusing relatively homogenous representations.","\u003cstrong>Fusion with raw modalities:\u003c/strong> combine elements from each modality at very early stages, even directly from the heterogeneous raw inputs."]}]},{"id":"id_2r5xycq1j","navTitle":"Fusion with Abstract Modalities","title":"Fusion with Abstract Modalities","blocks":[{"id":"id_klhgej2jl","type":"paragraph","content":"The most common way to move toward homogeneity before fusing is to pass elements from each modality through its own \u003cstrong>unimodal encoder\u003c/strong> first, such as a CNN for images and word2vec for texts, so that the resulting feature vectors from different modalities are more directly comparable. These unimodal encoders can be\u003cstrong> trained jointly with the fusion network\u003c/strong> or used in a \u003cstrong>pretrained\u003c/strong> form."},{"id":"id_qyk33p9hp","type":"data-grid","cards":[{"id":"id_cs2607f5c","type":"image","url":"images/post5-representation_fusion.jpg"}]},{"id":"id_v6kaoadt1","type":"subsection","content":"Early and Late Fusion – A Historical View"},{"id":"id_uh977zf84","type":"paragraph","content":"Historically, representation fusion with abstract modalities has been performed using much more simple strategies, which can be broadly classified into two approaches:"},{"id":"id_2uue9077r","type":"list","items":["\u003cstrong>Early Fusion:\u003c/strong> Unimodal representations from different modalities are concatenated into a single feature vector before being passed to the model.","\u003cstrong>Late Fusion:\u003c/strong> An ensemble approach where predictions from separate unimodal models are combined to produce the final output."]},{"id":"id_kqqqlqied","type":"data-grid","cards":[{"id":"id_cyypnfp9s","type":"image","url":"images/post5-historical_representation_fusion.jpg"}]},{"id":"id_u6qt02kei","type":"subsection","content":"Linear Regression"},{"id":"id_b6xifg1s4","type":"paragraph","content":"The simplest way to demonstrate representation fusion of abstract modalities is with linear regression. Let $x_A$  and   $x_B$   be 2 \u003cstrong>one-dimensional\u003c/strong> feature values from different modalities, a fused output,  $z$,  can be written as an \u003cstrong>intercept (bias term)\u003c/strong>, plus \u003cstrong>additive terms\u003c/strong> for each modality, plus a \u003cstrong>multiplicative\u003c/strong> term for cross-modal interaction, plus \u003cstrong>error\u003c/strong>: "},{"id":"id_b94iwgn3i","type":"paragraph","content":"$$z = w_0 + w_1x_A + w_2x_B +  w_3(x_A \\times x_B) + \\epsilon$$ \nwhere $\\epsilon$ is the error  term, and $w_0$ is the intercept (bias term)"},{"id":"id_8em3yx1bb","type":"data-grid","cards":[{"id":"id_te22toty7","type":"image","url":"images/post5-linear_regression.jpg"}]},{"id":"id_645ddn0y0","type":"list","items":["\u003cstrong>$w_0$ intercept (bias term):\u003c/strong> the expected value of  $z$ when $x_A$  and $x_B$ are zero","\u003cstrong>$w_1$ (additive term):\u003c/strong> effect from $x_A$ only","\u003cstrong>$w_2$ (additive term):\u003c/strong> effect from $x_B$ only","\u003cstrong>$w_3$ (multiplicative term):\u003c/strong> effect from $x_A$ and $x_B$ \u003cmark>interaction\u003c/mark> only","\u003cstrong>$\\epsilon$ error (residual term):\u003c/strong> residual not modeled by  $w_0$,  $w_1$,  $w_2$, and $w_3$"]},{"id":"id_4pdrw3yvc","type":"subsection","content":"Fusion Operators"},{"id":"id_l679w40bv","type":"paragraph","content":"Let  $x_A$ and  $x_B$  be the \u003cstrong>unimodal representations\u003c/strong> of element $e_A$ and  element  $e_B$ from modalities $A$ and $B$, respectively, and both of them are \u003cstrong>row vectors $\\in \\mathbb{R}^{1 \\times n}$\u003c/strong> :"},{"id":"id_1qe177sdm","type":"list","items":["\u003cstrong>Additive Fusion ($z = w_1x_A + w_2x_B$):\u003c/strong> If $x_A$ and $x_B$ are produced by separate unimodal encoders (i.e., each modality has its own encoder), then the formulation can be rewritten as $z = f_A(e_A) + f_B(e_B)$, where $f_A(\\cdot)$ and $f_B(\\cdot)$  are \u003cstrong>unimodal encoders for  elements\u003c/strong>  in modalities $A$ and $B$, respectively. Therefore, additive fusion can be seen as an \u003cmark>ensemble\u003c/mark> approach, and it resembles \u003cem>late fusion\u003c/em>, which is also an ensemble approach where the final prediction is an ensemble of unimodal predictions.","\u003cstrong>Multiplicative and Bilinear fusion:\u003c/strong> multiply modality vectors together.\u003cbr>A simple multiplicative fusion ($z = w(x_A \\circ x_B)$) scales the \u003cstrong>elementwise product\u003c/strong> of $x_A$ and $x_B$ by a single weight $w$.\u003cbr>\u003cmark>Bilinear fusion\u003c/mark> ($Z = W(x_A\\otimes x_B) $) employs the \u003cstrong>outer product\u003c/strong> to capture interactions between \u003cem>every pair of elements across the two modalities\u003c/em>.","\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1707.07250\" target=\"_blank\">Tensor Fusion\u003c/a> ($Z = W(\\begin{bmatrix}x_A &    1\\end{bmatrix}\\otimes \\begin{bmatrix}x_B    &    1\\end{bmatrix})$) :\u003c/strong> takes the \u003cstrong>outer product\u003c/strong> of modality vectors, each \u003cstrong>padded with a constant $1$\u003c/strong>, to produce a tensor that simultaneously contains additive fusion and bilinear fusion. The drawback is that when more modalities  are involved, the weight  matrix $W$  can grow very large.","\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1806.00064\" target=\"_blank\">Low-Rank Fusion\u003c/a>\u003c/strong> addresses the main drawback of \u003cmark>tensor fusion\u003c/mark> by decomposing the large weight tensor $W$ into a sum of  the outer products of \u003cstrong>modality-specific low-rank vectors\u003c/strong>, and then rearranging the computation so that the full weight tensor $W$ never needs to be explicitly constructed."]},{"id":"id_gyb6q4s1p","type":"data-grid","cards":[{"id":"id_nxe8u5h2o","type":"image","url":"images/post5-additive_fusion.jpg"},{"id":"id_hmann1p84","type":"image","url":"images/post5-multi_binear_fusion.jpg"},{"id":"id_df03awuov","type":"image","url":"images/post5-tensor_fusion.jpg"}]},{"id":"id_9bwgz0j00","type":"subsection","content":"High-order Polynomial Fusion"},{"id":"id_zqtbg1zfe","type":"paragraph","content":"\u003cmark>Additive fusion  ($z = w_1x_A + w_2x_B$) \u003c/mark> is a  \u003cstrong>first-order\u003c/strong> polynomial interaction, where simple \u003cmark>multiplicative fusion ($z = w(x_A \\circ x_B)$)\u003c/mark> is \u003cstrong>second-order\u003c/strong>;\u003cbr> \u003cmark>trimodal tensor fusion  ($z=W(x_A\\otimes x_B \\otimes x_C$)\u003c/mark> , with its unimodal, bimodal, and trimodal terms, is \u003cstrong>third-order\u003c/strong>.\u003cbr>\n\n\u003cstrong>\u003ca href=\"https://proceedings.neurips.cc/paper_files/paper/2019/file/f56d8183992b6c54c92c16a8519a6e2b-Paper.pdf\" target=\"_blank\">High-order polynomial fusion\u003c/a>\u003c/strong> generalizes this by concatenating modality features, computing a repeated outer (tensor) product up to a chosen order, and then using a low-rank tensor network plus tensor contraction to keep the resulting weight tensor computationally tractable."},{"id":"id_ewgb45rna","type":"subsection","content":"Other Fusion "},{"id":"id_buhghmdb9","type":"paragraph","content":"Polynomial Fusion weights every input the same way, but several methods let the network learn how much weight to give each modality \u003cstrong>dynamically\u003c/strong>:"},{"id":"id_qao3c9ef2","type":"list","items":["\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1702.01992\" target=\"_blank\">Gated Fusion\u003c/a> ( $z = g(x_A, x_B)$ ):\u003c/strong> learns \u003cmark>gating modules\u003c/mark> that dynamically weight each modality's contribution based on their input values. The gates function resembles \u003cstrong>attention weights\u003c/strong>, and can even collapse down to a single scalar weight value rather than per-element weights.\u003cbr>The \u003cstrong>gating module (or attention module)\u003c/strong> used in gate fusion can be framed either as masking out unwanted signal or as selecting the preferred signal to move forward. ","\u003cstrong>Modality-shifting Fusion ( $z = x_A + g(x_A, x_B, x_C)$ ):\u003c/strong> selects one primary modality  $x_A$ (for example, language) and uses a gating module $g(\\cdot)$  that can take all modalities,  $x_A$,  $x_B$ (acoustic),  and  $x_C$  (visual), to \u003cstrong>shift the primary modality representation\u003c/strong> through addition or other operations. A word like \"expectations\" can be shifted toward a more positive or negative representation depending on the accompanying tone of voice and facial expression.","\u003cstrong>Mixture of Fusions:\u003c/strong> employs multiple fusion strategies (e.g., additive, bilinear, and tensor fusion, etc.)  in parallel and adaptively combines their outputs using the attention weights generated by a gating module from the input features.","\u003cstrong>Nonlinear Fusion ( $y = f(x_A, x_B)$ ):\u003c/strong> simply replaces the \u003cstrong>fusion-and-prediction\u003c/strong> step with a  single \u003cstrong>general nonlinear model\u003c/strong>, such as a multi-layer perceptron (MLP). \u003cbr>This raises an open question: \u003cem>Does the network actually learn meaningful cross-modal  nonlinear interactions?\u003c/em>\u003cbr>\n▶  \u003cstrong>\u003ca href=\"https://aclanthology.org/2020.emnlp-main.62.pdf\" target=\"_blank\">Empirical Multimodally Additive Projection (EMAP)\u003c/a>\u003c/strong> (Hessel and Lee, EMNLP 2020) projects a trained \u003cstrong>nonlinear function $f(\\cdot)$\u003c/strong> onto its closest \u003cstrong>additive fusion approximation\u003c/strong> by taking expectations of the function $f(\\cdot)$ over each modality in turn:\u003cbr>$f(x_A, x_B)  \\approx f_A(x_A) + f_B(x_B) $ \u003cbr>Across several benchmark tasks, \u003cmark>this additive approximation performs nearly as well as the original nonlinear model\u003c/mark>, suggesting that many nonlinear multimodal models may not be exploiting much genuine nonlinear interactions beyond what simple additive fusion already provides.\u003cbr>\n▶  A follow-up approach, \u003cstrong>\u003ca href=\"https://aclanthology.org/2022.findings-emnlp.344.pdf\" target=\"_blank\">Multimodal Residual Optimization (MRO)\u003c/a>\u003c/strong>  (Wortwein et al., Findings-EMNLP 2022) builds upon this insight by explicitly separating unimodal, bimodal, and trimodal interaction contribution inside a multimodal model. Specifically, let  \u003ccode>y_unimodal\u003c/code> denote the unimodal (additive fusion)  contribution,   \u003ccode>y_bimodal\u003c/code>  the bimodal interaction contribution, and  \u003ccode>y_trimodal\u003c/code>  the trimodal interaction contribution. The final output \u003ccode>y\u003c/code> is then defined as:\u003cbr>\u003ccode>y = y_unimodal + y_bimodal + y_trimodal\u003c/code>\u003cbr>This design explicitly prioritizes simpler interactions and requires more complex, non-additive terms to explain only the residual that cannot be captured by the simpler terms."]}]},{"id":"id_r2tx163v3","navTitle":"Fusion With Raw Modalities","title":"Fusion With Raw Modalities","blocks":[{"id":"id_z23zzx7ng","type":"paragraph","content":"This section moves towards the \u003cstrong>heterogeneous\u003c/strong> end of the spectrum, where representation fusion is done by combining elements from different modalities at very early stages:"},{"id":"id_o1q5yvg00","type":"list","items":["\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/1706.03762\" target=\"_blank\">Transformer Self-Attention\u003c/a>:\u003c/strong> can serve as a fusion mechanism by placing tokens from different modalities into a single sequence and letting \u003cstrong>self-attention\u003c/strong> integrate the  cross-modal information when generating responses. During \u003cmark>masked-token prediction\u003c/mark>, the model uses context that spans multiple modalities to infer the masked tokens, encouraging it to learn cross-modal interactions to fill in the gaps.","\u003cstrong>\u003ca href=\"https://arxiv.org/pdf/2205.14204\" target=\"_blank\">Multimodal Masked Auto-Encoder (M3AE)\u003c/a>:\u003c/strong> randomly masks a large portion of an image (for example ~70% is masked)  along with its accompanying text caption,  then uses a \u003ca href=\"https://arxiv.org/pdf/2010.11929\" target=\"_blank\">Vision Transformer  (ViT)\u003c/a> to encode only the unmasked image patches and text tokens. A \u003cstrong>Transformer decoder \u003c/strong>subsequently reconstructs the original image and text caption. The model is trained with a reconstruction loss computed over the masked inputs, encouraging it to infer the missing information by leveraging the remaining visual and textual context.","\u003cstrong>Dynamic Early Fusion:\u003c/strong> \u003ca href=\"https://arxiv.org/pdf/2102.02340\" target=\"_blank\"> MUltimodal Fusion Architecture SeArch  (MUFASA)\u003c/a>  uses \u003cmark>neural architecture search (NAS)\u003c/mark> to learn \u003cmark>when and how\u003c/mark> to fuse multimodal data, rather than fixing it in advance. First, it defines a set of \u003cstrong>basic operations\u003c/strong>, including normalizations (e.g., layer normalization, batch normalization),  layers (e.g., convolution, self-attention, identity,  etc.),  activations (e.g., ReLU, Leaky ReLU, etc.), and so on, to \u003cstrong>process the data\u003c/strong>. Second, it defines  a set of \u003cmark>combiner functions\u003c/mark>, including \u003cstrong>addition, concatenation, and multiplication\u003c/strong>, that can be used to \u003cstrong>combine\u003c/strong> the outputs of basic operations. Finally, it searches for the \u003cstrong>optimal architecture\u003c/strong> by composing these basic operations  with combiner functions, so the search itself decides whether fusion is early, hybrid or late.","\u003cstrong>Heterogeneity-aware Fusion:\u003c/strong> \u003ca href=\"https://arxiv.org/pdf/2203.01311\" target=\"_blank\">High-Modality Multimodal Transformer  (HighMMT)\u003c/a>  is an efficient \u003cstrong>representation learning\u003c/strong> model for  \u003cmark>high-modality\u003c/mark>  settings that involve a large number of diverse modalities. It estimates the \u003cstrong>heterogeneity\u003c/strong>     between different modalities and their pairwise interactions by using \u003cmark>transfer-learning\u003c/mark> performance  to build \u003cstrong>modality heterogeneity matrix\u003c/strong> and \u003cstrong> interaction heterogeneity matrix\u003c/strong>. These matrices then guide which model parameters can be clustered and shared across modalities versus which need to stay separate, enabling more efficient fusion as the number of modalities increases. This builds a \u003cmark>heterogeneity-aware model\u003c/mark> that dynamically shares parameters based on modality heterogeneity, improving scalability across multiple modalities and tasks."]}]},{"id":"id_sx0pk5w4n","navTitle":"Optimization","title":"Optimization","blocks":[{"id":"id_mgndbsxe4","type":"paragraph","content":"Adding more modalities does \u003cstrong>not always\u003c/strong> improve performance.  But why? two explanations are offered: "},{"id":"id_y07t7cq4f","type":"list","items":["M\u003cstrong>\u003c/strong>ultimodal networks are more prone to overfitting because of \u003cstrong>increased complexity\u003c/strong>.","Different modalities overfit and generalize at different rates."]},{"id":"id_xeh2x2u7r","type":"paragraph","content":" \u003cstrong>Overfitting-to-Generalization Ratio (OGR)\u003c/strong> measures the gap between the training and validation loss. By jointly training \u003cstrong>unimodal networks\u003c/strong> to estimate the OGR of each modality and using these unimodal OGR estimates to \u003cstrong>reweight the multimodal loss\u003c/strong> of the main multimodal model, the model can better balance the trade-off between overfitting and generalization across different modalities, addressing the second issue."},{"id":"id_r6f2h099o","type":"paragraph","content":"Robustness is a related but separate concern. \u003cstrong>\u003ca href=\"https://arxiv.org/pdf/2107.07502\" target=\"_blank\">MultiBench\u003c/a>\u003c/strong> (Liang et al., NeurIPS 2021) observes that there is a strong tradeoff between performance and robustness."},{"id":"id_vadttnvh9","type":"data-grid","cards":[{"id":"id_g4kvw2e1p","type":"image","url":"images/post5-multibench.jpg"},{"id":"id_r9t3t2f9s","type":"image","url":"images/post5-representation_fusion_spectrum.jpg"}]}]}],"takeaways":[{"id":"id_nqu6ohr94","title":"Multimodal Representations for cross-modal interactions ","content":"The goal of multimodal representation learning is to learn representations that capture \u003cstrong>cross-modal interactions\u003c/strong> among elements from different modalities."},{"id":"id_t6j6ru329","title":"Representation Fusion Spectrum","content":"Representation fusion approaches lie on a spectrum ranging from the fusion of \u003cstrong>homogeneous (abstract) representations\u003c/strong> to the fusion of \u003cstrong>heterogeneous (raw) representations\u003c/strong>."},{"id":"id_1dklthl1h","title":"Fusion with Abstract Modalities","content":"Fusion approaches with abstract modalities operate on already encoded \u003cstrong>high-level representations\u003c/strong> of elements from different modalities."},{"id":"id_moezu8pnx","title":"Fusion with Raw Modalities","content":"Fusion approaches with raw modalities perform fusion at a very early stage, even directly on the original heterogeneous raw input data."}],"links":{"prev":{"title":"Unimodal Representation - Part 2 (Language)","url":"post4-unimodal_representations_part2.html"},"next":{"title":"Multimodal Coordination and Fission","url":"post6-multimodal_representation_coordination_fission.html"}}}
+</script>
+
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" 
+            onload="renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\[', right: '\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ]
+            });"></script>
+        
+        <script>
+            let lightboxZoom = 1;
+            let tx = 0, ty = 0;
+            let isDragging = false;
+            let startX = 0, startY = 0;
+
+            function updateLightboxTransform() {
+                // Auto-center if the image is at or below its original size
+                if (lightboxZoom <= 1) {
+                    tx = 0;
+                    ty = 0;
+                }
+                const img = document.getElementById('lightbox-img');
+                img.style.setProperty('--zoom', lightboxZoom);
+                img.style.setProperty('--tx', tx + 'px');
+                img.style.setProperty('--ty', ty + 'px');
+                img.style.cursor = lightboxZoom > 1 ? (isDragging ? 'grabbing' : 'grab') : 'default';
+            }
+
+            function zoomLightbox(delta) {
+                lightboxZoom += delta;
+                if (lightboxZoom < 0.5) lightboxZoom = 0.5;
+                if (lightboxZoom > 5) lightboxZoom = 5;
+                updateLightboxTransform();
+            }
+
+            function openLightbox(src) {
+                lightboxZoom = 1;
+                tx = 0; ty = 0;
+                const lightbox = document.getElementById('lightbox');
+                const img = document.getElementById('lightbox-img');
+                updateLightboxTransform();
+                img.src = src;
+                lightbox.style.display = 'flex';
+                // Trigger reflow for transition
+                void lightbox.offsetWidth;
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.style.display = 'none';
+                    document.body.style.overflow = '';
+                    lightboxZoom = 1; tx = 0; ty = 0;
+                    updateLightboxTransform();
+                }, 300);
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === '=' || e.key === '+') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(0.25);
+                }
+                if (e.key === '-') {
+                    if (document.getElementById('lightbox').classList.contains('active')) zoomLightbox(-0.25);
+                }
+            });
+
+            document.getElementById('lightbox').addEventListener('wheel', function(e) {
+                if (this.classList.contains('active')) {
+                    e.preventDefault();
+                    zoomLightbox(e.deltaY > 0 ? -0.15 : 0.15);
+                }
+            }, { passive: false });
+
+            // Image panning functionality
+            const lbImg = document.getElementById('lightbox-img');
+            lbImg.addEventListener('mousedown', function(e) {
+                if (lightboxZoom > 1) {
+                    e.preventDefault(); // Prevent default browser image drag
+                    isDragging = true;
+                    startX = e.clientX - tx;
+                    startY = e.clientY - ty;
+                    lbImg.classList.add('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                tx = e.clientX - startX;
+                ty = e.clientY - startY;
+                updateLightboxTransform();
+            });
+
+            window.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    lbImg.classList.remove('is-dragging');
+                    updateLightboxTransform();
+                }
+            });
+        </script>
+</body>
+</html>
