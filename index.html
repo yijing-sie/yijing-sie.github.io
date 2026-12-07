@@ -384,21 +384,8 @@
     }
 
     /* Blog Section Specifics */
-    #blog .card {
-      height: 40vw;
-      /* Strictly fixed height */
-      min-height: 40vw;
-      max-height: 40vw;
-      min-width: 50vw;
-      display: flex;
-      flex-direction: column;
-    }
-
-    #blog .card .card-scroll {
-      padding-left: 3px;
-      /*for the triangle*/
-      height: 100%;
-      overflow-y: auto;
+    #blog {
+      width: 100%;
     }
 
     .blog-header {
@@ -410,15 +397,7 @@
       padding-bottom: 1rem;
     }
 
-    .blog-header h2 {
-      margin-bottom: 0;
-      border-bottom: none;
-      padding-bottom: 0;
-    }
 
-    .blog-header h2::after {
-      display: none;
-    }
 
     .search-container {
       display: flex;
@@ -434,7 +413,6 @@
       font-size: 0.9rem;
       color: var(--text-muted);
       cursor: text;
-      width: 300px;
       background-color: #f9f9f9;
       display: flex;
       align-items: center;
@@ -510,9 +488,10 @@
     }
 
     .real-search-input {
-      flex-grow: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       padding: 0.8rem 1.2rem;
-      font-size: 1.1rem;
+      font-size: 0.9rem;
       border: 2px solid var(--color-olive);
       border-radius: 8px;
       font-family: var(--font-sans);
@@ -520,7 +499,8 @@
     }
 
     .real-search-btn {
-      padding: 0 1.5rem;
+      flex-shrink: 0;
+      padding: 0 1rem;
       background-color: var(--color-olive);
       color: white;
       border: none;
@@ -738,118 +718,116 @@
   <!-- New Blog Section -->
   <section id="blog" tabindex="0" aria-live="polite" aria-label="Blog Section">
     <div class="card">
-      <div class="card-scroll">
-        <div class="blog-header">
-          <div class="search-container">
-            <div class="dummy-search-bar" onclick="openSearchModal()">
-              <span style="color: #ccc; margin-right: 8px;"><i class="fas fa-search"></i></span>
-              Enter keywords to search posts ...
-            </div>
-            <button class="search-btn" onclick="openSearchModal()" aria-label="Search Blog Posts">
-              <i class="fas fa-search"></i>
-            </button>
+      <div class="blog-header">
+        <div class="search-container">
+          <div class="dummy-search-bar" onclick="openSearchModal()">
+            <span style="color: #ccc; margin-right: 8px;"><i class="fas fa-search"></i></span>
+            Enter keywords to search posts ...
           </div>
+          <button class="search-btn" onclick="openSearchModal()" aria-label="Search Blog Posts">
+            <i class="fas fa-search"></i>
+          </button>
         </div>
+      </div>
 
-        <div class="blog-content-wrapper">
-          <details class="blog-category" open>
-            <summary>Multimodal Machine Learning</summary>
-            <ul class="blog-list">
-              <p>This section features my notes from my independent study of 
-                <a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank"> 11-777 Multimodal Machine Learning (Fall 2023)</a>, taught at Carnegie Mellon University by Prof. Louis-Philippe Morency.
-                The lectures are publicly available on <a
-                  href="https://www.youtube.com/playlist?list=PL-Fhd_vrvisMYs8A5j7sj8YW1wHhoJSmW"
-                  target="_blank">Professor Morency's YouTube channel</a>.
-              <li>
-                <a href="posts/MMML_class_notes/post1-introduction.html" target="_blank">
-                  Lecture 1 : Introduction to Multimodal Machine Learning (and my story behind this project)
-                </a>
-              </li>
-              <li>
-                <a href="posts/MMML_class_notes/post2-multimodal_research.html" target="_blank">
-                  Lecture 2 : Multimodal Research - A Historical Review
-                </a>
-              </li>
-              <li>
-                <a href="posts/MMML_class_notes/post3-unimodal_representations_part1.html" target="_blank">
-                  Lecture 3 : Unimodal Representation - Part 1 (CNNs)
-                </a>
-              </li>
-              <li>
-                <a href="posts/MMML_class_notes/post4-unimodal_representations_part2.html" target="_blank">
-                  Lecture 4 : Unimodal Representation - Part 2 (Language)
-                </a>
-              </li>         
-              <li>
-                <a href="posts/MMML_class_notes/post5-multimodal_representation_fusion.html" target="_blank">
-                  Lecture 5 : Multimodal Representation Fusion
-                </a>
-              </li>
-              <li>
-                <a href="posts/MMML_class_notes/post6-multimodal_representation_coordination_fission.html" target="_blank">
-                  Lecture 6 : Multimodal Coordination and Fission
-                </a>
-              </li>
-              <li>
-                <a href="posts/MMML_class_notes/post7-multimodal_alignment.html" target="_blank">
-                  Lecture 7 : Multimodal Alignment 1
-                </a>
-              </li>       
-              <li>
-                <a href="posts/MMML_class_notes/post8-multimodal_alignment_contextualized_representation.html" target="_blank">
-                  Lecture 8 : Multimodal Alignment 2 - Contextualized Representation
-                </a>
-              </li>    
-              <li>
-                <a href="posts/MMML_class_notes/post9-multimodal_transformers_part1.html" target="_blank">
-                  Lecture 9 : Multimodal Transformers - Part 1
-                </a>
-              </li>   
-              <li>
-                <a href="posts/MMML_class_notes/post10-multimodal_transformers_part2.html" target="_blank">
-                  Lecture 10 : Multimodal Transformer - Part 2
-                </a>
-              </li>      
-              <li>
-                <a href="posts/MMML_class_notes/post11-structured_representations_and_reasoning.html" target="_blank">
-                  Lecture 11 : Structured Representations & Reasoning
-                </a>
-              </li> 
-              <li>
-                <a href="posts/MMML_class_notes/post12-multimodal_reasoning_interactive_structure.html" target="_blank">
-                  Lecture 12 : Multimodal Reasoning - Interactive structure
-                </a>
-              </li>    
-              <li>
-                <a href="posts/MMML_class_notes/post13-multimodal_reasoning_part2.html" target="_blank">
-                  Lecture 13 : Multimodal Reasoning - Part 2
-                </a>
-              </li>       
-              <li>
-                <a href="posts/MMML_class_notes/post14-multimodal_generation_part1.html" target="_blank">
-                  Lecture 14 : Multimodal Generation - Part 1                  
-                </a>
-              </li>   
-              <li>
-                <a  href="posts/MMML_class_notes/post15-multimodal_generation_part2.html" target="_blank">
-                  Lecture 15 : Multimodal Generation - Part 2 (VAE & Diffusion) 
-                  <svg class="badge badge-hot"><use href="#icon-hot"/></svg>
-                </a>
-              </li>                         
-              <li>
-                <a href="posts/MMML_class_notes/post16-multimodal_transference.html" target="_blank">
-                  Lecture 16 : Multimodal Transference
-                </a>
-              </li>                                                                                                                
-            </ul>
-          </details>
+      <div class="blog-content-wrapper">
+        <details class="blog-category" open>
+          <summary>Multimodal Machine Learning</summary>
+          <ul class="blog-list">
+            <p>This section features my notes from my independent study of 
+              <a href="https://cmu-multicomp-lab.github.io/mmml-course/fall2023/" target="_blank"> 11-777 Multimodal Machine Learning (Fall 2023)</a>, taught at Carnegie Mellon University by Prof. Louis-Philippe Morency.
+              The lectures are publicly available on <a
+                href="https://www.youtube.com/playlist?list=PL-Fhd_vrvisMYs8A5j7sj8YW1wHhoJSmW"
+                target="_blank">Professor Morency's YouTube channel</a>.
+            <li>
+              <a href="posts/MMML_class_notes/post1-introduction.html" target="_blank">
+                Lecture 1 : Introduction to Multimodal Machine Learning (and my story behind this project)
+              </a>
+            </li>
+            <li>
+              <a href="posts/MMML_class_notes/post2-multimodal_research.html" target="_blank">
+                Lecture 2 : Multimodal Research - A Historical Review
+              </a>
+            </li>
+            <li>
+              <a href="posts/MMML_class_notes/post3-unimodal_representations_part1.html" target="_blank">
+                Lecture 3 : Unimodal Representation - Part 1 (CNNs)
+              </a>
+            </li>
+            <li>
+              <a href="posts/MMML_class_notes/post4-unimodal_representations_part2.html" target="_blank">
+                Lecture 4 : Unimodal Representation - Part 2 (Language)
+              </a>
+            </li>         
+            <li>
+              <a href="posts/MMML_class_notes/post5-multimodal_representation_fusion.html" target="_blank">
+                Lecture 5 : Multimodal Representation Fusion
+              </a>
+            </li>
+            <li>
+              <a href="posts/MMML_class_notes/post6-multimodal_representation_coordination_fission.html" target="_blank">
+                Lecture 6 : Multimodal Coordination and Fission
+              </a>
+            </li>
+            <li>
+              <a href="posts/MMML_class_notes/post7-multimodal_alignment.html" target="_blank">
+                Lecture 7 : Multimodal Alignment 1
+              </a>
+            </li>       
+            <li>
+              <a href="posts/MMML_class_notes/post8-multimodal_alignment_contextualized_representation.html" target="_blank">
+                Lecture 8 : Multimodal Alignment 2 - Contextualized Representation
+              </a>
+            </li>    
+            <li>
+              <a href="posts/MMML_class_notes/post9-multimodal_transformers_part1.html" target="_blank">
+                Lecture 9 : Multimodal Transformers - Part 1
+              </a>
+            </li>   
+            <li>
+              <a href="posts/MMML_class_notes/post10-multimodal_transformers_part2.html" target="_blank">
+                Lecture 10 : Multimodal Transformer - Part 2
+              </a>
+            </li>      
+            <li>
+              <a href="posts/MMML_class_notes/post11-structured_representations_and_reasoning.html" target="_blank">
+                Lecture 11 : Structured Representations & Reasoning
+              </a>
+            </li> 
+            <li>
+              <a href="posts/MMML_class_notes/post12-multimodal_reasoning_interactive_structure.html" target="_blank">
+                Lecture 12 : Multimodal Reasoning - Interactive structure
+              </a>
+            </li>    
+            <li>
+              <a href="posts/MMML_class_notes/post13-multimodal_reasoning_part2.html" target="_blank">
+                Lecture 13 : Multimodal Reasoning - Part 2
+              </a>
+            </li>       
+            <li>
+              <a href="posts/MMML_class_notes/post14-multimodal_generation_part1.html" target="_blank">
+                Lecture 14 : Multimodal Generation - Part 1                  
+              </a>
+            </li>   
+            <li>
+              <a  href="posts/MMML_class_notes/post15-multimodal_generation_part2.html" target="_blank">
+                Lecture 15 : Multimodal Generation - Part 2 (VAE & Diffusion) 
+                <svg class="badge badge-hot"><use href="#icon-hot"/></svg>
+              </a>
+            </li>                         
+            <li>
+              <a href="posts/MMML_class_notes/post16-multimodal_transference.html" target="_blank">
+                Lecture 16 : Multimodal Transference
+              </a>
+            </li>                                                                                                                
+          </ul>
+        </details>
 
-          <details class="blog-category">
-            <summary>Others</summary>
-            <ul class="blog-list">
-            </ul>
-          </details>
-        </div>
+        <details class="blog-category">
+          <summary>Others</summary>
+          <ul class="blog-list">
+          </ul>
+        </details>
       </div>
     </div>
   </section>
@@ -859,8 +837,7 @@
     <div class="search-modal-content" onclick="event.stopPropagation()">
       <button class="close-modal-btn" onclick="closeSearchModal()">&times;</button>
       <div class="modal-search-header">
-        <input type="text" id="realSearchInput" class="real-search-input" placeholder="Type keywords to search posts"
-          onkeypress="handleSearchKeyPress(event)">
+        <input type="text" id="realSearchInput" class="real-search-input" onkeypress="handleSearchKeyPress(event)">
         <button class="real-search-btn" onclick="performSearch()">Search</button>
       </div>
       <div id="searchResults" class="search-results-container">

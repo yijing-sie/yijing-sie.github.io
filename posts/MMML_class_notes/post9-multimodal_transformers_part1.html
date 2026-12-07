@@ -27,11 +27,21 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: var(--font-sans); background-color: var(--bg-main); color: var(--text-main); line-height: 1.8; font-size: 16px; -webkit-font-smoothing: antialiased; }
         nav { position: sticky; top: 0; background-color: var(--color-olive); border-bottom: 1.5px solid rgba(250, 244, 211, 0.2); z-index: 1000; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
-        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+        .nav-container { width: 100%; margin: 0 auto; padding: 1.1rem 2.5rem; display: flex; justify-content: space-evenly; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; transition: padding 0.35s ease; }
+        .nav-collapse-wrapper { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s ease, opacity 0.25s ease; }
+        .nav-collapse-inner { overflow: hidden; min-height: 0; }
+        nav.collapsed .nav-collapse-wrapper { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+        nav.collapsed .nav-collapse-inner { min-height: 0; height: 0; }
+        nav.collapsed .nav-container { padding-top: 0; padding-bottom: 0; }
+        nav.collapsed { border-bottom-color: transparent; box-shadow: none; }
+        .nav-toggle-btn { position: absolute; top: 100%; left: 1.25rem; background-color: var(--color-olive); color: rgba(255, 255, 255, 0.9); border: 1.5px solid rgba(250, 244, 211, 0.25); border-top: none; border-radius: 0 0 10px 10px; padding: 0.25rem 0.65rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); transition: background-color 0.2s, transform 0.2s; z-index: 1001; }
+        .nav-toggle-btn:hover { background-color: #9dd99d; }
+        .nav-toggle-btn svg { transition: transform 0.3s ease; }
+        nav.collapsed .nav-toggle-btn svg { transform: rotate(180deg); }
         .nav-container a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.25s; position: relative; }
-        .nav-container a:hover { color: var(--color-cream); }
+        .nav-container a:hover, .nav-container a.active { color: var(--color-cream); }
         .nav-container a::after { content: ''; position: absolute; width: 0%; height: 2px; bottom: -6px; left: 0; background-color: var(--color-cream); transition: width 0.25s ease; }
-        .nav-container a:hover::after { width: 100%; }
+        .nav-container a:hover::after, .nav-container a.active::after { width: 100%; }
         .container { max-width: 840px; margin: 0 auto; padding: 5rem 2rem; }
         header { text-align: center; margin-bottom: 5.5rem; }
         h1 { font-family: var(--font-serif); font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.5rem; color: var(--color-olive); letter-spacing: -0.5px; }
@@ -171,7 +181,7 @@
 </style>
 </head>
 <body>
-<nav><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_cwqnvlza1" onclick="const el=document.getElementById('id_cwqnvlza1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Transformers</a><a href="#id_15ohybb9j" onclick="const el=document.getElementById('id_15ohybb9j'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality Concatenation</a><a href="#id_5h5ucl46i" onclick="const el=document.getElementById('id_5h5ucl46i'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Pairwise Cross-Modal Attention</a><a href="#id_rdmtl31j1" onclick="const el=document.getElementById('id_rdmtl31j1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality-Shifting Fusion</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></nav>
+<nav id="main-nav"><div class="nav-collapse-wrapper"><div class="nav-collapse-inner"><div class="nav-container"><a href="#id_ta6n9o3n8" onclick="const el=document.getElementById('id_ta6n9o3n8'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_cwqnvlza1" onclick="const el=document.getElementById('id_cwqnvlza1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Transformers</a><a href="#id_15ohybb9j" onclick="const el=document.getElementById('id_15ohybb9j'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality Concatenation</a><a href="#id_5h5ucl46i" onclick="const el=document.getElementById('id_5h5ucl46i'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Pairwise Cross-Modal Attention</a><a href="#id_rdmtl31j1" onclick="const el=document.getElementById('id_rdmtl31j1'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Modality-Shifting Fusion</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></div></div><button type="button" class="nav-toggle-btn" onclick="toggleNav()" title="Toggle Navigation" aria-label="Toggle Navigation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button></nav>
 <div class="container">
 <header id="main-header">
 <h1>Lecture Note: Multimodal Transformers - Part 1</h1>
@@ -336,6 +346,41 @@ Finally, <mark>the nonverbal displacement $H_i$ is added to $Z_i$ to perform mod
             });"></script>
         
         <script>
+            function toggleNav() {
+                const nav = document.getElementById('main-nav');
+                if (nav) nav.classList.toggle('collapsed');
+            }
+
+            // Highlight and underline active navigation link based on scroll position
+            function updateActiveNavLink() {
+                const sections = document.querySelectorAll('section[id]');
+                const navLinks = document.querySelectorAll('.nav-container a');
+                if (!sections.length || !navLinks.length) return;
+
+                const navHeight = document.querySelector('.nav-container')?.offsetHeight || 0;
+                const scrollAnchor = window.scrollY + navHeight + 140;
+                let currentId = '';
+
+                sections.forEach(sec => {
+                    if (sec.offsetTop <= scrollAnchor) {
+                        currentId = sec.id;
+                    }
+                });
+
+                // If scrolled to the very bottom of the page, activate the last section
+                if ((window.innerHeight + Math.ceil(window.scrollY)) >= document.documentElement.scrollHeight - 10) {
+                    currentId = sections[sections.length - 1].id;
+                }
+
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+                });
+            }
+
+            window.addEventListener('scroll', updateActiveNavLink, { passive: true });
+            window.addEventListener('resize', updateActiveNavLink, { passive: true });
+            window.addEventListener('DOMContentLoaded', updateActiveNavLink);
+
             let lightboxZoom = 1;
             let tx = 0, ty = 0;
             let isDragging = false;
