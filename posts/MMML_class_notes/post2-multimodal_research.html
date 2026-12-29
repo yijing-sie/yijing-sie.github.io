@@ -13,7 +13,8 @@
         :root {
             --color-cream: #FAF4D3;       
             --color-deepgray: #96939B;    
-            --color-olive: #4b5b4b;       
+            --color-olive: #4b5b4b;
+            --color-lightgreen: #95ce95;       
             --bg-main: #FFFFFF;           
             --text-main: #36332B;         
             --text-muted: #5e5a4d;        
@@ -68,6 +69,15 @@
         /* Inline content link styles */
         p a, li a, .callout a, .takeaway-item a { color: var(--color-olive); font-weight: 700; }
 
+        /* Inline Reference Trigger & Popup Card */
+        .inline-ref { color: var(--color-olive); font-weight: 700; border-bottom: 1.5px dashed var(--color-olive); cursor: pointer; transition: background-color 0.2s, color 0.2s; padding: 0 2px; border-radius: 3px; }
+        .inline-ref.active { background-color: var(--color-cream); }
+        .inline-ref-card { position: absolute; z-index: 5000; max-width: 300px; background: #fff; border: 1.5px solid var(--color-olive); border-radius: 12px; padding: 0.85rem 1rem; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14); font-size: 0.9rem; line-height: 1.45; color: var(--text-main); display: none; }
+        .inline-ref-card.visible { display: block; }
+        .inline-ref-card-title { font-family: var(--font-serif); font-weight: 500; color: var(--color-olive); font-size: 0.98rem; margin: 0; word-break: break-word; }
+        .inline-ref-card-title a { color: var(--color-olive); text-decoration: underline; text-underline-offset: 3px; }
+        .inline-ref-card-title a:hover { color: var(--color-lightgreen); }
+
         hr { border: 0; height: 1px; background: linear-gradient(to right, transparent, var(--color-deepgray), transparent); margin: 4rem 0; opacity: 0.3; }
         .callout { background-color: var(--color-cream); border-left: 5px solid var(--color-olive); padding: 2.2rem; margin: 3rem 0; border-radius: 16px; box-shadow: var(--shadow-cozy); transition: all 0.2s ease;}
         .callout p { margin-bottom: 0; font-family: var(--font-serif); font-size: 1.25rem; font-style: italic; font-weight: 500; color: var(--color-olive); line-height: 1.6; }
@@ -90,7 +100,21 @@
         .takeaway-item { margin-bottom: 2rem; }
         .takeaway-item:last-child { margin-bottom: 0; }
         .takeaway-title { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--color-olive); margin-bottom: 0.5rem; }
-        
+
+        /* Collapsible References */
+        .references-details { background-color: #ffffff; border: 1.5px solid rgba(150, 147, 155, 0.2); padding: 1.5rem 2rem; border-radius: 20px; box-shadow: var(--shadow-cozy); transition: border-color 0.3s ease; }
+        .references-details:hover { border-color: var(--color-olive); }
+        .references-summary { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 800; color: var(--color-olive); cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none; }
+        .references-summary::-webkit-details-marker { display: none; }
+        .references-summary .ref-chevron { transition: transform 0.3s ease; flex-shrink: 0; }
+        .references-details[open] .references-summary .ref-chevron { transform: rotate(180deg); }
+        .references-list { margin-top: 1.5rem; margin-bottom: 0; padding-top: 1.25rem; border-top: 1px solid var(--border-light); }
+        .references-list li { font-size: 1rem; margin-bottom: 0.75rem; word-break: break-word; padding-left: 2.5rem; }
+        .references-list li:last-child { margin-bottom: 0; }
+        .references-list li::before {font-size: 1rem; left: 0; top: 2px;}
+        .references-list a { color: var(--color-olive); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; transition: opacity 0.2s; }
+        .references-list a:hover { color: var(--color-lightgreen); }
+
         /* Post Navigation */
         .post-navigation {
             display: flex;
@@ -181,7 +205,7 @@
 </style>
 </head>
 <body>
-<nav id="main-nav"><div class="nav-collapse-wrapper"><div class="nav-collapse-inner"><div class="nav-container"><a href="#id_a0v4lwymx" onclick="const el=document.getElementById('id_a0v4lwymx'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_b7275wseu" onclick="const el=document.getElementById('id_b7275wseu'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Behavioral Era</a><a href="#id_rha97noii" onclick="const el=document.getElementById('id_rha97noii'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Computational Era</a><a href="#id_nvlhv3pzp" onclick="const el=document.getElementById('id_nvlhv3pzp'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Interaction Era</a><a href="#id_gus3vukmh" onclick="const el=document.getElementById('id_gus3vukmh'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Deep Learning Era</a><a href="#id_bflfnum6a" onclick="const el=document.getElementById('id_bflfnum6a'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Research Tasks</a><a href="#id_cw1ij2av2" onclick="const el=document.getElementById('id_cw1ij2av2'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Real-world Tasks</a><a href="#id_swnsnhq5p" onclick="const el=document.getElementById('id_swnsnhq5p'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Datasets</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a></div></div></div><button type="button" class="nav-toggle-btn" onclick="toggleNav()" title="Toggle Navigation" aria-label="Toggle Navigation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button></nav>
+<nav id="main-nav"><div class="nav-collapse-wrapper"><div class="nav-collapse-inner"><div class="nav-container"><a href="#id_a0v4lwymx" onclick="const el=document.getElementById('id_a0v4lwymx'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Overview</a><a href="#id_b7275wseu" onclick="const el=document.getElementById('id_b7275wseu'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Behavioral Era</a><a href="#id_rha97noii" onclick="const el=document.getElementById('id_rha97noii'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Computational Era</a><a href="#id_nvlhv3pzp" onclick="const el=document.getElementById('id_nvlhv3pzp'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Interaction Era</a><a href="#id_gus3vukmh" onclick="const el=document.getElementById('id_gus3vukmh'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Deep Learning Era</a><a href="#id_bflfnum6a" onclick="const el=document.getElementById('id_bflfnum6a'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Research Tasks</a><a href="#id_cw1ij2av2" onclick="const el=document.getElementById('id_cw1ij2av2'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Real-world Tasks</a><a href="#id_swnsnhq5p" onclick="const el=document.getElementById('id_swnsnhq5p'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Multimodal Datasets</a><a href="#takeaways" onclick="const el=document.getElementById('takeaways'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">Takeaways</a><a href="#references" onclick="const el=document.getElementById('references'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - document.querySelector('.nav-container').offsetHeight - 30, behavior:'smooth'}); return false;">References</a></div></div></div><button type="button" class="nav-toggle-btn" onclick="toggleNav()" title="Toggle Navigation" aria-label="Toggle Navigation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button></nav>
 <div class="container">
 <header id="main-header">
 <h1>Lecture Notes: Multimodal Research - A Historical Review</h1>
@@ -256,9 +280,9 @@
 </div>
 <div id="id_3kkbipv9v">
 <ul>
-<li><a href="https://people.csail.mit.edu/khosla/papers/icml2011_ngiam.pdf" target="_blank">Multimodal Deep Learning [ICML 2011]</a>: One of the very early papers in multimodal deep learning which revisited audio-visual problems and McGurk effect using deep learning approaches.</li>
-<li><a href="https://papers.nips.cc/paper/2012/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf" target="_blank">Multimodal Learning with Deep Boltzmann Machines [NIPS 2012]</a>: Learning a good generative model of the joint space of image and text inputs.</li>
-<li><a href="https://arxiv.org/pdf/1502.03044" target="_blank">Show, Attend and Tell: Neural Image Caption Generation with Visual Attention [ICML 2015]</a>: Attention-based model that automatically learns to describe the content of images.</li>
+<li><span class="inline-ref" data-ref-text="Ngiam, Jiquan, et al. &quot;Multimodal deep learning.&quot; Icml. Vol. 11. 2011." data-ref-url="https://people.csail.mit.edu/khosla/papers/icml2011_ngiam.pdf">Multimodal Deep Learning</span>: One of the very early papers in multimodal deep learning which revisited audio-visual problems and McGurk effect using deep learning approaches.</li>
+<li><span class="inline-ref" data-ref-text="Srivastava, Nitish, and Russ R. Salakhutdinov. &quot;Multimodal learning with deep boltzmann machines.&quot; Advances in neural information processing systems 25 (2012)." data-ref-url="https://papers.nips.cc/paper/2012/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf">Multimodal Learning with Deep Boltzmann Machines</span>: Learning a good generative model of the joint space of image and text inputs.</li>
+<li><span class="inline-ref" data-ref-text="Xu, Kelvin, et al. &quot;Show, attend and tell: Neural image caption generation with visual attention.&quot; International conference on machine learning. PMLR, 2015." data-ref-url="https://arxiv.org/pdf/1502.03044">Show, Attend and Tell: Neural Image Caption Generation with Visual Attention</span>: Attention-based model that automatically learns to describe the content of images.</li>
 </ul>
 </div>
 <div id="id_wn6i91m2b">
@@ -380,6 +404,17 @@
 <strong>Deep Learning</strong>: Multimodal deep learning</p></div>
 </div>
 </section>
+<section id="references">
+<details class="references-details">
+<summary class="references-summary"><span>References (4)</span><svg class="ref-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+<ol class="references-list">
+<li><a href="https://people.csail.mit.edu/khosla/papers/icml2011_ngiam.pdf" target="_blank" rel="noopener noreferrer">Ngiam, Jiquan, et al. &quot;Multimodal deep learning.&quot; Icml. Vol. 11. 2011.</a></li>
+<li><a href="https://papers.nips.cc/paper/2012/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf" target="_blank" rel="noopener noreferrer">Srivastava, Nitish, and Russ R. Salakhutdinov. &quot;Multimodal learning with deep boltzmann machines.&quot; Advances in neural information processing systems 25 (2012).</a></li>
+<li><a href="https://arxiv.org/pdf/1502.03044" target="_blank" rel="noopener noreferrer">Xu, Kelvin, et al. &quot;Show, attend and tell: Neural image caption generation with visual attention.&quot; International conference on machine learning. PMLR, 2015.</a></li>
+<li><a href="https://piazza.com/class_profile/get_resource/ll1e0syhci53g6/llymqj2h3jpoo" target="_blank" rel="noopener noreferrer">Liang, Paul Pu, and Louis-Philippe Morency. “Lecture 1.2: Multimodal Research Tasks” 2023, LTI 11-777, MultiModal Machine Learning, Carnegie Mellon University. Microsoft PowerPoint presentation.</a></li>
+</ol>
+</details>
+</section>
 <div class="post-navigation" id="post-navigation">
 <a href="post1-introduction.html" target="_blank" class="nav-prev">
                     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -407,8 +442,11 @@
             <span class="lightbox-close" onclick="closeLightbox()" title="Close">&times;</span>
             <img id="lightbox-img" src="" onclick="event.stopPropagation()">
         </div>
+        <div id="inline-ref-card" class="inline-ref-card" role="dialog" aria-live="polite">
+            <div id="inline-ref-card-title" class="inline-ref-card-title"></div>
+        </div>
         <script type="application/json" id="generator-state">
-{"header":{"title":"Lecture Notes: Multimodal Research - A Historical Review","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_iv9b88fun","text":"Lecture Video","url":"https://youtu.be/607EcmU9mFs?si=Lo6vfMVw15E2ZqFg","icon":"paper"},{"id":"id_oj00kgjyk","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_egx26ako1","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_a0v4lwymx","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_i5fm9uepb","type":"paragraph","content":"Multimodal research has evolved through several distinct stages over the decades. Rather than emerging suddenly with deep learning, the field has continuously built upon discoveries in psychology, human communication, machine learning, and deep learning. This post provides a historical overview of multimodal research, tracing its evolution through four key eras:"},{"id":"id_shtnyg6lx","type":"list","items":["\u003cstrong>Behavioral:\u003c/strong> 1970s until late 1980s","\u003cstrong>Computational:\u003c/strong> late 1980s until 2000","\u003cstrong>Interaction:\u003c/strong> 2000 - 2010s","\u003cstrong>Deep learning:\u003c/strong> 2010s until present"]}]},{"id":"id_b7275wseu","navTitle":"Behavioral Era","title":"Behavioral Era (1970s - late 1980s)","blocks":[{"id":"id_50i6lkrla","type":"paragraph","content":"Multimodal research arguably started with a study of human behavior. The behavioral era focused on understanding how humans naturally communicate through multiple modalities."},{"id":"id_mu5zj14pf","type":"paragraph","content":"Research during this period discovered that \u003cmark>speech and gestures are integral parts of a unified communication process rather than independent signals.\u003c/mark> Take \u003ca href=\"https://youtu.be/2k8fHR9jKVM?si=dK0IiGRE2kVieqME&t=3\" target=\"_blank\">McGurk effect\u003c/a> for example, it demonstrated that humans combine visual and auditory information during communication, establishing the importance of multimodal research."}]},{"id":"id_rha97noii","navTitle":"Computational Era","title":"Computational Era (late 1980s - 2000)","blocks":[{"id":"id_xyv8taigv","type":"paragraph","content":"Behavioral era inspired the computational era in that researchers realized humans process speech from both visual and audio inputs. This led to the emergence of audio-visual speech recognition experiments, which kickstarted the computational era, followed by advancements in multimodal user interfaces and multimedia retrieval systems:"},{"id":"id_fft0f04sf","type":"list","items":["\u003cstrong>Audio-visual speech recognition:\u003c/strong> Experiments showed that \u003cem>redundancy (shared information)\u003c/em> between audio and visual inputs help with handling noise and with robustness","\u003cstrong>Multimodal interfaces:\u003c/strong> Combining various methods of interacting to enable systems to interact with humans. \u003cem>Affective Computing\u003c/em> rose as a major research area that focused on understanding human emotions based on gestures, choice of words, voice inflection, etc.","\u003cstrong>Multimedia retrieval:\u003c/strong> Digitizing and indexing all the different multimodal data on the internet to create  full-content searchable digital libraries, such as YouTube."]}]},{"id":"id_nvlhv3pzp","navTitle":"Interaction Era","title":"Interaction Era (2000 - 2010s)","blocks":[{"id":"id_p30hcvnt6","type":"paragraph","content":"The interaction era focused on modeling \u003cmark>social interactions (multi-step interactions).\u003c/mark> Some interesting projects:\n"},{"id":"id_cyfc5jjvk","type":"list","items":["\u003cstrong>AMI Project:\u003c/strong> [2001-2006, IDIAP research institute] Collected 100+ hours of meeting recordings, transcribed and annotated, and the goal is to study human behavior in meetings.","\u003cstrong>CALO Project:\u003c/strong> Cognitive Assistant that Learns and Organizes. \u003cem>Siri\u003c/em> was a spinoff from this project.","\u003cstrong>SSP Project:\u003c/strong> \u003ca href=\"https://www.localprobook.com/article/SSPNet.html\" target=\"_blank\">Social Signal Processing\u003c/a>. Aiming to study and interpreting human social behavior through computational means"]}]},{"id":"id_gus3vukmh","navTitle":"Deep Learning Era","title":"Deep Learning Era (2010s - Present)","blocks":[{"id":"id_lk2evzmh4","type":"paragraph","content":"Multimodal research was accelerated through advances in \u003cstrong>representation learning (a.k.a deep learning).\u003c/strong> Several key papers are:"},{"id":"id_3kkbipv9v","type":"list","items":["\u003ca href=\"https://people.csail.mit.edu/khosla/papers/icml2011_ngiam.pdf\" target=\"_blank\">Multimodal Deep Learning [ICML 2011]\u003c/a>: One of the very early papers in multimodal deep learning which revisited audio-visual problems and McGurk effect using deep learning approaches.","\u003ca href=\"https://papers.nips.cc/paper/2012/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf\" target=\"_blank\">Multimodal Learning with Deep Boltzmann Machines [NIPS 2012]\u003c/a>: Learning a good generative model of the joint space of image and text inputs.","\u003ca href=\"https://arxiv.org/pdf/1502.03044\" target=\"_blank\">Show, Attend and Tell: Neural Image Caption Generation with Visual Attention [ICML 2015]\u003c/a>: Attention-based model that automatically learns to describe the content of images."]},{"id":"id_wn6i91m2b","type":"paragraph","content":"Besides, several key factors also enabled this transition:"},{"id":"id_jmcgz7n4i","type":"list","items":["Availability of large-scale multimodal datasets.","Faster computers and GPUs.","Improved visual feature extraction","Richer linguistic representations"]}]},{"id":"id_bflfnum6a","navTitle":"Multimodal Research Tasks","title":"Multimodal Research Tasks (Timeline)","blocks":[{"id":"id_lisz1m6g2","type":"data-grid","cards":[{"id":"id_5azm43a7v","type":"image","url":"images/post2-multimodal_research_task1.png"},{"id":"id_cwk7ovoob","type":"image","url":"images/post2-multimodal_research_task2.png"}]}]},{"id":"id_cw1ij2av2","navTitle":"Real-world Tasks","title":"Real-world Tasks ","blocks":[{"id":"id_0o1vykmeh","type":"paragraph","content":"Modern multimodal machine learning supports a wide range of practical applications, including:\u003cbr>\u003cbr>\n\u003cstrong>Affect Recognition\u003c/strong>"},{"id":"id_v6fonic9d","type":"list","items":["Emotion","Personalities","Sentiment"]},{"id":"id_z1x5lzux0","type":"paragraph","content":"\u003cstrong>Media Description\u003c/strong>"},{"id":"id_0sxnbck4i","type":"list","items":["Image and video captioning"]},{"id":"id_3ia9s2ddn","type":"paragraph","content":"\u003cstrong>Multimodal QA\u003c/strong>"},{"id":"id_ksw0rt078","type":"list","items":["Image and video QA","Visual reasoning"]},{"id":"id_2el0o3z5o","type":"paragraph","content":"\u003cstrong>Multimodal Navigation\u003c/strong>"},{"id":"id_mts26sq4u","type":"list","items":["Language-guided navigation","Autonomous driving"]},{"id":"id_6iuipf2ez","type":"paragraph","content":"\u003cstrong>Multimodal Dialog\u003c/strong>"},{"id":"id_tm3u78efs","type":"list","items":["Grounded dialog"]},{"id":"id_clmkpird7","type":"paragraph","content":"\u003cstrong>Event Recognition\u003c/strong>"},{"id":"id_u4hrht8zz","type":"list","items":["Action recognition","Segmentation"]},{"id":"id_e5j3kr1zu","type":"paragraph","content":"\u003cstrong>Multimedia Information Retrieval\u003c/strong>"},{"id":"id_okr3e5pmr","type":"list","items":["Content-based / Cross-media  information retrieval"]}]},{"id":"id_swnsnhq5p","navTitle":"Multimodal Datasets","title":"Multimodal Datasets","blocks":[{"id":"id_kxiqd9uiv","type":"paragraph","content":"A curated list of multimodal datasets, including but not limited to the following:"},{"id":"id_n57zd7c3e","type":"list","items":["\u003cstrong>MOSEI:\u003c/strong> Sentiment and Emotion","\u003cstrong>Social-IQ: \u003c/strong>Modeling Social Interaction","\u003cstrong>MELD:\u003c/strong> Multi-party dialogue and emotions","\u003cstrong>TVQA:\u003c/strong> Video Understanding ","\u003cstrong>NLVR2:\u003c/strong> Natural Language Grounding & Reasoning","\u003cstrong>WebQA:\u003c/strong> Multi-hop visual and text reasoning","\u003cstrong>Room-Across-Room:\u003c/strong> Navigation","\u003cstrong>Winoground:\u003c/strong> Compositionality","\u003cstrong>IKEA:\u003c/strong> multimodal retrieval"]}]}],"takeaways":[{"id":"id_kckdfp72u","title":"4 Eras of Multimodal Research","content":"\u003cstrong>Behavioral \u003c/strong>: 1970s - late 1980s\u003cbr>\n\u003cstrong>Computational \u003c/strong>: late 1980s - 2000\u003cbr>\n\u003cstrong>Interaction \u003c/strong>: 2000- 2010s\u003cbr>\n\u003cstrong>Deep Learning\u003c/strong>: 2010s - present"},{"id":"id_injmwpals","title":"Examples of Each Era","content":"\u003cstrong>Behavioral\u003c/strong>: Study of human behavior\u003cbr>\n\u003cstrong>Computational\u003c/strong>: Audio-visual recognition, affective computing, multimedia retrieval\u003cbr>\n\u003cstrong>Interaction\u003c/strong>: Social interaction modeling\u003cbr>\n\u003cstrong>Deep Learning\u003c/strong>: Multimodal deep learning"}],"links":{"prev":{"title":"Introduction","url":"post1-introduction.html"},"next":{"title":"Unimodal Representation - Part 1 (CNNs)","url":"post3-unimodal_representations_part1.html"}}}
+{"header":{"title":"Lecture Notes: Multimodal Research - A Historical Review","subtitle":"11-777 Multimodal Machine Learning CMU Fall 2023","meta":"Instructor: Dr. Louis-Philippe Morency | Co-lecturer: Dr. Paul Pu Liang\u003cbr>Author: Yi-Jing Sie"},"badges":[{"id":"id_iv9b88fun","text":"Lecture Video","url":"https://youtu.be/607EcmU9mFs?si=Lo6vfMVw15E2ZqFg","icon":"paper"},{"id":"id_oj00kgjyk","text":"Course Page","url":"https://cmu-multicomp-lab.github.io/mmml-course/fall2023/","icon":"github"},{"id":"id_egx26ako1","text":"Course Paper","url":"https://arxiv.org/pdf/2209.03430"}],"sections":[{"id":"id_a0v4lwymx","navTitle":"Overview","title":"Overview","blocks":[{"id":"id_i5fm9uepb","type":"paragraph","content":"Multimodal research has evolved through several distinct stages over the decades. Rather than emerging suddenly with deep learning, the field has continuously built upon discoveries in psychology, human communication, machine learning, and deep learning. This post provides a historical overview of multimodal research, tracing its evolution through four key eras:"},{"id":"id_shtnyg6lx","type":"list","items":["\u003cstrong>Behavioral:\u003c/strong> 1970s until late 1980s","\u003cstrong>Computational:\u003c/strong> late 1980s until 2000","\u003cstrong>Interaction:\u003c/strong> 2000 - 2010s","\u003cstrong>Deep learning:\u003c/strong> 2010s until present"]}]},{"id":"id_b7275wseu","navTitle":"Behavioral Era","title":"Behavioral Era (1970s - late 1980s)","blocks":[{"id":"id_50i6lkrla","type":"paragraph","content":"Multimodal research arguably started with a study of human behavior. The behavioral era focused on understanding how humans naturally communicate through multiple modalities."},{"id":"id_mu5zj14pf","type":"paragraph","content":"Research during this period discovered that \u003cmark>speech and gestures are integral parts of a unified communication process rather than independent signals.\u003c/mark> Take \u003ca href=\"https://youtu.be/2k8fHR9jKVM?si=dK0IiGRE2kVieqME&t=3\" target=\"_blank\">McGurk effect\u003c/a> for example, it demonstrated that humans combine visual and auditory information during communication, establishing the importance of multimodal research."}]},{"id":"id_rha97noii","navTitle":"Computational Era","title":"Computational Era (late 1980s - 2000)","blocks":[{"id":"id_xyv8taigv","type":"paragraph","content":"Behavioral era inspired the computational era in that researchers realized humans process speech from both visual and audio inputs. This led to the emergence of audio-visual speech recognition experiments, which kickstarted the computational era, followed by advancements in multimodal user interfaces and multimedia retrieval systems:"},{"id":"id_fft0f04sf","type":"list","items":["\u003cstrong>Audio-visual speech recognition:\u003c/strong> Experiments showed that \u003cem>redundancy (shared information)\u003c/em> between audio and visual inputs help with handling noise and with robustness","\u003cstrong>Multimodal interfaces:\u003c/strong> Combining various methods of interacting to enable systems to interact with humans. \u003cem>Affective Computing\u003c/em> rose as a major research area that focused on understanding human emotions based on gestures, choice of words, voice inflection, etc.","\u003cstrong>Multimedia retrieval:\u003c/strong> Digitizing and indexing all the different multimodal data on the internet to create  full-content searchable digital libraries, such as YouTube."]}]},{"id":"id_nvlhv3pzp","navTitle":"Interaction Era","title":"Interaction Era (2000 - 2010s)","blocks":[{"id":"id_p30hcvnt6","type":"paragraph","content":"The interaction era focused on modeling \u003cmark>social interactions (multi-step interactions).\u003c/mark> Some interesting projects:\n"},{"id":"id_cyfc5jjvk","type":"list","items":["\u003cstrong>AMI Project:\u003c/strong> [2001-2006, IDIAP research institute] Collected 100+ hours of meeting recordings, transcribed and annotated, and the goal is to study human behavior in meetings.","\u003cstrong>CALO Project:\u003c/strong> Cognitive Assistant that Learns and Organizes. \u003cem>Siri\u003c/em> was a spinoff from this project.","\u003cstrong>SSP Project:\u003c/strong> \u003ca href=\"https://www.localprobook.com/article/SSPNet.html\" target=\"_blank\">Social Signal Processing\u003c/a>. Aiming to study and interpreting human social behavior through computational means"]}]},{"id":"id_gus3vukmh","navTitle":"Deep Learning Era","title":"Deep Learning Era (2010s - Present)","blocks":[{"id":"id_lk2evzmh4","type":"paragraph","content":"Multimodal research was accelerated through advances in \u003cstrong>representation learning (a.k.a deep learning).\u003c/strong> Several key papers are:"},{"id":"id_3kkbipv9v","type":"list","items":["\u003cspan class=\"inline-ref\" data-ref-text=\"Ngiam, Jiquan, et al. &quot;Multimodal deep learning.&quot; Icml. Vol. 11. 2011.\" data-ref-url=\"https://people.csail.mit.edu/khosla/papers/icml2011_ngiam.pdf\">Multimodal Deep Learning\u003c/span>: One of the very early papers in multimodal deep learning which revisited audio-visual problems and McGurk effect using deep learning approaches.","\u003cspan class=\"inline-ref\" data-ref-text=\"Srivastava, Nitish, and Russ R. Salakhutdinov. &quot;Multimodal learning with deep boltzmann machines.&quot; Advances in neural information processing systems 25 (2012).\" data-ref-url=\"https://papers.nips.cc/paper/2012/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf\">Multimodal Learning with Deep Boltzmann Machines\u003c/span>: Learning a good generative model of the joint space of image and text inputs.","\u003cspan class=\"inline-ref\" data-ref-text=\"Xu, Kelvin, et al. &quot;Show, attend and tell: Neural image caption generation with visual attention.&quot; International conference on machine learning. PMLR, 2015.\" data-ref-url=\"https://arxiv.org/pdf/1502.03044\">Show, Attend and Tell: Neural Image Caption Generation with Visual Attention\u003c/span>: Attention-based model that automatically learns to describe the content of images."]},{"id":"id_wn6i91m2b","type":"paragraph","content":"Besides, several key factors also enabled this transition:"},{"id":"id_jmcgz7n4i","type":"list","items":["Availability of large-scale multimodal datasets.","Faster computers and GPUs.","Improved visual feature extraction","Richer linguistic representations"]}]},{"id":"id_bflfnum6a","navTitle":"Multimodal Research Tasks","title":"Multimodal Research Tasks (Timeline)","blocks":[{"id":"id_lisz1m6g2","type":"data-grid","cards":[{"id":"id_5azm43a7v","type":"image","url":"images/post2-multimodal_research_task1.png"},{"id":"id_cwk7ovoob","type":"image","url":"images/post2-multimodal_research_task2.png"}]}]},{"id":"id_cw1ij2av2","navTitle":"Real-world Tasks","title":"Real-world Tasks ","blocks":[{"id":"id_0o1vykmeh","type":"paragraph","content":"Modern multimodal machine learning supports a wide range of practical applications, including:\u003cbr>\u003cbr>\n\u003cstrong>Affect Recognition\u003c/strong>"},{"id":"id_v6fonic9d","type":"list","items":["Emotion","Personalities","Sentiment"]},{"id":"id_z1x5lzux0","type":"paragraph","content":"\u003cstrong>Media Description\u003c/strong>"},{"id":"id_0sxnbck4i","type":"list","items":["Image and video captioning"]},{"id":"id_3ia9s2ddn","type":"paragraph","content":"\u003cstrong>Multimodal QA\u003c/strong>"},{"id":"id_ksw0rt078","type":"list","items":["Image and video QA","Visual reasoning"]},{"id":"id_2el0o3z5o","type":"paragraph","content":"\u003cstrong>Multimodal Navigation\u003c/strong>"},{"id":"id_mts26sq4u","type":"list","items":["Language-guided navigation","Autonomous driving"]},{"id":"id_6iuipf2ez","type":"paragraph","content":"\u003cstrong>Multimodal Dialog\u003c/strong>"},{"id":"id_tm3u78efs","type":"list","items":["Grounded dialog"]},{"id":"id_clmkpird7","type":"paragraph","content":"\u003cstrong>Event Recognition\u003c/strong>"},{"id":"id_u4hrht8zz","type":"list","items":["Action recognition","Segmentation"]},{"id":"id_e5j3kr1zu","type":"paragraph","content":"\u003cstrong>Multimedia Information Retrieval\u003c/strong>"},{"id":"id_okr3e5pmr","type":"list","items":["Content-based / Cross-media  information retrieval"]}]},{"id":"id_swnsnhq5p","navTitle":"Multimodal Datasets","title":"Multimodal Datasets","blocks":[{"id":"id_kxiqd9uiv","type":"paragraph","content":"A curated list of multimodal datasets, including but not limited to the following:"},{"id":"id_n57zd7c3e","type":"list","items":["\u003cstrong>MOSEI:\u003c/strong> Sentiment and Emotion","\u003cstrong>Social-IQ: \u003c/strong>Modeling Social Interaction","\u003cstrong>MELD:\u003c/strong> Multi-party dialogue and emotions","\u003cstrong>TVQA:\u003c/strong> Video Understanding ","\u003cstrong>NLVR2:\u003c/strong> Natural Language Grounding & Reasoning","\u003cstrong>WebQA:\u003c/strong> Multi-hop visual and text reasoning","\u003cstrong>Room-Across-Room:\u003c/strong> Navigation","\u003cstrong>Winoground:\u003c/strong> Compositionality","\u003cstrong>IKEA:\u003c/strong> multimodal retrieval"]}]}],"takeaways":[{"id":"id_kckdfp72u","title":"4 Eras of Multimodal Research","content":"\u003cstrong>Behavioral \u003c/strong>: 1970s - late 1980s\u003cbr>\n\u003cstrong>Computational \u003c/strong>: late 1980s - 2000\u003cbr>\n\u003cstrong>Interaction \u003c/strong>: 2000- 2010s\u003cbr>\n\u003cstrong>Deep Learning\u003c/strong>: 2010s - present"},{"id":"id_injmwpals","title":"Examples of Each Era","content":"\u003cstrong>Behavioral\u003c/strong>: Study of human behavior\u003cbr>\n\u003cstrong>Computational\u003c/strong>: Audio-visual recognition, affective computing, multimedia retrieval\u003cbr>\n\u003cstrong>Interaction\u003c/strong>: Social interaction modeling\u003cbr>\n\u003cstrong>Deep Learning\u003c/strong>: Multimodal deep learning"}],"links":{"prev":{"title":"Introduction","url":"post1-introduction.html"},"next":{"title":"Unimodal Representation - Part 1 (CNNs)","url":"post3-unimodal_representations_part1.html"}},"references":[{"id":"id_t9u30xifo","text":"Liang, Paul Pu, and Louis-Philippe Morency. “Lecture 1.2: Multimodal Research Tasks” 2023, LTI 11-777, MultiModal Machine Learning, Carnegie Mellon University. Microsoft PowerPoint presentation.","url":"https://piazza.com/class_profile/get_resource/ll1e0syhci53g6/llymqj2h3jpoo"}]}
 </script>
 
         <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
@@ -552,6 +590,98 @@
                     updateLightboxTransform();
                 }
             });
+
+            // Inline reference popup card logic
+            (function() {
+                const refCard = document.getElementById('inline-ref-card');
+                const refCardTitle = document.getElementById('inline-ref-card-title');
+                let activeTrigger = null;
+
+                function hideRefCard() {
+                    if (refCard) refCard.classList.remove('visible');
+                    if (activeTrigger) {
+                        activeTrigger.classList.remove('active');
+                        activeTrigger = null;
+                    }
+                }
+
+                function showRefCard(trigger) {
+                    const allTriggers = Array.from(document.querySelectorAll('.inline-ref'));
+                    const uniqueKeys = [];
+                    allTriggers.forEach(el => {
+                        const t = (el.getAttribute('data-ref-text') || '').trim();
+                        const u = (el.getAttribute('data-ref-url') || '').trim();
+                        const key = t + '||' + u;
+                        if (t || u) {
+                            if (!uniqueKeys.includes(key)) uniqueKeys.push(key);
+                        }
+                    });
+                    const text = (trigger.getAttribute('data-ref-text') || '').trim();
+                    const url = (trigger.getAttribute('data-ref-url') || '').trim();
+                    const refIndex = uniqueKeys.indexOf(text + '||' + url) + 1;
+
+                    refCardTitle.innerHTML = '';
+                    const prefix = refIndex > 0 ? '[' + refIndex + '] ' : '';
+                    if (url) {
+                        const numSpan = document.createElement('span');
+                        numSpan.textContent = prefix;
+                        refCardTitle.appendChild(numSpan);
+
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.textContent = text;
+                        refCardTitle.appendChild(a);
+                    } else {
+                        refCardTitle.textContent = prefix + text;
+                    }
+
+                    refCard.classList.add('visible');
+                    const rect = trigger.getBoundingClientRect();
+                    const cardWidth = refCard.offsetWidth;
+                    const cardHeight = refCard.offsetHeight;
+
+                    let left = rect.left + window.scrollX;
+                    if (left + cardWidth > window.scrollX + window.innerWidth - 16) {
+                        left = Math.max(16, window.scrollX + window.innerWidth - cardWidth - 16);
+                    }
+
+                    let top = rect.bottom + window.scrollY + 8;
+                    if (rect.bottom + cardHeight + 16 > window.innerHeight && rect.top > cardHeight + 16) {
+                        top = rect.top + window.scrollY - cardHeight - 8;
+                    }
+
+                    refCard.style.left = left + 'px';
+                    refCard.style.top = top + 'px';
+
+                    if (activeTrigger) activeTrigger.classList.remove('active');
+                    activeTrigger = trigger;
+                    activeTrigger.classList.add('active');
+                }
+
+                document.addEventListener('click', function(e) {
+                    const trigger = e.target.closest('.inline-ref');
+                    if (trigger) {
+                        e.stopPropagation();
+                        if (activeTrigger === trigger) {
+                            hideRefCard();
+                        } else {
+                            showRefCard(trigger);
+                        }
+                        return;
+                    }
+                    if (refCard && !refCard.contains(e.target)) {
+                        hideRefCard();
+                    }
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') hideRefCard();
+                });
+
+                window.addEventListener('resize', hideRefCard);
+            })();
         </script>
 </body>
 </html>
